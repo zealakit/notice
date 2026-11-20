@@ -16,14 +16,23 @@ const coreDir = join(root, "packages", "core");
 const coreEntry = join(coreDir, "dist", "index.js");
 const packagesDir = join(root, "packages");
 const BUDGET_BYTES = 3072;
-// The imperative toast API ships with the store, timers and promise tracking, so
-// the BRD owner raised its entry to 3.5 KB (decided after plan 02-2).
-const TOAST_BUDGET_BYTES = 3584;
+// Larger primitives get 3.5 KB: the imperative toast API (store + timers + promise
+// tracking; raised after plan 02-2) and the region controller (hotkey, focus,
+// pause wiring, measurement, presence, announcement; raised after plan 03-1,
+// measured without the store). Everything else stays at 3 KB.
+const LARGE_BUDGET_BYTES = 3584;
 
 // One independently budgeted entry per primitive, relative to packages/core/dist.
 const PRIMITIVES = [
   { name: "store", entry: "store/index.js" },
-  { name: "toast-api", entry: "api/index.js", budget: TOAST_BUDGET_BYTES },
+  // The region controls a store but does not contain it: the store is budgeted above.
+  {
+    name: "region",
+    entry: "region/index.js",
+    external: ["../store/*"],
+    budget: LARGE_BUDGET_BYTES,
+  },
+  { name: "toast-api", entry: "api/index.js", budget: LARGE_BUDGET_BYTES },
 ];
 
 let failed = false;
@@ -47,10 +56,11 @@ function walk(dir) {
 }
 
 // 1. Size per primitive (tree-shaken, shared code counted in each).
-async function measure(contents) {
+async function measure(contents, external = []) {
   const result = await build({
     stdin: { contents, resolveDir: join(coreDir, "dist"), loader: "js" },
     bundle: true,
+    external,
     minify: true,
     format: "esm",
     target: "es2022",
@@ -65,8 +75,8 @@ async function measure(contents) {
   return gzipSync(output.text).length;
 }
 
-for (const { name, entry, budget = BUDGET_BYTES } of PRIMITIVES) {
-  const bytes = await measure(`export * from "./${entry}";`);
+for (const { name, entry, budget = BUDGET_BYTES, external } of PRIMITIVES) {
+  const bytes = await measure(`export * from "./${entry}";`, external);
   if (bytes > budget) {
     fail(
       `Core "${name}" is ${bytes} B min+gz, over the ${budget} B budget. Shrink it or raise the budget with the BRD owner.`,
