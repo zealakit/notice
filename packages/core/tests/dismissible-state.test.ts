@@ -59,7 +59,9 @@ test("the default close reason is programmatic", () => {
 test("present stays true through the exit, then clears and emits", async () => {
   const { controller } = make();
   let emits = 0;
-  controller.subscribe(() => void (emits += 1));
+  controller.subscribe(() => {
+    emits += 1;
+  });
   controller.close();
   assert.equal(controller.getState().present, true);
   assert.equal(emits, 1);
@@ -154,7 +156,9 @@ test("invalid options throw", () => {
 test("destroy stops everything", () => {
   const { controller, changes } = make();
   let emits = 0;
-  controller.subscribe(() => void (emits += 1));
+  controller.subscribe(() => {
+    emits += 1;
+  });
   controller.destroy();
   controller.close();
   controller.setOptions({ intent: "info" });

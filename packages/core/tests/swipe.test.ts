@@ -34,7 +34,9 @@ function harness(
     direction,
     threshold,
     onPhase: (phase, delta) => void phases.push([phase, { ...delta }]),
-    onCommit: () => void (commits += 1),
+    onCommit: () => {
+      commits += 1;
+    },
   });
   const ev = (
     x: number,
@@ -168,7 +170,9 @@ test("the click after a committed swipe is swallowed once", () => {
   mock.timers.enable({ apis: ["Date"] });
   const { tracker, root, parent, ev } = harness("right", 50);
   let reached = 0;
-  parent.addEventListener("click", () => void (reached += 1));
+  parent.addEventListener("click", () => {
+    reached += 1;
+  });
   tracker?.handlers.pointerdown?.(ev(0));
   mock.timers.tick(500);
   tracker?.handlers.pointermove?.(ev(80));
