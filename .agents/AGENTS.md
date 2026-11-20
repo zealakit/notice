@@ -99,7 +99,7 @@ pnpm monitor      # dependency dashboard at http://127.0.0.1:4177
   library.
 - **Package surface:** do not export speculative or unimplemented APIs. No placeholder
   components. Each adapter's `tests/exports.test.ts` records the public barrel.
-- **Core size budget:** each Core primitive (tree-shaken) ≤ 3 KB min+gz, 0 KB CSS (`pnpm check:size`). If a feature
+- **Core size budget:** each Core primitive (tree-shaken) ≤ 3 KB min+gz (toast-api: 3.5 KB), 0 KB CSS (`pnpm check:size`). If a feature
   cannot fit, raise it with the maintainer instead of raising the budget.
 - **Public packaging:** only the four adapters are published to npm. Core is `"private": true`
   and never published: `scripts/bundle-core.mjs` copies the built Core into each adapter

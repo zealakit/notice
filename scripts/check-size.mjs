@@ -16,11 +16,14 @@ const coreDir = join(root, "packages", "core");
 const coreEntry = join(coreDir, "dist", "index.js");
 const packagesDir = join(root, "packages");
 const BUDGET_BYTES = 3072;
+// The imperative toast API ships with the store, timers and promise tracking, so
+// the BRD owner raised its entry to 3.5 KB (decided after plan 02-2).
+const TOAST_BUDGET_BYTES = 3584;
 
 // One independently budgeted entry per primitive, relative to packages/core/dist.
 const PRIMITIVES = [
   { name: "store", entry: "store/index.js" },
-  { name: "toast-api", entry: "api/index.js" },
+  { name: "toast-api", entry: "api/index.js", budget: TOAST_BUDGET_BYTES },
 ];
 
 let failed = false;
@@ -62,14 +65,14 @@ async function measure(contents) {
   return gzipSync(output.text).length;
 }
 
-for (const { name, entry } of PRIMITIVES) {
+for (const { name, entry, budget = BUDGET_BYTES } of PRIMITIVES) {
   const bytes = await measure(`export * from "./${entry}";`);
-  if (bytes > BUDGET_BYTES) {
+  if (bytes > budget) {
     fail(
-      `Core "${name}" is ${bytes} B min+gz, over the ${BUDGET_BYTES} B per-primitive budget. Shrink it or raise the budget with the BRD owner.`,
+      `Core "${name}" is ${bytes} B min+gz, over the ${budget} B budget. Shrink it or raise the budget with the BRD owner.`,
     );
   } else {
-    console.log(`✓ ${name}: ${bytes} B min+gz (budget ${BUDGET_BYTES} B)`);
+    console.log(`✓ ${name}: ${bytes} B min+gz (budget ${budget} B)`);
   }
 }
 console.log(
