@@ -11,9 +11,9 @@ here), git tag.
 **Scope rule:** no behavior changes. Publishing is manual and needs explicit authorization from
 the maintainer at the time of publishing; this plan never runs `npm publish` on its own.
 
-Release target: **`0.1.0`** for all five packages (Core stays private). Decision for the
-maintainer: ship `1.0.0` instead if the API is considered stable after the example review —
-record the choice in `CHANGELOG.md`.
+Version: every `package.json` is **`1.0.0-beta.1`** (set in plan 00, unchanged since). This
+plan publishes that version as is. Moving to `1.0.0` (or another beta) is a separate decision
+the maintainer makes at publish time; all five packages always share one version.
 
 ---
 
@@ -64,15 +64,18 @@ Never validate with `workspace:` aliases or `packages/*` imports.
 
 ## 5. Versioning and changelog
 
-- Bump all five `package.json` versions together (Core too, even though private).
-- `CHANGELOG.md`: `## 0.1.0` with Added: Toast/Alert/Banner, `toast.*`, `createToastStore`,
+- Versions stay `1.0.0-beta.1` in all five packages (Core too, even though private) and in the
+  examples. A later bump changes all of them together.
+- A prerelease must be published under a dist-tag so it doesn't become `latest`:
+  `npm-publish.ts` passes `--tag beta` whenever the version contains `-`.
+- `CHANGELOG.md`: `## 1.0.0-beta.1` with Added: Toast/Alert/Banner, `toast.*`, `createToastStore`,
   `ToastRegion`, announcer, swipe, pause sources, `data-*` contract — per adapter.
 
 ## 6. Publish (manual, authorized)
 
 1. `pnpm npm:publish:check`.
 2. With explicit maintainer approval: `pnpm npm:publish:all` (or per adapter).
-3. Tag `v0.1.0` only after preflight and publish succeed; push tag.
+3. Tag `v1.0.0-beta.1` only after preflight and publish succeed; push tag.
 4. Verify the four packages on npm render their README (absolute links, cover image).
 
 No CI or automated publishing is added (Overlay parity).

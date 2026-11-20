@@ -12,7 +12,8 @@ skeletons only. It writes **no runtime behavior**: no store, no timers, no compo
 tests with assertions. Source barrels stay `export {};` until plans 01–07 implement them — the
 shared hard rule forbids exporting anything speculative.
 
-Release target: none. Every package starts at `0.0.0` and stays unpublished until plan 10.
+Version: every `package.json` (root, five packages, six examples) is **`1.0.0-beta.1`** and stays
+there through plans 00–09, because nothing is published yet. Only plan 10 may change it.
 
 ---
 
@@ -211,7 +212,7 @@ Empty folders are not committed; this table only fixes the names later plans mus
 
 ### 4.1 Root `package.json`
 
-- `name: "@zealakit/notice"`, `private: true`, `version: "0.0.0"`, `type: module`,
+- `name: "@zealakit/notice"`, `private: true`, `version: "1.0.0-beta.1"`, `type: module`,
   `packageManager: "pnpm@12.18.0"`, `license: MIT`, `author: "nqhed - Huy Ed. Nguyen"`,
   `repository: git+https://github.com/zealakit/notice.git`, keywords: `notice, toast,
   notification, alert, banner, snackbar, headless, accessibility, a11y, ui, zealakit, react,
@@ -249,7 +250,7 @@ Shared fields copied from Overlay: `type: module`, `engines.node >=20`,
 `files: [dist, README.md, LICENSE]`, `exports` `{types, import, default}` (Svelte adds
 `svelte`), `main`/`module`/`types`, `publishConfig.access: public` (adapters only), `homepage`,
 `bugs`, `repository.directory`, scripts `build`, `dev`, `typecheck`, `test`, `test:watch`,
-`clean`, `prepack`. All five packages share one version.
+`clean`, `prepack`. All five packages share one version: `1.0.0-beta.1`.
 
 ### 4.3 TypeScript configs
 

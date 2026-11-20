@@ -60,7 +60,7 @@ Same file content in all six examples (Biome-formatted), so a CSS fix is copied 
 
 ## 3. Workspace wiring
 
-- `package.json` per example: `private: true`, name `@zealakit/notice-<fw>-example`, adapter
+- `package.json` per example: `private: true`, `version: "1.0.0-beta.1"`, name `@zealakit/notice-<fw>-example`, adapter
   dependency `workspace:*`, scripts `dev`, `build`, `preview` (Overlay's).
 - Astro: add the Astro/renderer entries to `pnpm-workspace.yaml`
   `minimumReleaseAgeExclude` as Overlay does.
