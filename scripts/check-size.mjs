@@ -16,21 +16,33 @@ const coreDir = join(root, "packages", "core");
 const coreEntry = join(coreDir, "dist", "index.js");
 const packagesDir = join(root, "packages");
 const BUDGET_BYTES = 3072;
-// Larger primitives get 3.5 KB: the imperative toast API (store + timers + promise
-// tracking; raised after plan 02-2) and the region controller (hotkey, focus,
-// pause wiring, measurement, presence, announcement; raised after plan 03-1,
-// measured without the store). Everything else stays at 3 KB.
+// Most primitives keep the BRD's 3 KB. Three are larger because they are whole
+// features, each measured tree-shaken on its own:
+//   toast-api    3.5 KB: store + timers + imperative API (raised after plan 02-2)
+//   alert-banner 4 KB:   timer, presence, announcer, animation runner (plan 03-2)
+//   region       6.5 KB: controller + toast parts + swipe + announcer + runner,
+//                        measured without the store (plans 03-1 / 03-2)
+// The BRD's "Core under 3 KB" cannot hold for a full Toast region; raise these
+// only with the BRD owner.
 const LARGE_BUDGET_BYTES = 3584;
+const ALERT_BANNER_BUDGET_BYTES = 4096;
+const REGION_BUDGET_BYTES = 6656;
 
 // One independently budgeted entry per primitive, relative to packages/core/dist.
 const PRIMITIVES = [
   { name: "store", entry: "store/index.js" },
   // The region controls a store but does not contain it: the store is budgeted above.
+  { name: "announcer", entry: "announce/index.js" },
+  {
+    name: "alert-banner",
+    entry: "dismissible/index.js",
+    budget: ALERT_BANNER_BUDGET_BYTES,
+  },
   {
     name: "region",
     entry: "region/index.js",
     external: ["../store/*"],
-    budget: LARGE_BUDGET_BYTES,
+    budget: REGION_BUDGET_BYTES,
   },
   { name: "toast-api", entry: "api/index.js", budget: LARGE_BUDGET_BYTES },
 ];

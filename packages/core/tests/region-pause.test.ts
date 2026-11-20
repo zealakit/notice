@@ -88,7 +88,6 @@ test("document visibility pauses with the hidden source", () => {
     document.dispatchEvent(new window.Event("visibilitychange"));
     assert.equal(paused(h), false);
   } finally {
-    // biome-ignore lint/performance/noDelete: restore the prototype getter
     delete (document as unknown as Record<string, unknown>).visibilityState;
   }
   h.controller.destroy();

@@ -17,6 +17,7 @@ import {
   resolvePoliteness,
 } from "../types/intent.js";
 import { createTimer } from "../timer/create-timer.js";
+import { assertDuration } from "../utils/duration.js";
 import { createEmitter, rethrow } from "../utils/emitter.js";
 import { createId } from "../utils/id.js";
 import { warnOnce } from "../utils/warn.js";
@@ -42,18 +43,6 @@ const USER_REASONS: ReadonlySet<ToastDismissReason> = new Set([
 ]);
 
 const noop = (): void => {};
-
-function assertDuration(value: unknown): asserts value is number {
-  if (
-    typeof value !== "number" ||
-    !(
-      value === Number.POSITIVE_INFINITY ||
-      (Number.isFinite(value) && value > 0)
-    )
-  ) {
-    throw new RangeError("[notice-core] duration must be > 0 ms or Infinity.");
-  }
-}
 
 function resolveOptions(
   current: ResolvedOptions,

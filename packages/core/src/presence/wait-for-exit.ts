@@ -1,3 +1,4 @@
+import type { SlideFrom } from "../animation/run-animation.js";
 import type { ResolvedAnimationConfig } from "../types/animation.js";
 
 /** A stuck animation must never keep a toast in the DOM forever. */
@@ -7,6 +8,7 @@ export type AnimationRunner = (
   element: HTMLElement,
   phase: "enter" | "exit",
   config: ResolvedAnimationConfig,
+  context?: { slideFrom: SlideFrom },
 ) => Promise<void>;
 
 /** Finished promises of the element's own finite CSS/WAAPI animations. */
@@ -32,10 +34,11 @@ export function waitForExit(
   element: HTMLElement,
   config: ResolvedAnimationConfig,
   run?: AnimationRunner,
+  context?: { slideFrom: SlideFrom },
 ): Promise<void> {
   const work =
     config.enabled && run
-      ? run(element, "exit", config)
+      ? run(element, "exit", config, context)
       : Promise.allSettled(finiteAnimations(element));
   let timeout: ReturnType<typeof setTimeout> | undefined;
   const capped = new Promise<void>((resolve) => {

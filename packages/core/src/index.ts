@@ -1,6 +1,9 @@
 export * from "./animation/index.js";
+export * from "./announce/index.js";
 export * from "./api/index.js";
 export * from "./attributes/index.js";
+export * from "./dismissible/index.js";
+export { EXIT_TIMEOUT } from "./presence/index.js";
 export * from "./props/index.js";
 export * from "./region/index.js";
 export * from "./store/index.js";

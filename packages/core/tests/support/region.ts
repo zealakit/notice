@@ -12,7 +12,7 @@ export function setup(
   const store = createToastStore<string>({ duration: 1000 });
   const controller = createRegionController(
     { store: store as never, ...options },
-    deps,
+    { announce: () => {}, ...deps },
   );
   const region = document.createElement("section");
   const list = document.createElement("ol");

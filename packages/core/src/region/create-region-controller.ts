@@ -1,4 +1,9 @@
+import { announce } from "../announce/announcer.js";
 import { normalizeAnimationConfig } from "../animation/normalize.js";
+import {
+  runNoticeAnimation,
+  type SlideFrom,
+} from "../animation/run-animation.js";
 import {
   ATTR_EMPTY,
   ATTR_EXPANDED,
@@ -28,6 +33,7 @@ import type {
 import type { ToastDismissReason, ToastId } from "../types/toast.js";
 import { nextFrame, ownerDocument, ownerWindow } from "../utils/dom.js";
 import { createEmitter } from "../utils/emitter.js";
+import { createToastParts, type ToastParts } from "../toast/toast-parts.js";
 import { pickFocusTarget } from "./focus.js";
 import {
   hasModifier,
@@ -49,13 +55,13 @@ export type ToastRegionState = Readonly<{
 
 /** Collaborators supplied by the toast-part layer (plan 03-2). */
 export type RegionDeps = {
-  /** Speak `message`. When absent, nothing is announced. */
+  /** Speak `message`. Defaults to the page announcer. */
   announce?: (message: string, politeness: NoticePoliteness) => void;
-  /** Built-in enter/exit animation, used only when `animation` is enabled. */
+  /** Built-in enter/exit animation (defaults to the Core runner), used only when `animation` is enabled. */
   runAnimation?: AnimationRunner;
 };
 
-export type ToastRegionController = {
+export type ToastRegionController = ToastParts & {
   getState(): ToastRegionState;
   subscribe(listener: () => void): () => void;
   /** Shallow merge. Changing `store` re-connects. */
@@ -103,12 +109,16 @@ export function createRegionController(
   let focused = false;
   let hidden = false;
   let blurred = false;
+  let swiping = false;
   let destroyed = false;
   let emits = 0;
   let scheduled = false;
   let state: ToastRegionState | undefined;
   let layouts: Map<ToastId, ToastLayout> | undefined;
   let regionProps: ElementProps | undefined;
+  const memo = new Map<string, unknown>();
+  const speak = deps.announce ?? announce;
+  const runner: AnimationRunner = deps.runAnimation ?? runNoticeAnimation;
 
   const heightObserver = createHeightObserver((element, height) => {
     const id = idByEl.get(element);
@@ -154,6 +164,7 @@ export function createRegionController(
     state = undefined;
     layouts = undefined;
     regionProps = undefined;
+    memo.clear();
     emitter.emit();
   }
 
@@ -198,6 +209,7 @@ export function createRegionController(
     sync("focus", focused && (options.pauseOnFocus ?? true));
     sync("hidden", hidden && whenHidden);
     sync("blur", blurred && whenHidden);
+    sync("swipe", swiping);
   }
 
   /** Re-apply pause sources and publish, without double-emitting. */
@@ -259,6 +271,22 @@ export function createRegionController(
 
   // ── Presence ───────────────────────────────────────────────────────────
 
+  const edge = (): SlideFrom =>
+    (options.position ?? "bottom-right").startsWith("top") ? "top" : "bottom";
+
+  /** Where an exiting toast slides to: the swipe direction, else its screen edge. */
+  function exitSlide(id: ToastId, owner: ToastStore<unknown>): SlideFrom {
+    const { swipeDirection = "right" } = options;
+    if (owner.get(id)?.dismissReason !== "swipe" || swipeDirection === "none") {
+      return edge();
+    }
+    return swipeDirection === "up"
+      ? "top"
+      : swipeDirection === "down"
+        ? "bottom"
+        : swipeDirection;
+  }
+
   function startExit(id: ToastId, owner: ToastStore<unknown>): void {
     let abort: () => void = () => {};
     const aborted = new Promise<void>((resolve) => {
@@ -273,7 +301,8 @@ export function createRegionController(
           waitForExit(
             element,
             normalizeAnimationConfig(options.animation),
-            deps.runAnimation,
+            runner,
+            { slideFrom: exitSlide(id, owner) },
           ),
           aborted,
         ]);
@@ -299,9 +328,7 @@ export function createRegionController(
   function maybeAnnounce(id: ToastId): void {
     const record = store?.get(id);
     if (
-      !deps.announce ||
-      !record ||
-      record.state !== "open" ||
+      record?.state !== "open" ||
       !toastEls.has(id) ||
       announced.get(id) === record.revision
     ) {
@@ -318,7 +345,7 @@ export function createRegionController(
         .filter(Boolean)
         .join(". ");
       if (current && text) {
-        deps.announce?.(text, current.politeness);
+        speak(text, current.politeness);
       }
     });
   }
@@ -421,6 +448,7 @@ export function createRegionController(
     focused = false;
     hidden = false;
     blurred = false;
+    swiping = false;
     syncHolds();
     held.clear();
     detach?.();
@@ -514,7 +542,7 @@ export function createRegionController(
     ref: listRef,
   };
 
-  return {
+  const controller: Omit<ToastRegionController, keyof ToastParts> = {
     getState,
     subscribe: (listener) => emitter.subscribe(listener),
     setOptions(patch) {
@@ -549,7 +577,7 @@ export function createRegionController(
         heightObserver.observe(element);
         const config = normalizeAnimationConfig(options.animation);
         if (config.enabled) {
-          void deps.runAnimation?.(element, "enter", config);
+          void runner(element, "enter", config, { slideFrom: edge() });
         }
         maybeAnnounce(id);
       } else {
@@ -564,6 +592,10 @@ export function createRegionController(
         partEls.set(key, element);
       } else {
         partEls.delete(key);
+      }
+      // The root's aria-labelledby / aria-describedby depend on registration.
+      if (!destroyed) {
+        refresh();
       }
     },
     setActionAltText(id, altText) {
@@ -586,4 +618,31 @@ export function createRegionController(
       partEls.clear();
     },
   };
+
+  const parts = createToastParts({
+    options: () => options,
+    paused: () => getState().snapshot.paused,
+    expanded: () => getState().expanded,
+    record: (id) => getState().snapshot.toasts.find((toast) => toast.id === id),
+    layout: (id) => getLayouts().get(id),
+    timing: (id) => store?.getTiming(id),
+    hasPart: (id, part) => partEls.has(`${part}:${id}`),
+    registerToast: controller.registerToast,
+    registerPart: controller.registerPart,
+    setActionAltText: controller.setActionAltText,
+    dismiss: controller.dismiss,
+    setSwiping(active) {
+      swiping = active;
+      update();
+    },
+    refresh,
+    memo<T>(key: string, build: () => T): T {
+      if (!memo.has(key)) {
+        memo.set(key, build());
+      }
+      return memo.get(key) as T;
+    },
+  });
+
+  return { ...controller, ...parts };
 }
