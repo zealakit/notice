@@ -1,19 +1,43 @@
-# Plan: initialize the Notice source tree (structure only)
+# Plan 00: initialize the Notice source tree (structure only)
 
 Status: **proposal — not implemented**.
 
 Goal: lay out the `zealakit/notice` repository so it has **the same shape as `../overlay`**
 (and, where they agree, `../disclosure`): a pnpm monorepo of headless, accessible notification
-primitives (toasts) for Vanilla TypeScript, React, Vue, and Svelte.
+primitives — **`Toast`**, **`Alert`** and **`Banner`** — for Vanilla TypeScript, React, Vue and
+Svelte, following the product spec §7 "Expected API & Interaction Ergonomics".
 
 **Scope rule:** this plan creates folders, manifests, configs, tooling and agent/README
-skeletons only. It writes **no runtime behavior**: no toast queue, no timers, no components, no
-tests with assertions. Per the shared hard rule, source barrels stay empty (`export {};`) until a
-later plan implements a primitive — nothing speculative is exported.
+skeletons only. It writes **no runtime behavior**: no store, no timers, no components, no
+tests with assertions. Source barrels stay `export {};` until plans 01–07 implement them — the
+shared hard rule forbids exporting anything speculative.
 
-Release target: none. Every package starts at `0.0.0` and stays unpublished.
+Release target: none. Every package starts at `0.0.0` and stays unpublished until plan 10.
 
-Order: **0** — runs first. Later plans (`01-…`) implement the primitives on top of this tree.
+---
+
+## 0. Plan series
+
+| Order | File | Owns |
+| --- | --- | --- |
+| 00 | `00-init-src.md` | this file — repo skeleton, tooling, spec → file map |
+| 01 | `01-core-contracts.md` | Core types, `data-*` / CSS-variable vocabulary, ids, global state, shared animation contract |
+| 02 | `02-core-store-1.md` | `createToastStore`: records, queue, limit/overflow, snapshot, subscribe, region connect |
+| 02 | `02-core-store-2.md` | timers + pause sources, imperative `toast` API, `toast.promise`, default store, SSR rules |
+| 03 | `03-core-dom-1.md` | prop-getter model, region controller (landmark, hotkey, focus, pause, measurement, presence, announcement) |
+| 03 | `03-core-dom-2.md` | Toast part getters, swipe gesture, announcer, animation runner, Alert/Banner controller |
+| 04 | `04-vanilla.md` | `createToastRegion`, `createAlert`, `createBanner`, `applyProps` |
+| 05 | `05-react-1.md` | `ToastRegion`, `Toast.*`, `useToasts`, prop normalization, `asChild` |
+| 05 | `05-react-2.md` | `Alert.*`, `Banner.*`, `useAnnounce`, SSR / `"use client"`, React tests |
+| 06 | `06-vue.md` | Vue adapter (scoped slots, `v-model:open`, composables) |
+| 07 | `07-svelte.md` | Svelte 5 adapter (snippets, bindable props, `.svelte` parts) |
+| 08 | `08-examples.md` | `examples/{vanilla,react,vue,svelte,nextjs,astro}` |
+| 09 | `09-docs-1.md` | READMEs (root + 5 packages × EN/VI/CN), readme-system Profile |
+| 09 | `09-docs-2.md` | user-facing `skills/notice-*.md`, `.agents/` final content |
+| 10 | `10-release.md` | bundling Core, tarball checks, isolated consumers, publish |
+
+Dependencies: `00 → 01 → 02-1 → 02-2 → 03-1 → 03-2 → {04, 05-1 → 05-2, 06, 07} → 08 → 09-1 →
+09-2 → 10`. Plans 04, 05, 06, 07 are independent of each other once 03-2 is done.
 
 ---
 
@@ -28,16 +52,20 @@ Order: **0** — runs first. Later plans (`01-…`) implement the primitives on 
 | TS | `^6.0.3`, base `NodeNext`, `type` aliases, `.js` specifiers | same | same |
 | Agents | `.agents/` source of truth; `AGENTS.md`, `CLAUDE.md`, `.cursor` symlinks | same | same |
 | Docs | Root + package `README.md` / `README_VI.md` / `README_CN.md`, no `docs/` | same | same |
-| Animation contract | `packages/core/src/types/animation.ts` | shared block in `packages/*/src/animation.ts` + `check:animation` | Core `types/animation.ts`, checked against Overlay (§6) |
+| Animation contract | `packages/core/src/types/animation.ts` | shared block in `packages/*/src/animation.ts` + `check:animation` | Core `types/animation.ts`, checked against Overlay (plan 01 §6) |
+| Page-global state | `getGlobalState()` on `globalThis` + versioned `Symbol.for` | — | same as Overlay |
+| Component parts | React own impl; Vue/Svelte/Vanilla over Core DOM controller | per-package | **all four** adapters over Core controllers (§2) |
 | Examples | `vanilla, react, vue, svelte, nextjs, astro` | `vanilla, react, vue, svelte, nextjs` | Overlay's six |
 | Monitor | `monitor/` (`pnpm monitor`) | same | copied as is |
 
 ---
 
-## 2. Architecture decision: Core kernel
+## 2. Architecture decision: Core kernel + prop getters
 
-A toast system needs one page-wide store (queue, ids, limit, pause/resume, timers, dismissal
-order) shared by every adapter and every `toast()` call site. Mirroring that logic four times
+The spec requires **zero-provider imperative invocation** (`toast.success`, `toast.error`,
+`toast.promise`, `toast.update`, `toast.dismiss` from components, API interceptors, state stores
+or plain TS modules). That needs one page-wide default store that every adapter and every call
+site reaches, plus a `createToastStore` factory for isolated queues. Mirroring that four times
 (Disclosure style) would mean four schedulers to keep in sync, so Notice follows Overlay:
 
 ```text
@@ -49,10 +77,24 @@ svelte ──┘
 examples/* -> adapters
 ```
 
-- Core is framework-free, has no styling, and is `"private": true`.
-- Page-global state goes through `getGlobalState()` (`globalThis` + versioned `Symbol.for`
-  key), so adapters that each bundle their own Core copy still share one toast store.
-- Adapters depend on Core with `workspace:^`; no adapter imports another.
+- **Core** owns everything that is not framework lifecycle: types, store + factory, timers,
+  pause sources, the imperative API, the announcer, the region controller (landmark, hotkey,
+  focus, hover/focus/visibility pause, height measurement, presence), Toast part ARIA wiring,
+  swipe, the Alert/Banner controller, the `data-*` vocabulary and the animation runner.
+- Core controllers expose **prop getters** returning a framework-neutral `ElementProps`
+  dictionary (`attrs`, `style`, `on`, `ref`, plan 03-1 §1). Vanilla applies them with
+  `applyProps`; React/Vue/Svelte translate them with a small per-adapter `normalize-props.ts`.
+  This is how all four adapters reach behavior parity without reimplementing it.
+- **Adapters** own rendering idioms only: React render-function children and `open` /
+  `defaultOpen` / `onOpenChange`; Vue scoped slots and `v-model:open`; Svelte 5 snippets and
+  `$bindable` props; Vanilla explicit controllers with `destroy()`.
+- Core has **no runtime dependencies**, imports no framework, ships no CSS (the announcer's
+  visually-hidden inline style is the only structural style, like Disclosure's `styles.ts`).
+- Page-global state (default store, announcer nodes, id counter) goes through
+  `getGlobalState()` with key `@zealakit/notice-core/v<N>/<name>`, so adapters that bundle
+  their own Core copy still share one store and one announcer.
+- Each adapter **re-exports** `toast`, `createToastStore`, `getDefaultToastStore`, `announce`
+  and the public types from Core, so users never import Core.
 
 ---
 
@@ -61,33 +103,30 @@ examples/* -> adapters
 ```text
 notice/
 ├── .agents/
-│   ├── AGENTS.md                    # hard rules, commands, boundaries
+│   ├── AGENTS.md                    # hard rules, commands, boundaries (skeleton here, final in 09-2)
 │   ├── rules/notice.mdc             # editor always-apply rule
 │   └── skills/
 │       ├── notice/SKILL.md          # architecture + change workflow
-│       └── readme-system/SKILL.md   # copied from ../overlay, Profile adapted
+│       └── readme-system/SKILL.md   # copied from ../overlay, Profile adapted in 09-1
 ├── AGENTS.md    -> .agents/AGENTS.md
 ├── CLAUDE.md    -> .agents/AGENTS.md
 ├── .cursor      -> .agents
 ├── .vscode/settings.json
-├── assets/images/                   # README cover (added later)
+├── assets/images/                   # README cover (09-1)
 ├── examples/
-│   ├── vanilla/   react/   vue/   svelte/   nextjs/   astro/
+│   ├── vanilla/  react/  vue/  svelte/  nextjs/  astro/
 ├── monitor/                         # index.html, server.ts, tsconfig.json, README.md, reports/.gitkeep
 ├── packages/
-│   ├── core/
-│   ├── vanilla/
-│   ├── react/
-│   ├── vue/
-│   └── svelte/
-├── plans/                           # proposals, not docs (this file)
+│   ├── core/  vanilla/  react/  vue/  svelte/
+├── plans/                           # proposals, not docs
 ├── scripts/
 │   ├── bundle-core.mjs
 │   ├── pack-packages.mjs
 │   ├── npm-publish.ts
 │   ├── check-readmes.mjs
+│   ├── check-animation-parity.mjs
 │   └── tsconfig.json
-├── skills/                          # user-facing: notice-{vanilla,react,vue,svelte}.md
+├── skills/                          # user-facing notice-{vanilla,react,vue,svelte}.md (09-2)
 ├── README.md  README_VI.md  README_CN.md
 ├── LICENSE                          # exists
 ├── .gitignore
@@ -97,16 +136,14 @@ notice/
 └── tsconfig.base.json
 ```
 
-### 3.1 Per-package layout
-
-Every package has the same skeleton:
+### 3.1 Per-package skeleton
 
 ```text
 packages/<pkg>/
-├── src/index.ts          # public barrel — `export {};` until 01 lands
+├── src/index.ts          # public barrel — `export {};` until the owning plan lands
 ├── tests/
 │   ├── setup.ts          # happy-dom Window → globalThis (Svelte: + registerHooks loader)
-│   ├── support/dom.ts    # resetDom + event dispatchers
+│   ├── support/dom.ts    # resetDom, key/pointer/focus dispatchers
 │   └── tsconfig.json
 ├── package.json
 ├── tsconfig.json
@@ -114,18 +151,59 @@ packages/<pkg>/
 └── README.md  README_VI.md  README_CN.md
 ```
 
-Folders reserved inside `src/` (created empty, filled by later plans; names follow Overlay):
+`tests/setup.ts` is copied from the matching Overlay package; `tests/support/dom.ts` keeps only
+`resetDom` and the event dispatchers (no geometry helpers — Notice does no positioning). With no
+`*.test.ts` files, `node --test tests/*.test.ts` must still exit 0: the test script uses
+`node --test` with the glob quoted so an empty match is not an error (verify on Node 20/22/24;
+if it fails, add one `tests/smoke.test.ts` that imports `../dist/index.js` and asserts nothing
+else).
 
-| Package | `src/` folders |
-| --- | --- |
-| core | `types/`, `store/`, `timer/`, `controller/`, `animation/`, `events/`, `utils/` (incl. `global-state.ts`, `dom.ts`) |
-| vanilla | `declarative/` (`data-*` init), `components/` |
-| react | `components/`, `hooks/`, `animation/` |
-| vue | `components/` (render functions, no `.vue`), `composables/` |
-| svelte | `parts/` (`.svelte`), `actions/`, `components/` |
+### 3.2 Source layout (names fixed now, filled by later plans)
 
-Empty folders are kept out of git (no `.gitkeep` churn); they are listed here only so 01 uses
-these names.
+Empty folders are not committed; this table only fixes the names later plans must use.
+
+**Core** (`packages/core/src/`):
+
+| Folder | Files | Plan |
+| --- | --- | --- |
+| `types/` | `intent.ts`, `toast.ts`, `store.ts`, `region.ts`, `dismissible.ts`, `props.ts`, `animation.ts`, `index.ts` | 01 |
+| `utils/` | `global-state.ts`, `dom.ts` (`isBrowser`, `ownerDocument`), `id.ts`, `warn.ts`, `emitter.ts`, `index.ts` | 01 |
+| `attributes/` | `names.ts` (`data-*` + CSS var constants), `index.ts` | 01 |
+| `store/` | `create-toast-store.ts`, `queue.ts`, `snapshot.ts`, `default-store.ts`, `index.ts` | 02-1 / 02-2 |
+| `timer/` | `create-timer.ts`, `pause-set.ts`, `index.ts` | 02-2 |
+| `api/` | `create-toast-api.ts`, `promise.ts`, `index.ts` | 02-2 |
+| `props/` | `element-props.ts` (`ElementProps`, `mergeProps`), `index.ts` | 03-1 |
+| `region/` | `create-region-controller.ts`, `hotkey.ts`, `focus.ts`, `measure.ts`, `index.ts` | 03-1 |
+| `presence/` | `wait-for-exit.ts`, `index.ts` | 03-1 |
+| `toast/` | `toast-parts.ts`, `index.ts` | 03-2 |
+| `gesture/` | `swipe.ts`, `index.ts` | 03-2 |
+| `announce/` | `announcer.ts`, `index.ts` | 03-2 |
+| `animation/` | `normalize.ts`, `run-animation.ts`, `reduced-motion.ts`, `index.ts` | 01 / 03-2 |
+| `dismissible/` | `create-dismissible-controller.ts`, `dismissible-parts.ts`, `index.ts` | 03-2 |
+
+**Adapters:**
+
+| Package | `src/` | Plan |
+| --- | --- | --- |
+| vanilla | `apply-props.ts`, `toast-region.ts`, `default-render.ts`, `alert.ts`, `banner.ts`, `index.ts` | 04 |
+| react | `normalize-props.ts`, `slot.tsx`, `hooks/{use-toasts,use-controller,use-announce}.ts`, `components/toast/*`, `components/alert/*`, `components/banner/*`, `components/shared/*`, `index.ts` | 05-1 / 05-2 |
+| vue | `normalize-props.ts`, `composables/{use-toasts,use-announce,use-controller}.ts`, `components/{toast-region,toast-parts,alert,banner,shared}.ts` (render functions, no `.vue`), `index.ts` | 06 |
+| svelte | `normalize-props.ts`, `state/{use-toasts,controller}.svelte.ts`, `parts/*.svelte`, `parts/context.ts`, `parts/types.ts`, `index.ts` | 07 |
+
+### 3.3 Spec §7 → location map
+
+| Spec item | Core | Vanilla | React | Vue | Svelte |
+| --- | --- | --- | --- | --- | --- |
+| `toast.*` imperative API | `api/` + `store/default-store.ts` | re-export | re-export | re-export | re-export |
+| `createToastStore` | `store/create-toast-store.ts` | re-export | re-export | re-export | re-export |
+| `ToastRegion` (+ `store` prop) | `region/` | `createToastRegion` | `ToastRegion` | `ToastRegion` | `ToastRegion` |
+| `Toast` parts | `toast/toast-parts.ts` | prop getters / default render | `Toast.*` | `Toast.*` | `Toast.*` |
+| `Alert` parts | `dismissible/` | `createAlert` | `Alert.*` | `Alert.*` | `Alert.*` |
+| `Banner` parts | `dismissible/` | `createBanner` | `Banner.*` | `Banner.*` | `Banner.*` |
+| `data-*` hooks | `attributes/names.ts` | via getters | via getters | via getters | via getters |
+| Screen-reader dispatch | `announce/` | `announce` | `useAnnounce` (+ `announce`) | `useAnnounce` (+ `announce`) | `announce` |
+| Controlled visibility | `dismissible/` | `open` / `onOpenChange` | `open` / `defaultOpen` / `onOpenChange` | `v-model:open` | `bind:open` |
+| Dynamic list rendering | `store` snapshot | `render` option | render-function children | scoped default slot | `children` snippet |
 
 ---
 
@@ -135,19 +213,21 @@ these names.
 
 - `name: "@zealakit/notice"`, `private: true`, `version: "0.0.0"`, `type: module`,
   `packageManager: "pnpm@12.18.0"`, `license: MIT`, `author: "nqhed - Huy Ed. Nguyen"`,
-  `repository: git+https://github.com/zealakit/notice.git`.
+  `repository: git+https://github.com/zealakit/notice.git`, keywords: `notice, toast,
+  notification, alert, banner, snackbar, headless, accessibility, a11y, ui, zealakit, react,
+  vue, svelte, vanilla`.
 - `devDependencies`: `@biomejs/biome 2.6.8`, `@types/node ^24.19.0`, `typescript ^6.0.3`.
 - Scripts (Overlay's set, renamed):
 
 | Script | Command |
 | --- | --- |
-| `build` | `pnpm -r --filter './packages/*' run build` |
+| `build` | `pnpm -r --filter './packages/*' run build` (topological: core first) |
 | `build:<pkg>` | `pnpm --filter @zealakit/notice-<pkg> run build` (core, vanilla, react, vue, svelte) |
-| `typecheck` | `pnpm -r --filter './packages/*' run typecheck` |
+| `typecheck` | `pnpm -r --filter './packages/*' run typecheck` (requires a build) |
 | `test` | core → vanilla → react → vue → svelte, in sequence |
 | `lint` / `lint:fix` / `format` | Biome |
 | `check` | `pnpm build && pnpm typecheck && pnpm test && pnpm lint && pnpm check:animation` |
-| `check:animation` | `node scripts/check-animation-parity.mjs` (§6) |
+| `check:animation` | `node scripts/check-animation-parity.mjs` |
 | `clean` | `pnpm -r exec rm -rf dist .next .astro && rm -rf artifacts` |
 | `dev:<example>` | vanilla, react, vue, svelte, nextjs, astro |
 | `monitor` | `node --strip-types monitor/server.ts` |
@@ -160,21 +240,21 @@ these names.
 | --- | --- | --- | --- | --- | --- |
 | name | `@zealakit/notice-core` | `@zealakit/notice-vanilla` | `@zealakit/notice-react` | `@zealakit/notice-vue` | `@zealakit/notice-svelte` |
 | private | `true` | — | — | — | — |
-| `dependencies` | none | `notice-core: workspace:^` | same | same | same |
-| peers | — | — | React/ReactDOM `^18.0.0 \|\| ^19.0.0` | Vue `^3.5.0` | Svelte `^5.0.0` |
-| test libs | — | — | `@testing-library/react` | `@vue/test-utils` | — |
+| `dependencies` | none | `@zealakit/notice-core: workspace:^` | same | same | same |
+| peers | — | — | `react`, `react-dom` `^18.0.0 \|\| ^19.0.0` | `vue ^3.5.0` | `svelte ^5.0.0` |
+| dev deps | `happy-dom ^21.0.4` | `happy-dom` | + `@testing-library/react`, `react`, `react-dom`, `@types/react*` | + `@vue/test-utils`, `vue` | + `@sveltejs/package ^3.0.2`, `svelte`, `svelte-check ^4.7.8` |
 | `sideEffects` | `false` | `false` | `false` | `false` | `["**/*.svelte"]` |
 
-Shared fields, copied from Overlay: `type: module`, `engines.node >=20`,
-`files: [dist, README.md, LICENSE]`, `exports` `{types, import, default}` (+ `svelte`),
-`main`/`module`/`types`, `publishConfig.access: public` (adapters only), `homepage`, `bugs`,
-`repository.directory`, scripts `build`, `dev`, `typecheck`, `test`, `test:watch`, `clean`,
-`prepack`. All packages share one version.
+Shared fields copied from Overlay: `type: module`, `engines.node >=20`,
+`files: [dist, README.md, LICENSE]`, `exports` `{types, import, default}` (Svelte adds
+`svelte`), `main`/`module`/`types`, `publishConfig.access: public` (adapters only), `homepage`,
+`bugs`, `repository.directory`, scripts `build`, `dev`, `typecheck`, `test`, `test:watch`,
+`clean`, `prepack`. All five packages share one version.
 
 ### 4.3 TypeScript configs
 
-- `tsconfig.base.json`: copy of Overlay's (`ES2022`, `NodeNext`, strict, `verbatimModuleSyntax`,
-  `noEmit`, `types: []`).
+- `tsconfig.base.json`: copy of Overlay's (`ES2022`, `DOM`, `NodeNext`, strict,
+  `verbatimModuleSyntax`, `noEmit`, `noUnused*`, `types: []`).
 - `packages/*/tsconfig.json`: `extends ../../tsconfig.base.json`, `rootDir: src`,
   `outDir: dist`, `declaration: true`, `noEmit: false`, `include: ["src"]`; React adds
   `jsx: react-jsx`.
@@ -184,10 +264,11 @@ Shared fields, copied from Overlay: `type: module`, `engines.node >=20`,
 ### 4.4 Workspace and tooling files
 
 - `pnpm-workspace.yaml`: `packages/*`, `examples/*`; `allowBuilds` (`esbuild`, `sharp`) and the
-  Biome `minimumReleaseAgeExclude` entries copied from Overlay; Astro entries only when
-  `examples/astro` is added.
-- `biome.json`: Overlay's, with the `examples/vanilla/index.html` a11y override path kept.
-- `.gitignore`: Disclosure's (includes `monitor/reports/*`, `artifacts/`, `*.tsbuildinfo`),
+  Biome `minimumReleaseAgeExclude` entries from Overlay; Astro entries added with
+  `examples/astro` in plan 08.
+- `biome.json`: Overlay's, keeping the `**/tests/**`, `*.vue`/`*.svelte` and
+  `examples/vanilla/index.html` overrides.
+- `.gitignore`: Disclosure's (`monitor/reports/*`, `artifacts/`, `*.tsbuildinfo`, …),
   **without** the `/plans` line so plans are tracked in this repo.
 - `.vscode/settings.json`: `cSpell.words: ["vite", "zealakit"]`.
 
@@ -197,75 +278,64 @@ Shared fields, copied from Overlay: `type: module`, `engines.node >=20`,
 
 | File | Source | Changes |
 | --- | --- | --- |
-| `scripts/bundle-core.mjs` | Overlay | `CORE_NAME = "@zealakit/notice-core"`, specifier regex |
+| `scripts/bundle-core.mjs` | Overlay | `CORE_NAME = "@zealakit/notice-core"`, specifier regex; Core has no runtime deps, so the dependency swap only removes Core |
 | `scripts/pack-packages.mjs` | Overlay | package list |
-| `scripts/npm-publish.ts` | Overlay | package names; keep "Core never published" guard |
+| `scripts/npm-publish.ts` | Overlay | package names; keep the "Core never published" guard |
 | `scripts/check-readmes.mjs` | Overlay | package list / H1 names |
-| `scripts/check-animation-parity.mjs` | Disclosure | compares `packages/core/src/types/animation.ts` with `../overlay` (§6) |
+| `scripts/check-animation-parity.mjs` | Disclosure | compares `packages/core/src/types/animation.ts` with `../overlay/packages/core/src/types/animation.ts` (plan 01 §6); exits 0 with a notice while the file doesn't exist |
 | `scripts/tsconfig.json` | Disclosure | as is |
 
-The scripts are tooling, not runtime behavior, so they are copied in this plan.
-
 ---
 
-## 6. Shared animation contract
+## 6. Agents and docs skeletons
 
-Notice uses the same `AnimationConfig` family as Overlay and Disclosure. In this plan
-`packages/core/src/types/animation.ts` is **not** created; plan 01 adds it with the
-`// ── shared with @zealakit/overlay …` markers. Until then `check:animation` reports
-"no animation.ts yet" and exits 0, so `pnpm check` passes on the empty tree.
-
----
-
-## 7. Agents and docs skeletons
-
-- `.agents/AGENTS.md`: Overlay's structure — intro, Always follow, Quick map, Commands, Hard
-  boundaries, Definition of done — with Notice names. Hard boundaries copied from Overlay minus
-  positioning/Floating UI, plus: toasts render into an `aria-live` region; never steal focus on
-  show; timers pause while the document is hidden and while a toast is hovered/focused. These are
-  stated as rules for 01, not implemented here.
-- `.agents/skills/notice/SKILL.md`: Map, Tree (§3), Boundaries, Change workflow, Verification,
-  Release — adapted from Overlay's skill.
-- `.agents/skills/readme-system/SKILL.md`: copy from Overlay, Profile set to Notice.
-- `.agents/rules/notice.mdc`: Overlay's rule file with Notice names, `alwaysApply: true`.
+- `.agents/AGENTS.md`: Overlay's sections (intro, Always follow, Quick map, Commands, Hard
+  boundaries, Definition of done) with Notice names. Hard boundaries now: dependency direction,
+  Core framework-free with no runtime deps, SSR safety, TypeScript rules, naming, no
+  speculative exports, Node test runner + happy-dom only, READMEs are the only docs, Core never
+  published, page-global state through `getGlobalState()`. Notice-specific rules are added in
+  09-2 once implemented.
+- `.agents/skills/notice/SKILL.md`: Map (§2 diagram), Tree (§3), Boundaries, Change workflow,
+  Verification, Release — adapted from Overlay's skill.
+- `.agents/skills/readme-system/SKILL.md`: copy from Overlay; Profile filled in 09-1.
+- `.agents/rules/notice.mdc`: Overlay's rule with Notice names, `alwaysApply: true`.
 - Symlinks: `AGENTS.md`, `CLAUDE.md` → `.agents/AGENTS.md`; `.cursor` → `.agents`.
 - READMEs (root + 5 packages × EN/VI/CN = 18 files): H1 = package name, one-line description,
-  a `> **Note**` that the package is in development, License section. No API sections until 01.
-  Core README states it is internal and never an install entry point.
-- `skills/notice-<fw>.md`: not created yet — they document APIs that don't exist.
+  `> **Note**` that the package is in development, License section. Core README states it is
+  internal and never an install entry point.
 
 ---
 
-## 8. Examples
+## 7. Examples
 
-Each example is a private workspace package (`@zealakit/notice-<fw>-example`) copied from the
-matching Overlay example's config files only (`package.json`, `index.html`, `vite.config.ts`,
-`tsconfig.json`, `svelte.config.js`, `next.config.ts`, `astro.config.ts`), with an entry file
-that mounts an empty page. No demo content until 01.
+Each example is a private workspace package (`@zealakit/notice-<fw>-example`) with the config
+files of the matching Overlay example only (`package.json`, `index.html`, `vite.config.ts`,
+`tsconfig.json`, `svelte.config.js`, `next.config.ts`, `astro.config.ts`) and an entry file
+that mounts an empty page. Content comes in plan 08.
 
 ---
 
-## 9. Steps
+## 8. Steps
 
 1. Root files: `package.json`, `pnpm-workspace.yaml`, `tsconfig.base.json`, `biome.json`,
    `.gitignore`, `.vscode/`.
 2. `.agents/` + symlinks.
 3. `packages/{core,vanilla,react,vue,svelte}` skeletons (§3.1, §4.2, §4.3).
 4. `scripts/` (§5) and `monitor/`.
-5. `examples/` (§8).
-6. READMEs (§7).
+5. `examples/` (§7).
+6. README skeletons (§6).
 7. `pnpm install`, commit `pnpm-lock.yaml`.
 
-## 10. Done when
+## 9. Done when
 
-- `pnpm install --frozen-lockfile`, `pnpm build`, `pnpm typecheck`, `pnpm test` (zero tests,
-  exit 0), `pnpm lint`, `pnpm check:animation`, `pnpm readme:check` all pass.
+- `pnpm install --frozen-lockfile`, `pnpm build`, `pnpm typecheck`, `pnpm test`, `pnpm lint`,
+  `pnpm check:animation`, `pnpm readme:check` pass.
 - Every example builds against the workspace packages.
-- `pnpm pack:packages` produces four adapter tarballs with Core vendored and no
-  `@zealakit/notice-core` / `workspace:` left in the manifests.
+- `pnpm pack:packages` produces four adapter tarballs with Core vendored under
+  `dist/vendor/core/` and no `@zealakit/notice-core` / `workspace:` in the manifests.
 - No package exports anything besides `export {};`.
 
-## 11. Out of scope
+## 10. Out of scope
 
-Toast queue, timers, swipe, stacking, promise toasts, components, hooks, real tests, user-facing
-skills, cover image, publishing — all owned by later plans.
+All runtime behavior (plans 01–07), demo content (08), README content and user-facing skills
+(09), publishing (10).
