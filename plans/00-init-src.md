@@ -4,8 +4,9 @@ Status: **proposal — not implemented**.
 
 Goal: lay out the `zealakit/notice` repository so it has **the same shape as `../overlay`**
 (and, where they agree, `../disclosure`): a pnpm monorepo of headless, accessible notification
-primitives — **`Toast`**, **`Alert`** and **`Banner`** — for Vanilla TypeScript, React, Vue and
-Svelte, following the product spec §7 "Expected API & Interaction Ergonomics".
+primitives — **`Toast`**, **`Alert`**, **`Banner`** and the screen-reader **`Announcer`** — for
+Vanilla TypeScript, React, Vue and Svelte, following the product spec §7 "Expected API &
+Interaction Ergonomics" and the BRD (scope §4, non-goals §5, success metrics §6; traced in §3.4).
 
 **Scope rule:** this plan creates folders, manifests, configs, tooling and agent/README
 skeletons only. It writes **no runtime behavior**: no store, no timers, no components, no
@@ -126,6 +127,7 @@ notice/
 │   ├── npm-publish.ts
 │   ├── check-readmes.mjs
 │   ├── check-animation-parity.mjs
+│   ├── check-size.mjs
 │   └── tsconfig.json
 ├── skills/                          # user-facing notice-{vanilla,react,vue,svelte}.md (09-2)
 ├── README.md  README_VI.md  README_CN.md
@@ -206,6 +208,19 @@ Empty folders are not committed; this table only fixes the names later plans mus
 | Controlled visibility | `dismissible/` | `open` / `onOpenChange` | `open` / `defaultOpen` / `onOpenChange` | `v-model:open` | `bind:open` |
 | Dynamic list rendering | `store` snapshot | `render` option | render-function children | scoped default slot | `children` snippet |
 
+### 3.4 BRD → plan traceability
+
+| BRD item | Owner | Notes |
+| --- | --- | --- |
+| §4.1 zero styles, `data-*` hooks, compound parts | 01 (`attributes/`), 03-2, 04–07 | Only structural style: the announcer's visually-hidden inline style |
+| §4.2 singleton `toast`, `createToastStore`, `store` prop, FIFO/LIFO, `maxVisible`, overflow, `promise()` | 02-1, 02-2 | SSR: the default store is browser-only; server code uses `createToastStore` per request (02-2) |
+| §4.3 `ToastRegion`, timers (hover / focus / hidden / blur pause), swipe, `Escape` | 02-2, 03-1, 03-2 | Both `hidden` and `blur` are pause sources; the region hotkey moves focus only on the key press, never on show |
+| §4.4 `Alert` / `Banner`, controlled + uncontrolled | 03-2 (`dismissible/`), 04–07 | One `NoticeIntent` set for all primitives (01 §1); Banner requires an accessible label |
+| §4.5 `Announcer` / `announce` | 03-2 (`announce/`) | Announcer nodes are created lazily by `announce()`, so no adapter renders an `Announcer` component. **Open:** confirm with the BRD owner that `announce` / `useAnnounce` satisfies the `Announcer` name |
+| §5 no `@zealakit/overlay` import | AGENTS.md hard boundary (§6) | `check:animation` only *reads* `../overlay` at dev time and skips when it's missing; nothing ships or depends on it |
+| §6 Core ≤ 3 KB min+gz, 0 KB CSS | `check:size` (§5) | Measured on the whole Core bundle; if it can't fit, raise it with the BRD owner instead of raising the budget |
+| §6 zero serious/critical axe violations | `axe-core` dev dep in adapters (§4.2), audits in 04–07 | Manual VoiceOver / NVDA passes are recorded in 08 |
+
 ---
 
 ## 4. Manifests
@@ -217,7 +232,9 @@ Empty folders are not committed; this table only fixes the names later plans mus
   `repository: git+https://github.com/zealakit/notice.git`, keywords: `notice, toast,
   notification, alert, banner, snackbar, headless, accessibility, a11y, ui, zealakit, react,
   vue, svelte, vanilla`.
-- `devDependencies`: `@biomejs/biome 2.6.8`, `@types/node ^24.19.0`, `typescript ^6.0.3`.
+- `devDependencies`: `@biomejs/biome 2.6.8`, `@types/node ^24.19.0`, `typescript ^6.0.3`,
+  `esbuild` (pinned to the version the examples' Vite already resolves; used only by
+  `check:size`).
 - Scripts (Overlay's set, renamed):
 
 | Script | Command |
@@ -227,8 +244,9 @@ Empty folders are not committed; this table only fixes the names later plans mus
 | `typecheck` | `pnpm -r --filter './packages/*' run typecheck` (requires a build) |
 | `test` | core → vanilla → react → vue → svelte, in sequence |
 | `lint` / `lint:fix` / `format` | Biome |
-| `check` | `pnpm build && pnpm typecheck && pnpm test && pnpm lint && pnpm check:animation` |
+| `check` | `pnpm build && pnpm typecheck && pnpm test && pnpm lint && pnpm check:animation && pnpm check:size` |
 | `check:animation` | `node scripts/check-animation-parity.mjs` |
+| `check:size` | `node scripts/check-size.mjs` (requires a build) |
 | `clean` | `pnpm -r exec rm -rf dist .next .astro && rm -rf artifacts` |
 | `dev:<example>` | vanilla, react, vue, svelte, nextjs, astro |
 | `monitor` | `node --strip-types monitor/server.ts` |
@@ -243,7 +261,12 @@ Empty folders are not committed; this table only fixes the names later plans mus
 | private | `true` | — | — | — | — |
 | `dependencies` | none | `@zealakit/notice-core: workspace:^` | same | same | same |
 | peers | — | — | `react`, `react-dom` `^18.0.0 \|\| ^19.0.0` | `vue ^3.5.0` | `svelte ^5.0.0` |
-| dev deps | `happy-dom ^21.0.4` | `happy-dom` | + `@testing-library/react`, `react`, `react-dom`, `@types/react*` | + `@vue/test-utils`, `vue` | + `@sveltejs/package ^3.0.2`, `svelte`, `svelte-check ^4.7.8` |
+| dev deps | `happy-dom ^21.0.4` | `happy-dom`, `axe-core` | + `@testing-library/react`, `react`, `react-dom`, `@types/react*` | + `@vue/test-utils`, `vue` | + `@sveltejs/package ^3.0.2`, `svelte`, `svelte-check ^4.7.8` |
+
+`axe-core` goes into all four adapters (the table's "+" means "in addition to the vanilla
+column"). Plan 00 checks only that `axe.run` works under happy-dom on an empty page. If it
+doesn't, the axe audits move to a browser run of the examples (plan 08), and this table drops
+the dependency.
 | `sideEffects` | `false` | `false` | `false` | `false` | `["**/*.svelte"]` |
 
 Shared fields copied from Overlay: `type: module`, `engines.node >=20`,
@@ -284,6 +307,7 @@ Shared fields copied from Overlay: `type: module`, `engines.node >=20`,
 | `scripts/npm-publish.ts` | Overlay | package names; keep the "Core never published" guard |
 | `scripts/check-readmes.mjs` | Overlay | package list / H1 names |
 | `scripts/check-animation-parity.mjs` | Disclosure | compares `packages/core/src/types/animation.ts` with `../overlay/packages/core/src/types/animation.ts` (plan 01 §6); exits 0 with a notice while the file doesn't exist |
+| `scripts/check-size.mjs` | new | bundles `packages/core/dist/index.js` in memory with esbuild (`minify`, `format: esm`), gzips with `node:zlib`, fails above **3072 bytes**; also fails if any package `dist/` has a `.css` file or Core's manifest has `dependencies`. Prints the size; passes on the empty tree |
 | `scripts/tsconfig.json` | Disclosure | as is |
 
 ---
@@ -294,7 +318,9 @@ Shared fields copied from Overlay: `type: module`, `engines.node >=20`,
   boundaries, Definition of done) with Notice names. Hard boundaries now: dependency direction,
   Core framework-free with no runtime deps, SSR safety, TypeScript rules, naming, no
   speculative exports, Node test runner + happy-dom only, READMEs are the only docs, Core never
-  published, page-global state through `getGlobalState()`. Notice-specific rules are added in
+  published, page-global state through `getGlobalState()`, never import `@zealakit/overlay` or a
+  positioning engine (BRD §5), Core stays within the `check:size` budget. Notice-specific rules
+  are added in
   09-2 once implemented.
 - `.agents/skills/notice/SKILL.md`: Map (§2 diagram), Tree (§3), Boundaries, Change workflow,
   Verification, Release — adapted from Overlay's skill.
@@ -330,7 +356,9 @@ that mounts an empty page. Content comes in plan 08.
 ## 9. Done when
 
 - `pnpm install --frozen-lockfile`, `pnpm build`, `pnpm typecheck`, `pnpm test`, `pnpm lint`,
-  `pnpm check:animation`, `pnpm readme:check` pass.
+  `pnpm check:animation`, `pnpm check:size`, `pnpm readme:check` pass.
+- `axe.run` runs under happy-dom in one adapter's test setup, or §4.2 is updated to drop
+  `axe-core` (see §4.2).
 - Every example builds against the workspace packages.
 - `pnpm pack:packages` produces four adapter tarballs with Core vendored under
   `dist/vendor/core/` and no `@zealakit/notice-core` / `workspace:` in the manifests.
