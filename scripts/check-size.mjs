@@ -18,7 +18,10 @@ const packagesDir = join(root, "packages");
 const BUDGET_BYTES = 3072;
 
 // One independently budgeted entry per primitive, relative to packages/core/dist.
-const PRIMITIVES = [{ name: "store", entry: "store/index.js" }];
+const PRIMITIVES = [
+  { name: "store", entry: "store/index.js" },
+  { name: "toast-api", entry: "api/index.js" },
+];
 
 let failed = false;
 const fail = (message) => {

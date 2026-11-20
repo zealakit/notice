@@ -1,3 +1,4 @@
+import type { Timer } from "../timer/create-timer.js";
 import type {
   ToastDismissReason,
   ToastId,
@@ -14,6 +15,8 @@ export type InternalEntry<T> = {
     | ((toast: ToastRecord<T>, reason: ToastDismissReason) => void)
     | undefined;
   explicitPoliteness: boolean;
+  /** Owns the auto-dismiss countdown while the toast is open. */
+  timer: Timer;
 };
 
 /** Insertion order is creation order (promotion moves an entry to the end). */
@@ -44,11 +47,14 @@ export function firstWithState<T>(
 /**
  * Promote the oldest queued toasts until `limit` toasts are open. A promoted
  * entry moves to the end of the map so snapshot order matches what the user
- * sees (it appears as the newest). Returns whether anything changed.
+ * sees (it appears as the newest). Returns the promoted entries.
  */
-export function promoteQueued<T>(entries: Entries<T>, limit: number): boolean {
+export function promoteQueued<T>(
+  entries: Entries<T>,
+  limit: number,
+): InternalEntry<T>[] {
   let open = countOpen(entries);
-  let changed = false;
+  const promoted: InternalEntry<T>[] = [];
   while (open < limit) {
     const next = firstWithState(entries, "queued");
     if (!next) {
@@ -58,7 +64,7 @@ export function promoteQueued<T>(entries: Entries<T>, limit: number): boolean {
     entries.delete(next.record.id);
     entries.set(next.record.id, next);
     open += 1;
-    changed = true;
+    promoted.push(next);
   }
-  return changed;
+  return promoted;
 }

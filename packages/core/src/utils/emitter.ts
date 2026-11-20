@@ -1,3 +1,10 @@
+/** Surface an error asynchronously so it never interrupts the caller's loop. */
+export function rethrow(error: unknown): void {
+  queueMicrotask(() => {
+    throw error;
+  });
+}
+
 export type Emitter = {
   subscribe(listener: () => void): () => void;
   emit(): void;
@@ -31,9 +38,7 @@ export function createEmitter(): Emitter {
         try {
           listener();
         } catch (error) {
-          queueMicrotask(() => {
-            throw error;
-          });
+          rethrow(error);
         }
       }
     },

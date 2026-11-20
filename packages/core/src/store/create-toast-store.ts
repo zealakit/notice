@@ -1,4 +1,5 @@
 import type {
+  PauseSource,
   ToastStore,
   ToastStoreOptions,
   ToastStoreSnapshot,
@@ -15,7 +16,8 @@ import {
   DEFAULT_INTENT,
   resolvePoliteness,
 } from "../types/intent.js";
-import { createEmitter } from "../utils/emitter.js";
+import { createTimer } from "../timer/create-timer.js";
+import { createEmitter, rethrow } from "../utils/emitter.js";
 import { createId } from "../utils/id.js";
 import { warnOnce } from "../utils/warn.js";
 import {
@@ -49,9 +51,7 @@ function assertDuration(value: unknown): asserts value is number {
       (Number.isFinite(value) && value > 0)
     )
   ) {
-    throw new RangeError(
-      "[notice-core] duration must be a positive number of milliseconds or Infinity.",
-    );
+    throw new RangeError("[notice-core] duration must be > 0 ms or Infinity.");
   }
 }
 
@@ -72,9 +72,7 @@ function resolveOptions(
   }
   if (patch.overflow !== undefined) {
     if (patch.overflow !== "queue" && patch.overflow !== "dismiss-oldest") {
-      throw new TypeError(
-        `[notice-core] overflow must be "queue" or "dismiss-oldest".`,
-      );
+      throw new TypeError("[notice-core] bad overflow.");
     }
     next.overflow = patch.overflow;
   }
@@ -95,9 +93,8 @@ function closedRecord<T>(
 
 /**
  * Create an isolated toast queue. Framework-free, DOM-free and synchronous, so
- * it is safe in Node (SSR, workers, tests). Timers and pause sources arrive in
- * plan 02-2; until then `duration` is stored and validated but nothing
- * auto-dismisses.
+ * it is safe in Node (SSR, workers, tests). Each open toast owns a timer that
+ * only runs while a region is connected and no pause source is active.
  */
 export function createToastStore<TContent = unknown>(
   initialOptions?: ToastStoreOptions,
@@ -121,6 +118,7 @@ export function createToastStore<TContent = unknown>(
   let changed = false;
   let flushing = false;
   let connections = 0;
+  const pauses = new Set<PauseSource>();
   let destroyed = false;
 
   function drainCallbacks(): void {
@@ -129,9 +127,7 @@ export function createToastStore<TContent = unknown>(
       try {
         callback();
       } catch (error) {
-        queueMicrotask(() => {
-          throw error;
-        });
+        rethrow(error);
       }
       callback = callbacks.shift();
     }
@@ -148,7 +144,7 @@ export function createToastStore<TContent = unknown>(
       try {
         while (changed) {
           changed = false;
-          snapshot = buildSnapshot(entries, false);
+          snapshot = buildSnapshot(entries, pauses.size > 0);
           emitter.emit();
         }
       } finally {
@@ -184,8 +180,35 @@ export function createToastStore<TContent = unknown>(
     }
   }
 
+  const shouldRun = (): boolean => connections > 0 && pauses.size === 0;
+
+  /** Start an open toast's countdown from its full duration (held if not running). */
+  function arm(entry: Entry): void {
+    entry.timer.start(entry.record.duration);
+    if (!shouldRun()) {
+      entry.timer.pause();
+    }
+  }
+
+  /** Make every open timer match the current connection and pause state. */
+  function syncTimers(): void {
+    for (const entry of entries.values()) {
+      if (entry.record.state === "open") {
+        if (shouldRun()) {
+          entry.timer.resume();
+        } else {
+          entry.timer.pause();
+        }
+      }
+    }
+  }
+
   function promote(): void {
-    if (promoteQueued(entries, options.limit)) {
+    const promoted = promoteQueued(entries, options.limit);
+    for (const entry of promoted) {
+      arm(entry);
+    }
+    if (promoted.length > 0) {
       changed = true;
     }
   }
@@ -200,6 +223,7 @@ export function createToastStore<TContent = unknown>(
   /** Close one entry. Never promotes; callers promote once afterwards. */
   function close(entry: Entry, reason: ToastDismissReason): void {
     const record = closedRecord(entry.record, reason);
+    entry.timer.stop();
     fireDismiss(entry, record, reason);
     // Nothing can play an exit for queued toasts or when no region is connected.
     if (entry.record.state === "queued" || connections === 0) {
@@ -244,7 +268,7 @@ export function createToastStore<TContent = unknown>(
     }
 
     batch(() => {
-      entry.record = {
+      const next: Rec = {
         ...prev,
         intent,
         title,
@@ -265,6 +289,13 @@ export function createToastStore<TContent = unknown>(
         updatedAt: Date.now(),
         revision: contentChanged ? prev.revision + 1 : prev.revision,
       };
+      entry.record = next;
+      if (
+        next.state === "open" &&
+        (next.duration !== prev.duration || next.intent !== prev.intent)
+      ) {
+        arm(entry);
+      }
       changed = true;
     });
     return true;
@@ -309,7 +340,8 @@ export function createToastStore<TContent = unknown>(
       const id = givenId ?? createId("notice-toast");
       const intent = input.intent ?? DEFAULT_INTENT;
       const now = Date.now();
-      entries.set(id, {
+      const entry: Entry = {
+        timer: createTimer(() => dismiss(id, "timeout")),
         record: {
           id,
           state: countOpen(entries) < options.limit ? "open" : "queued",
@@ -332,7 +364,11 @@ export function createToastStore<TContent = unknown>(
         },
         onDismiss: input.onDismiss,
         explicitPoliteness: input.politeness !== undefined,
-      });
+      };
+      entries.set(id, entry);
+      if (entry.record.state === "open") {
+        arm(entry);
+      }
       changed = true;
       return id;
     });
@@ -365,6 +401,7 @@ export function createToastStore<TContent = unknown>(
       return;
     }
     batch(() => {
+      entry.timer.stop();
       if (entry.record.state !== "closing") {
         // A toast removed without an exit still reports its dismissal (once).
         fireDismiss(
@@ -385,6 +422,7 @@ export function createToastStore<TContent = unknown>(
     }
     batch(() => {
       for (const entry of entries.values()) {
+        entry.timer.stop();
         if (entry.record.state !== "closing") {
           fireDismiss(
             entry,
@@ -405,16 +443,19 @@ export function createToastStore<TContent = unknown>(
     remove,
     clear,
     get: (id) => entries.get(id)?.record,
-    // Timer-backed values arrive with plan 02-2; nothing runs yet.
     getTiming(id) {
-      const record = entries.get(id)?.record;
-      return (
-        record && {
-          duration: record.duration,
-          remaining: record.duration,
-          running: false,
-        }
-      );
+      const entry = entries.get(id);
+      if (!entry) {
+        return undefined;
+      }
+      const { duration, state } = entry.record;
+      return state === "open"
+        ? {
+            duration,
+            remaining: entry.timer.remaining,
+            running: entry.timer.running,
+          }
+        : { duration, remaining: duration, running: false };
     },
     getSnapshot: () => snapshot,
     getServerSnapshot: () =>
@@ -434,6 +475,9 @@ export function createToastStore<TContent = unknown>(
         return noop;
       }
       connections += 1;
+      if (connections === 1) {
+        syncTimers();
+      }
       if (connections > 1) {
         warnOnce(
           "multi-region",
@@ -448,6 +492,7 @@ export function createToastStore<TContent = unknown>(
         connected = false;
         connections -= 1;
         if (connections === 0) {
+          syncTimers();
           // No region is left to finish an exit, so drop closing toasts.
           batch(() => {
             for (const [id, entry] of entries) {
@@ -460,14 +505,32 @@ export function createToastStore<TContent = unknown>(
         }
       };
     },
-    // Pause sources and timers: plan 02-2.
-    pause: noop,
-    resume: noop,
+    pause(source = "manual") {
+      if (destroyed || pauses.has(source)) {
+        return;
+      }
+      pauses.add(source);
+      if (pauses.size === 1) {
+        batch(() => {
+          syncTimers();
+          changed = true;
+        });
+      }
+    },
+    resume(source = "manual") {
+      if (pauses.delete(source) && pauses.size === 0) {
+        batch(() => {
+          syncTimers();
+          changed = true;
+        });
+      }
+    },
     destroy() {
       if (destroyed) {
         return;
       }
       clear();
+      pauses.clear();
       emitter.clear();
       destroyed = true;
     },
