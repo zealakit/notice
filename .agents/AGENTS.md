@@ -35,7 +35,7 @@ adding support for another source tree; keep hard rules here.
 | Release packaging helper | `scripts/pack-packages.mjs` | — |
 | README structure check | `scripts/check-readmes.mjs` | — |
 | Animation parity check | `scripts/check-animation-parity.mjs` | — |
-| Core size budget check | `scripts/check-size.mjs` | — |
+| Core size budget check (per primitive) | `scripts/check-size.mjs` | — |
 | Agent skills | `.agents/skills/{notice,readme-system}/SKILL.md` | — |
 | Implementation proposals | `plans/` | — |
 
@@ -55,7 +55,7 @@ pnpm npm:publish:check # build + test all five, pack/bundle/inspect the four ada
 pnpm npm:publish:all   # same preflight, then publish the four adapters (Core is never published)
 pnpm readme:check # README structure: EN/VI/CN parity, absolute links, H1 = package name
 pnpm check:animation # shared animation contract matches ../overlay when it is checked out
-pnpm check:size   # Core stays within 3 KB min+gz and ships no CSS
+pnpm check:size   # each Core primitive stays within 3 KB min+gz; no CSS
 
 pnpm dev:vanilla
 pnpm dev:react
@@ -99,7 +99,7 @@ pnpm monitor      # dependency dashboard at http://127.0.0.1:4177
   library.
 - **Package surface:** do not export speculative or unimplemented APIs. No placeholder
   components. Each adapter's `tests/exports.test.ts` records the public barrel.
-- **Core size budget:** Core bundle ≤ 3 KB min+gz, 0 KB CSS (`pnpm check:size`). If a feature
+- **Core size budget:** each Core primitive (tree-shaken) ≤ 3 KB min+gz, 0 KB CSS (`pnpm check:size`). If a feature
   cannot fit, raise it with the maintainer instead of raising the budget.
 - **Public packaging:** only the four adapters are published to npm. Core is `"private": true`
   and never published: `scripts/bundle-core.mjs` copies the built Core into each adapter

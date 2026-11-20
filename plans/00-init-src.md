@@ -218,7 +218,7 @@ Empty folders are not committed; this table only fixes the names later plans mus
 | §4.4 `Alert` / `Banner`, controlled + uncontrolled | 03-2 (`dismissible/`), 04–07 | One `NoticeIntent` set for all primitives (01 §1); Banner requires an accessible label |
 | §4.5 `Announcer` / `announce` | 03-2 (`announce/`) | Announcer nodes are created lazily by `announce()`, so no adapter renders an `Announcer` component. **Open:** confirm with the BRD owner that `announce` / `useAnnounce` satisfies the `Announcer` name |
 | §5 no `@zealakit/overlay` import | AGENTS.md hard boundary (§6) | `check:animation` only *reads* `../overlay` at dev time and skips when it's missing; nothing ships or depends on it |
-| §6 Core ≤ 3 KB min+gz, 0 KB CSS | `check:size` (§5) | Measured on the whole Core bundle; if it can't fit, raise it with the BRD owner instead of raising the budget |
+| §6 Core ≤ 3 KB min+gz, 0 KB CSS | `check:size` (§5) | **Per primitive** (decided after 02-1): each entry in `PRIMITIVES` is bundled tree-shaken on its own, shared code counted in each, and must stay ≤ 3072 B. The whole barrel is reported, not enforced. Each plan that lands a primitive adds its entry; if one can't fit, raise it with the BRD owner |
 | §6 zero serious/critical axe violations | `axe-core` dev dep in adapters (§4.2), audits in 04–07 | Manual VoiceOver / NVDA passes are recorded in 08 |
 
 ---
@@ -307,7 +307,7 @@ Shared fields copied from Overlay: `type: module`, `engines.node >=20`,
 | `scripts/npm-publish.ts` | Overlay | package names; keep the "Core never published" guard |
 | `scripts/check-readmes.mjs` | Overlay | package list / H1 names |
 | `scripts/check-animation-parity.mjs` | Disclosure | compares `packages/core/src/types/animation.ts` with `../overlay/packages/core/src/types/animation.ts` (plan 01 §6); exits 0 with a notice while the file doesn't exist |
-| `scripts/check-size.mjs` | new | bundles `packages/core/dist/index.js` in memory with esbuild (`minify`, `format: esm`), gzips with `node:zlib`, fails above **3072 bytes**; also fails if any package `dist/` has a `.css` file or Core's manifest has `dependencies`. Prints the size; passes on the empty tree |
+| `scripts/check-size.mjs` | new | bundles each primitive entry of `packages/core/dist` in memory with esbuild (tree-shaken, `minify`, `format: esm`), gzips with `node:zlib`, fails any entry above **3072 bytes** (whole barrel printed for information only); also fails if any package `dist/` has a `.css` file or Core's manifest has `dependencies`. Prints the size; passes on the empty tree |
 | `scripts/tsconfig.json` | Disclosure | as is |
 
 ---

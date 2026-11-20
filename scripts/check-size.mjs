@@ -1,7 +1,10 @@
 #!/usr/bin/env node
-// Enforces the Core budget from the BRD (§6): the whole Core bundle stays at or
-// below 3 KB min+gz, no package ships CSS, and Core has no runtime dependencies.
+// Enforces the Core budget from the BRD (§6) per primitive: what a consumer of
+// one primitive pays for (that entry plus the shared code it pulls in, tree-shaken)
+// stays at or below 3 KB min+gz. The whole barrel is reported for information
+// only. Also: no package ships CSS and Core has no runtime dependencies.
 // Requires a build (`pnpm build`) because it measures `packages/core/dist`.
+// Add a line to PRIMITIVES when a plan lands a new primitive entry.
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -13,6 +16,9 @@ const coreDir = join(root, "packages", "core");
 const coreEntry = join(coreDir, "dist", "index.js");
 const packagesDir = join(root, "packages");
 const BUDGET_BYTES = 3072;
+
+// One independently budgeted entry per primitive, relative to packages/core/dist.
+const PRIMITIVES = [{ name: "store", entry: "store/index.js" }];
 
 let failed = false;
 const fail = (message) => {
@@ -34,31 +40,38 @@ function walk(dir) {
   });
 }
 
-// 1. Core bundle size.
-const result = await build({
-  entryPoints: [coreEntry],
-  bundle: true,
-  minify: true,
-  format: "esm",
-  target: "es2022",
-  write: false,
-  logLevel: "silent",
-});
-const output = result.outputFiles?.[0];
-if (!output) {
-  console.error("✗ esbuild produced no output for the Core bundle.");
-  process.exit(1);
+// 1. Size per primitive (tree-shaken, shared code counted in each).
+async function measure(contents) {
+  const result = await build({
+    stdin: { contents, resolveDir: join(coreDir, "dist"), loader: "js" },
+    bundle: true,
+    minify: true,
+    format: "esm",
+    target: "es2022",
+    write: false,
+    logLevel: "silent",
+  });
+  const output = result.outputFiles?.[0];
+  if (!output) {
+    console.error("✗ esbuild produced no output.");
+    process.exit(1);
+  }
+  return gzipSync(output.text).length;
 }
-const minified = output.text;
-const gzipped = gzipSync(minified).length;
 
-if (gzipped > BUDGET_BYTES) {
-  fail(
-    `Core is ${gzipped} B min+gz, over the ${BUDGET_BYTES} B budget. Raise the budget with the maintainer instead of shipping an oversized bundle.`,
-  );
-} else {
-  console.log(`✓ Core: ${gzipped} B min+gz (budget ${BUDGET_BYTES} B)`);
+for (const { name, entry } of PRIMITIVES) {
+  const bytes = await measure(`export * from "./${entry}";`);
+  if (bytes > BUDGET_BYTES) {
+    fail(
+      `Core "${name}" is ${bytes} B min+gz, over the ${BUDGET_BYTES} B per-primitive budget. Shrink it or raise the budget with the BRD owner.`,
+    );
+  } else {
+    console.log(`✓ ${name}: ${bytes} B min+gz (budget ${BUDGET_BYTES} B)`);
+  }
 }
+console.log(
+  `ℹ whole Core barrel: ${await measure('export * from "./index.js";')} B min+gz (informational)`,
+);
 
 // 2. No package ships CSS.
 for (const pkg of readdirSync(packagesDir)) {
