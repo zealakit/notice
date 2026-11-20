@@ -56,8 +56,9 @@ export function boolAttr(value: boolean): "" | undefined {
   return value ? "" : undefined;
 }
 
+/** Non-finite input (NaN, ±Infinity) collapses to 0 so CSS never sees `NaNpx`. */
 function round(value: number, decimals: number): number {
-  return Number(value.toFixed(decimals));
+  return Number.isFinite(value) ? Number(value.toFixed(decimals)) : 0;
 }
 
 /** Format a pixel value without trailing noise (`12.3456` → `"12.35px"`). */

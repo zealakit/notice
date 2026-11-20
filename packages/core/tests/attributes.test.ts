@@ -27,6 +27,12 @@ test("ratio clamps to 0-1 and keeps four decimals", () => {
   assert.equal(ratio(0.00004), "0");
 });
 
+test("formatters never emit NaN or Infinity into CSS", () => {
+  assert.equal(px(Number.NaN), "0px");
+  assert.equal(ms(Number.POSITIVE_INFINITY), "0ms");
+  assert.equal(ratio(Number.NaN), "0");
+});
+
 test("attribute and CSS-variable constants are unique", () => {
   const entries = Object.entries(names).filter(
     ([name]) => name.startsWith("ATTR_") || name.startsWith("VAR_"),
