@@ -1,6 +1,8 @@
 export type Emitter = {
   subscribe(listener: () => void): () => void;
   emit(): void;
+  /** Drop every listener (used when a store is destroyed). */
+  clear(): void;
 };
 
 /**
@@ -20,6 +22,9 @@ export function createEmitter(): Emitter {
       return () => {
         listeners.delete(listener);
       };
+    },
+    clear() {
+      listeners.clear();
     },
     emit() {
       for (const listener of [...listeners]) {
