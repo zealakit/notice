@@ -1,0 +1,35 @@
+---
+description: Zealakit Notice monorepo conventions — package boundaries, SSR safety, build order
+alwaysApply: true
+---
+
+# Zealakit Notice conventions
+
+- `@zealakit/notice-core` is framework-independent and dependency-free. Never import
+  React / Vue / Svelte from it, and never add a runtime dependency.
+- Adapters (`vanilla`, `react`, `vue`, `svelte`) depend on core with `workspace:^`; core depends
+  on no adapter. Keep the dependency graph acyclic.
+- All behavior lives in Core controllers (store, timers, pause sources, focus, swipe,
+  announcement, animation). Adapters only translate `ElementProps` and own their framework
+  lifecycle.
+- SSR safety: no `window` / `document` access at module init or during render. Use `isBrowser()`
+  for guards and framework lifecycle hooks for DOM effects. The server snapshot is always empty.
+- Do not ship default CSS or a styling system. Styling is the consumer's job through `data-*`
+  attributes and `--notice-*` variables.
+- Attribute and CSS-variable names come from `packages/core/src/attributes/names.ts` only. New
+  names require a root README table update in all three languages.
+- Page-global state goes through `getGlobalState()`. Never use a bare module-level singleton.
+- Do not export unimplemented APIs, placeholder components, or speculative types.
+- TypeScript only: `type` aliases, `import type`, strict mode, ESM with `.js` specifiers. Files
+  are `kebab-case`.
+- Build order matters: core emits `dist` first; adapters resolve core through its package
+  exports. Run `pnpm build` before `pnpm typecheck`.
+- Verify with `pnpm check` (build + typecheck + test + lint + check:animation + check:size)
+  before reporting work as done. Run `pnpm readme:check` after README changes, and build the
+  relevant examples when those areas change.
+- `examples/` are integration/smoke-test projects only. Product documentation lives only in the
+  root and package READMEs (EN, VI, CN); there is no `docs/` folder and no separate docs app.
+- Load the compact `.agents/skills/notice/SKILL.md` before code, test, docs, or release work,
+  and `.agents/skills/readme-system/SKILL.md` before touching any README.
+- Update the READMEs, `.agents/AGENTS.md`, and `.agents/skills/notice/SKILL.md` together when
+  architecture, package boundaries, commands, or documented workflows change.

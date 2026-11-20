@@ -1,0 +1,75 @@
+{
+  "name": "@zealakit/notice-vue",
+  "description": "Headless, accessible Toast, Alert, and Banner primitives for Vue. Compound components, v-model:open, composables, and zero styles.",
+  "keywords": [
+    "notice",
+    "toast",
+    "notification",
+    "alert",
+    "banner",
+    "snackbar",
+    "headless",
+    "zealakit",
+    "vue",
+    "vue3",
+    "composable",
+    "a11y"
+  ],
+  "version": "1.0.0-beta.1",
+  "author": "nqhed - Huy Ed. Nguyen",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "homepage": "https://github.com/zealakit/notice#readme",
+  "bugs": {
+    "url": "https://github.com/zealakit/notice/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zealakit/notice.git",
+    "directory": "packages/vue"
+  },
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "dependencies": {
+    "@zealakit/notice-core": "workspace:^"
+  },
+  "peerDependencies": {
+    "vue": "^3.5.0"
+  },
+  "devDependencies": {
+    "@vue/test-utils": "^2.6.0",
+    "axe-core": "^4.14.1",
+    "happy-dom": "^21.0.4",
+    "vue": "^3.5.45"
+  },
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.json",
+    "dev": "tsc -p tsconfig.json --watch",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tests/tsconfig.json --noEmit",
+    "test": "pnpm build && node --import ./tests/setup.ts --test \"tests/*.test.ts\"",
+    "test:watch": "node --import ./tests/setup.ts --test --watch \"tests/*.test.ts\"",
+    "clean": "rm -rf dist",
+    "prepack": "pnpm run build"
+  },
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "publishConfig": {
+    "access": "public"
+  }
+}

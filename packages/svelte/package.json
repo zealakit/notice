@@ -1,0 +1,78 @@
+{
+  "name": "@zealakit/notice-svelte",
+  "description": "Headless, accessible Toast, Alert, and Banner primitives for Svelte. Svelte 5 snippets, bindable open props, and zero styles.",
+  "keywords": [
+    "notice",
+    "toast",
+    "notification",
+    "alert",
+    "banner",
+    "snackbar",
+    "headless",
+    "zealakit",
+    "svelte",
+    "svelte5",
+    "a11y"
+  ],
+  "version": "1.0.0-beta.1",
+  "author": "nqhed - Huy Ed. Nguyen",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "homepage": "https://github.com/zealakit/notice#readme",
+  "bugs": {
+    "url": "https://github.com/zealakit/notice/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zealakit/notice.git",
+    "directory": "packages/svelte"
+  },
+  "sideEffects": [
+    "**/*.svelte"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "svelte": "./dist/index.js",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "dependencies": {
+    "@zealakit/notice-core": "workspace:^"
+  },
+  "peerDependencies": {
+    "svelte": "^5.0.0"
+  },
+  "devDependencies": {
+    "@sveltejs/package": "^3.0.2",
+    "axe-core": "^4.14.1",
+    "happy-dom": "^21.0.4",
+    "svelte": "^5.57.3",
+    "svelte-check": "^4.7.8"
+  },
+  "scripts": {
+    "build": "rm -rf dist && svelte-package -i src -o dist",
+    "dev": "svelte-package -i src -o dist --watch",
+    "typecheck": "svelte-check --tsconfig ./tsconfig.json && tsc -p tests/tsconfig.json --noEmit",
+    "test": "pnpm build && node --conditions=browser --import ./tests/setup.ts --test \"tests/*.test.ts\"",
+    "test:watch": "node --conditions=browser --import ./tests/setup.ts --test --watch \"tests/*.test.ts\"",
+    "clean": "rm -rf dist",
+    "prepack": "pnpm run build"
+  },
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "publishConfig": {
+    "access": "public"
+  }
+}
