@@ -566,6 +566,9 @@ export function createRegionController(
     getToastLayout: (id) => getLayouts().get(id),
     registerToast(id, element) {
       const old = toastEls.get(id);
+      if (old === element || (!old && !element)) {
+        return;
+      }
       if (old) {
         heightObserver.unobserve(old);
         idByEl.delete(old);
@@ -588,6 +591,9 @@ export function createRegionController(
     },
     registerPart(id, part, element) {
       const key = `${part}:${id}`;
+      if ((partEls.get(key) ?? null) === element) {
+        return;
+      }
       if (element) {
         partEls.set(key, element);
       } else {

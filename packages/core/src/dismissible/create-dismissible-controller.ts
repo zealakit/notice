@@ -318,6 +318,9 @@ export function createDismissibleController(
   const partRef =
     (part: "title" | "description") =>
     (element: HTMLElement | null): void => {
+      if ((parts.get(part) ?? null) === element) {
+        return;
+      }
       if (element) {
         parts.set(part, element);
       } else {

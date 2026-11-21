@@ -145,3 +145,22 @@ test("queued toasts are announced only once they open", async () => {
   );
   limited.controller.destroy();
 });
+
+test("registering the same element again is a no-op (frameworks may re-call refs)", async () => {
+  const h = harness();
+  h.store.add({ id: "a", title: "Once" });
+  const el = h.toastEl("a");
+  const title = document.createElement("div");
+  title.textContent = "Once";
+  h.controller.registerPart("a", "title", title);
+  let emits = 0;
+  h.controller.subscribe(() => {
+    emits += 1;
+  });
+  h.controller.registerPart("a", "title", title);
+  h.controller.registerToast("a", el);
+  await frame();
+  assert.equal(emits, 0);
+  assert.equal(h.spoken.length, 1);
+  h.controller.destroy();
+});
