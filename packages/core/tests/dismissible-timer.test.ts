@@ -193,3 +193,31 @@ test("listeners are attached only for timed alerts and removed on destroy", () =
     restore();
   }
 });
+
+test("no timer runs before a root registers (server rendering starts none)", () => {
+  mock.timers.enable({ apis: ["setTimeout", "Date"] });
+  const changes: string[] = [];
+  const controller = createDismissibleController(
+    {
+      kind: "alert",
+      duration: 1000,
+      onOpenChange: (_o, r) => void changes.push(r),
+    },
+    { announce: () => {} },
+  );
+  mock.timers.tick(10_000);
+  assert.deepEqual(changes, []);
+  // Deterministic markup before mount: the full duration, not a ticking value.
+  assert.equal(
+    controller.getRootProps().style?.["--notice-remaining"],
+    "1000ms",
+  );
+  assert.equal(controller.getProgressProps().style?.["--notice-progress"], "1");
+
+  const root = document.createElement("div");
+  controller.getRootProps().ref?.(root);
+  assert.equal(controller.getState().timer, "running");
+  mock.timers.tick(1000);
+  assert.deepEqual(changes, ["timeout"]);
+  controller.destroy();
+});

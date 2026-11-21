@@ -166,3 +166,15 @@ test("destroy stops everything", () => {
   assert.equal(changes.length, 0);
   controller.destroy();
 });
+
+test("getState returns the same object until something changes (stable snapshot)", () => {
+  const { controller } = make();
+  const first = controller.getState();
+  assert.equal(controller.getState(), first);
+  controller.close();
+  const second = controller.getState();
+  assert.notEqual(second, first);
+  assert.equal(controller.getState(), second);
+  assert.equal(second.open, false);
+  controller.destroy();
+});

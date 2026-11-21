@@ -126,14 +126,21 @@ export function createDismissibleController(
     (focused && (options.pauseOnFocus ?? true)) ||
     ((hidden || blurred) && (options.pauseWhenHidden ?? true));
 
+  /** Cached between changes: `useSyncExternalStore` needs a stable snapshot. */
+  let state: DismissibleState | undefined;
+
   function refresh(): void {
     cache = new Map();
+    state = undefined;
     emitter.emit();
   }
 
-  /** Make the countdown match open state, duration and pause state. */
+  /**
+   * Make the countdown match open state, duration and pause state. It only runs
+   * while a root is registered, so server rendering never starts a timer.
+   */
   function syncTimer(restart: boolean): void {
-    if (!isOpen() || !timed()) {
+    if (!rootEl || !isOpen() || !timed()) {
       timer.stop();
       return;
     }
@@ -258,6 +265,10 @@ export function createDismissibleController(
 
   // ── Props ──────────────────────────────────────────────────────────────
 
+  /** Milliseconds left; the full duration until the countdown has started. */
+  const left = (): number =>
+    rootEl ? timer.remaining : (options.duration as number);
+
   const track = (): DismissibleState["timer"] =>
     !timed() || !isOpen() ? "none" : timer.running ? "running" : "paused";
 
@@ -299,6 +310,10 @@ export function createDismissibleController(
       mounted = true;
     }
     syncListeners();
+    syncTimer(true);
+    if (timed()) {
+      refresh();
+    }
   };
   const partRef =
     (part: "title" | "description") =>
@@ -341,12 +356,15 @@ export function createDismissibleController(
   };
 
   const controller: DismissibleController = {
-    getState: () => ({
-      open: isOpen(),
-      present: isOpen() || exiting,
-      paused: paused(),
-      timer: track(),
-    }),
+    getState() {
+      state ??= {
+        open: isOpen(),
+        present: isOpen() || exiting,
+        paused: paused(),
+        timer: track(),
+      };
+      return state;
+    },
     subscribe: (listener) => emitter.subscribe(listener),
     setOptions(patch) {
       if (destroyed) {
@@ -374,7 +392,7 @@ export function createDismissibleController(
         const style: Record<`--${string}`, string> = {};
         if (timed() && isOpen() && options.duration !== undefined) {
           style[VAR_DURATION] = ms(options.duration);
-          style[VAR_REMAINING] = ms(timer.remaining);
+          style[VAR_REMAINING] = ms(left());
         }
         return {
           attrs: {
@@ -441,8 +459,8 @@ export function createDismissibleController(
         const style: Record<`--${string}`, string> = {};
         if (duration !== undefined && timed() && isOpen()) {
           style[VAR_DURATION] = ms(duration);
-          style[VAR_REMAINING] = ms(timer.remaining);
-          style[VAR_PROGRESS] = ratio(timer.remaining / duration);
+          style[VAR_REMAINING] = ms(left());
+          style[VAR_PROGRESS] = ratio(left() / duration);
         }
         return {
           attrs: {
@@ -467,6 +485,5 @@ export function createDismissibleController(
     },
   };
 
-  syncTimer(true);
   return controller;
 }

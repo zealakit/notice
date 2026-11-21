@@ -3,6 +3,7 @@
 import type { ToastRegionController } from "@zealakit/notice-core";
 import type { ToastId, ToastRecord } from "@zealakit/notice-core";
 import { createContext, type ReactNode, useContext } from "react";
+import { useExternalState } from "../../hooks/use-external-state.js";
 
 export const RegionContext = createContext<ToastRegionController | undefined>(
   undefined,
@@ -22,6 +23,8 @@ export function useRegion(part: string): ToastRegionController {
       `[notice-react] <${part}> must be rendered inside <ToastRegion>.`,
     );
   }
+  // Subscribe, so a memoized wrapper around a part still shows fresh attributes.
+  useExternalState(region);
   return region;
 }
 

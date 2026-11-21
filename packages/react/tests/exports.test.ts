@@ -2,8 +2,22 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as react from "../dist/index.js";
 
-test("the public barrel is exactly the documented surface (Alert and Banner come in 05-2)", () => {
+test("the public barrel is exactly the documented surface", () => {
   assert.deepEqual(Object.keys(react).sort(), [
+    "Alert",
+    "AlertAction",
+    "AlertClose",
+    "AlertDescription",
+    "AlertProgress",
+    "AlertRoot",
+    "AlertTitle",
+    "Banner",
+    "BannerAction",
+    "BannerClose",
+    "BannerDescription",
+    "BannerProgress",
+    "BannerRoot",
+    "BannerTitle",
     "DefaultToast",
     "Toast",
     "ToastAction",
@@ -17,14 +31,11 @@ test("the public barrel is exactly the documented surface (Alert and Banner come
     "createToastStore",
     "getDefaultToastStore",
     "toast",
+    "useAnnounce",
     "useToasts",
   ]);
-  assert.deepEqual(Object.keys(react.Toast).sort(), [
-    "Action",
-    "Close",
-    "Description",
-    "Progress",
-    "Root",
-    "Title",
-  ]);
+  const parts = ["Action", "Close", "Description", "Progress", "Root", "Title"];
+  assert.deepEqual(Object.keys(react.Toast).sort(), parts);
+  assert.deepEqual(Object.keys(react.Alert).sort(), parts);
+  assert.deepEqual(Object.keys(react.Banner).sort(), parts);
 });
