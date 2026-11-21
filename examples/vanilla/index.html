@@ -6,9 +6,142 @@
     <title>@zealakit/notice-vanilla</title>
   </head>
   <body>
+    <div id="banner">
+      <strong>Scheduled maintenance tonight</strong>
+      <button type="button" data-banner-close>×</button>
+    </div>
+
     <main id="app">
-      <h1>@zealakit/notice-vanilla</h1>
-      <p>Example content arrives in plan 08.</p>
+      <header>
+        <h1>@zealakit/notice-vanilla</h1>
+        <p>Toast, Alert, Banner and Announcer in plain TypeScript.</p>
+      </header>
+
+      <section class="demo" aria-labelledby="h-intents">
+        <h2 id="h-intents">1. Intents</h2>
+        <div class="row">
+          <button type="button" data-intent-button="">toast()</button>
+          <button type="button" data-intent-button="info">info</button>
+          <button type="button" data-intent-button="success">success</button>
+          <button type="button" data-intent-button="warning">warning</button>
+          <button type="button" data-intent-button="error">error</button>
+          <button type="button" data-intent-button="loading">loading</button>
+        </div>
+      </section>
+
+      <section class="demo" aria-labelledby="h-promise">
+        <h2 id="h-promise">2. Promise</h2>
+        <div class="row">
+          <label><input type="checkbox" id="promise-ok" checked /> request succeeds</label>
+          <button type="button" id="promise-run">toast.promise()</button>
+        </div>
+      </section>
+
+      <section class="demo" aria-labelledby="h-update">
+        <h2 id="h-update">3. Update and dismiss</h2>
+        <div class="row">
+          <button type="button" id="persist-create">Create persistent</button>
+          <button type="button" id="persist-update">Update it</button>
+          <button type="button" id="persist-dismiss">Dismiss it</button>
+          <button type="button" id="dismiss-all">Dismiss all</button>
+        </div>
+      </section>
+
+      <section class="demo" aria-labelledby="h-action">
+        <h2 id="h-action">4. Action</h2>
+        <div class="row">
+          <button type="button" id="action-undo">Archive with Undo</button>
+          <button type="button" id="action-keep">Retry that keeps the toast</button>
+        </div>
+      </section>
+
+      <section class="demo" aria-labelledby="h-limits">
+        <h2 id="h-limits">5. Limits</h2>
+        <div class="row">
+          <label>limit
+            <select id="limit">
+              <option>1</option>
+              <option selected>3</option>
+              <option>5</option>
+            </select>
+          </label>
+          <label>overflow
+            <select id="overflow">
+              <option value="queue" selected>queue</option>
+              <option value="dismiss-oldest">dismiss-oldest</option>
+            </select>
+          </label>
+          <button type="button" id="limit-burst">Fire 6 toasts</button>
+        </div>
+      </section>
+
+      <section class="demo" aria-labelledby="h-widget">
+        <h2 id="h-widget">6. Scoped store</h2>
+        <p>This card has its own store and its own region (prop-getter mode).</p>
+        <div class="row">
+          <button type="button" id="widget-toast">Toast in this card</button>
+        </div>
+        <section id="widget-region"><ol id="widget-list"></ol></section>
+      </section>
+
+      <section class="demo" aria-labelledby="h-alert">
+        <h2 id="h-alert">7. Alert</h2>
+        <div id="alert-info"><strong>Info</strong><p>Dismissible, polite.</p><button type="button">×</button></div>
+        <div id="alert-error"><strong>Error</strong><p>Dismissible, assertive.</p><button type="button">×</button></div>
+        <div id="alert-timed">
+          <strong>Timed</strong><p>Closes itself after 8 seconds; hover to pause.</p>
+          <button type="button">×</button><div id="alert-timed-progress"></div>
+        </div>
+        <div class="row"><button type="button" id="alert-reset">Reopen all alerts</button></div>
+      </section>
+
+      <section class="demo" aria-labelledby="h-banner">
+        <h2 id="h-banner">8. Banner</h2>
+        <div class="row">
+          <label><input type="checkbox" id="banner-open" checked /> banner open (controlled)</label>
+          <button type="button" id="banner-reopen">Reopen (announces)</button>
+        </div>
+      </section>
+
+      <section class="demo" aria-labelledby="h-announce">
+        <h2 id="h-announce">9. Announce</h2>
+        <div class="row">
+          <input type="text" id="announce-text" value="Report exported" aria-label="Message to announce" />
+          <button type="button" id="announce-polite">announce()</button>
+          <button type="button" id="announce-assertive">announce() assertive</button>
+        </div>
+        <p class="announcer-out" id="announce-log"></p>
+      </section>
+
+      <section class="demo" aria-labelledby="h-options">
+        <h2 id="h-options">10. Region options</h2>
+        <div class="row">
+          <label>position
+            <select id="opt-position">
+              <option>top-left</option>
+              <option>top-center</option>
+              <option>top-right</option>
+              <option>bottom-left</option>
+              <option>bottom-center</option>
+              <option selected>bottom-right</option>
+            </select>
+          </label>
+          <label>swipe
+            <select id="opt-swipe">
+              <option selected>right</option>
+              <option>left</option>
+              <option>up</option>
+              <option>down</option>
+              <option>none</option>
+            </select>
+          </label>
+          <label><input type="checkbox" id="opt-expanded" /> expanded</label>
+          <label><input type="checkbox" id="opt-animation" /> built-in animation</label>
+        </div>
+        <p>F8 focuses the toast list. Escape dismisses the focused toast. Hover pauses the timers.</p>
+      </section>
+
+      <div id="toast-root"></div>
     </main>
     <script type="module" src="/src/main.ts"></script>
   </body>

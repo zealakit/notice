@@ -1,9 +1,5 @@
-import { createApp, h } from "vue";
+import { createApp } from "vue";
+import App from "./App.vue";
+import "./styles.css";
 
-createApp({
-  render: () =>
-    h("main", [
-      h("h1", "@zealakit/notice-vue"),
-      h("p", "Example content arrives in plan 08."),
-    ]),
-}).mount("#app");
+createApp(App).mount("#app");

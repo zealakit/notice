@@ -1,9 +1,378 @@
+/*
+ * Demo styles. @zealakit/notice ships no CSS: everything below is this example's
+ * own, driven only by the documented data-* attributes and --notice-* variables.
+ * The same file is copied into every example.
+ */
 :root {
   color-scheme: light dark;
+  --bg: #fafaf9;
+  --fg: #1c1917;
+  --muted: #78716c;
+  --card: #ffffff;
+  --line: #e7e5e4;
+  --accent: #4f46e5;
+  --info: #2563eb;
+  --success: #16a34a;
+  --warning: #d97706;
+  --error: #dc2626;
+  --neutral: #78716c;
+  --loading: #7c3aed;
+  font-family: system-ui, sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0c0a09;
+    --fg: #f5f5f4;
+    --muted: #a8a29e;
+    --card: #1c1917;
+    --line: #292524;
+    --accent: #818cf8;
+  }
+}
+
+* {
+  box-sizing: border-box;
 }
 
 body {
-  font-family: system-ui, sans-serif;
   margin: 0;
-  padding: 2rem;
+  padding: 24px 16px 96px;
+  background: var(--bg);
+  color: var(--fg);
+}
+
+main {
+  display: grid;
+  gap: 28px;
+  max-width: 52rem;
+  margin: 0 auto;
+}
+
+h1 {
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+h2 {
+  margin: 0 0 4px;
+  font-size: 1rem;
+}
+
+p {
+  margin: 0;
+  color: var(--muted);
+}
+
+.demo {
+  display: grid;
+  gap: 10px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+button,
+select,
+input[type="text"] {
+  font: inherit;
+  color: inherit;
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: transparent;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:hover {
+  border-color: var(--accent);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* ── Toast region ─────────────────────────────────────────────────────────── */
+
+[data-notice-region] {
+  --dir: -1; /* bottom regions stack upward */
+  position: fixed;
+  z-index: 50;
+  width: min(22rem, calc(100vw - 32px));
+  margin: 16px;
+  outline: none;
+}
+
+[data-notice-region][data-position^="top"] {
+  --dir: 1;
+  top: 0;
+}
+
+[data-notice-region][data-position^="bottom"] {
+  bottom: 0;
+}
+
+[data-notice-region][data-position$="left"] {
+  left: 0;
+}
+
+[data-notice-region][data-position$="right"] {
+  right: 0;
+}
+
+[data-notice-region][data-position$="center"] {
+  left: 50%;
+  translate: -50% 0;
+}
+
+/* Widget region: scoped to its card instead of pinned to the viewport. */
+[data-notice-region][data-widget] {
+  position: relative;
+  inset: auto;
+  width: auto;
+  margin: 0;
+  translate: none;
+}
+
+[data-notice-list] {
+  position: relative;
+  height: var(--notice-front-height, 0);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  transition: height 0.2s ease;
+}
+
+[data-notice-toast] {
+  position: absolute;
+  inset-inline: 0;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px 8px;
+  align-items: start;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-inline-start: 4px solid var(--neutral);
+  border-radius: 10px;
+  background: var(--card);
+  box-shadow: 0 6px 20px rgb(0 0 0 / 0.14);
+  touch-action: pan-y;
+  transform-origin: center;
+  transition:
+    transform 0.25s ease,
+    opacity 0.25s ease,
+    translate 0.2s ease;
+}
+
+[data-notice-region][data-position^="bottom"] [data-notice-toast] {
+  bottom: 0;
+}
+
+[data-notice-region][data-position^="top"] [data-notice-toast] {
+  top: 0;
+}
+
+/* Collapsed: a tidy pile. Expanded (hover/focus): the full stack with its measured gaps. */
+[data-notice-toast] {
+  z-index: calc(100 - var(--notice-index));
+  transform: translateY(calc(var(--dir) * var(--notice-index) * 14px))
+    scale(calc(1 - var(--notice-index) * 0.05));
+}
+
+[data-notice-toast]:not([data-front]) {
+  opacity: 0.85;
+}
+
+[data-expanded] [data-notice-toast] {
+  opacity: 1;
+  transform: translateY(calc(var(--dir) * var(--notice-offset)));
+}
+
+[data-notice-toast]:focus-visible {
+  outline: 2px solid var(--accent);
+}
+
+/* Intents */
+[data-intent="info"] {
+  --tone: var(--info);
+}
+[data-intent="success"] {
+  --tone: var(--success);
+}
+[data-intent="warning"] {
+  --tone: var(--warning);
+}
+[data-intent="error"] {
+  --tone: var(--error);
+}
+[data-intent="loading"] {
+  --tone: var(--loading);
+}
+[data-intent="neutral"] {
+  --tone: var(--neutral);
+}
+
+[data-notice-toast][data-intent],
+[data-notice-alert][data-intent],
+[data-notice-banner][data-intent] {
+  border-inline-start-color: var(--tone, var(--neutral));
+}
+
+/* Enter and exit. Skipped when the built-in animation is on (data-css-motion is absent). */
+[data-css-motion] [data-notice-toast][data-state="open"] {
+  animation: notice-in 0.25s ease;
+}
+
+[data-css-motion] [data-notice-toast][data-state="closed"] {
+  animation: notice-out 0.2s ease forwards;
+}
+
+@keyframes notice-in {
+  from {
+    opacity: 0;
+    translate: 0 calc(var(--dir) * -12px);
+  }
+}
+
+@keyframes notice-out {
+  to {
+    opacity: 0;
+    translate: 24px 0;
+  }
+}
+
+/* Swipe to dismiss: the offset arrives as --notice-swipe-x; cancel eases back. */
+[data-notice-toast] {
+  translate: var(--notice-swipe-x, 0) 0;
+}
+
+[data-notice-toast][data-swipe="move"] {
+  transition: none;
+  user-select: none;
+}
+
+[data-notice-toast][data-swipe="end"] {
+  opacity: 0.4;
+}
+
+/* Parts */
+[data-notice-part="title"] {
+  font-weight: 600;
+}
+
+[data-notice-part="description"] {
+  grid-column: 1;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+[data-notice-part="action"] {
+  grid-column: 1;
+  justify-self: start;
+  margin-top: 6px;
+  padding: 3px 10px;
+  font-size: 0.85rem;
+}
+
+[data-notice-part="close"] {
+  grid-row: 1;
+  grid-column: 2;
+  padding: 0 8px;
+  border: 0;
+  font-size: 1.2rem;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+/* Progress: remaining time as a shrinking bar. Keyed on data-timer so it restarts on resume. */
+[data-notice-part="progress"] {
+  grid-column: 1 / -1;
+  height: 3px;
+  margin-top: 8px;
+  border-radius: 2px;
+  background: var(--tone, var(--neutral));
+  transform-origin: left;
+}
+
+[data-notice-part="progress"][data-timer="running"] {
+  animation: notice-progress var(--notice-remaining) linear forwards;
+}
+
+[data-notice-part="progress"][data-timer="paused"] {
+  transform: scaleX(var(--notice-progress));
+}
+
+[data-notice-part="progress"][data-timer="none"] {
+  display: none;
+}
+
+@keyframes notice-progress {
+  from {
+    transform: scaleX(var(--notice-progress));
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
+/* ── Alert and Banner ─────────────────────────────────────────────────────── */
+
+[data-notice-alert],
+[data-notice-banner] {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px 8px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-inline-start: 4px solid var(--neutral);
+  border-radius: 8px;
+  background: var(--card);
+}
+
+[data-notice-banner] {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  border-radius: 0 0 10px 10px;
+}
+
+[data-notice-alert] [data-notice-part="progress"],
+[data-notice-banner] [data-notice-part="progress"] {
+  grid-column: 1 / -1;
+}
+
+[data-notice-alert][data-state="closed"],
+[data-notice-banner][data-state="closed"] {
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.announcer-out {
+  min-height: 1.4em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
 }

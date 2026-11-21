@@ -1,15 +1,14 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
+import { App } from "./App.js";
+import "./styles.css";
 
 const container = document.getElementById("root");
 
 if (container) {
   createRoot(container).render(
     <StrictMode>
-      <main>
-        <h1>@zealakit/notice-react</h1>
-        <p>Example content arrives in plan 08.</p>
-      </main>
+      <App />
     </StrictMode>,
   );
 }

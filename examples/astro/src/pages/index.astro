@@ -1,4 +1,9 @@
 ---
+import { ReactIsland } from "../components/ReactIsland";
+import SvelteIsland from "../components/SvelteIsland.svelte";
+import VueIsland from "../components/VueIsland.vue";
+import "../styles/styles.css";
+
 const title = "@zealakit/notice";
 ---
 
@@ -10,8 +15,17 @@ const title = "@zealakit/notice";
   </head>
   <body>
     <main>
-      <h1>{title}</h1>
-      <p>Example content arrives in plan 08.</p>
+      <header>
+        <h1>{title} in Astro</h1>
+        <p>
+          Three islands, three adapters, one toast region. Every button calls its own adapter's
+          <code>toast()</code>, and all toasts appear in the single React region because the default
+          store is shared across bundled copies of the kernel.
+        </p>
+      </header>
+      <ReactIsland client:load />
+      <VueIsland client:load />
+      <SvelteIsland client:load />
     </main>
   </body>
 </html>
