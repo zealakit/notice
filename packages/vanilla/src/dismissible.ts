@@ -35,7 +35,9 @@ export function createDismissibleInstance(
   options: Omit<DismissibleOptions, "kind"> & Shared,
 ): DismissibleInstance {
   const { elements, closeLabel, ...rest } = options;
-  const controller = createDismissibleController({ kind, ...rest });
+  // Binding an existing element must not rename it: keep its own id unless one was given.
+  const id = rest.id ?? (elements?.root.id || undefined);
+  const controller = createDismissibleController({ kind, ...rest, id });
   let destroyed = false;
   let unsubscribe: (() => void) | undefined;
   const cleanups = new Map<HTMLElement, () => void>();

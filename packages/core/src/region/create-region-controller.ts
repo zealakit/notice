@@ -117,7 +117,11 @@ export function createRegionController(
   let layouts: Map<ToastId, ToastLayout> | undefined;
   let regionProps: ElementProps | undefined;
   const memo = new Map<string, unknown>();
-  const speak = deps.announce ?? announce;
+  // The page announcer takes `{ politeness }`; the dependency takes the bare value.
+  const speak =
+    deps.announce ??
+    ((message: string, politeness: NoticePoliteness) =>
+      announce(message, { politeness }));
   const runner: AnimationRunner = deps.runAnimation ?? runNoticeAnimation;
 
   const heightObserver = createHeightObserver((element, height) => {
@@ -631,6 +635,7 @@ export function createRegionController(
     expanded: () => getState().expanded,
     record: (id) => getState().snapshot.toasts.find((toast) => toast.id === id),
     layout: (id) => getLayouts().get(id),
+    element: (id) => toastEls.get(id),
     timing: (id) => store?.getTiming(id),
     hasPart: (id, part) => partEls.has(`${part}:${id}`),
     registerToast: controller.registerToast,

@@ -91,7 +91,11 @@ export function createDismissibleController(
   validate(options);
 
   const emitter = createEmitter();
-  const speak = deps.announce ?? announce;
+  // The page announcer takes `{ politeness }`; the dependency takes the bare value.
+  const speak =
+    deps.announce ??
+    ((message: string, politeness: NoticePoliteness) =>
+      announce(message, { politeness }));
   const runner: AnimationRunner = deps.runAnimation ?? runNoticeAnimation;
   const parts = new Map<string, HTMLElement>();
   let internalOpen = options.defaultOpen ?? true;

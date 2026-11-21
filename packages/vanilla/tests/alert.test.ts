@@ -133,3 +133,18 @@ test("destroy restores every element to its pre-bind attributes", () => {
   assert.equal(elements.close.getAttributeNames().length, 0);
   alert.destroy(); // idempotent
 });
+
+test("binding an element keeps its own id; an explicit id option wins", () => {
+  const elements = dom();
+  elements.root.id = "mine";
+  const kept = createAlert({ elements });
+  assert.equal(elements.root.id, "mine");
+  assert.equal(elements.title.id, "mine-title");
+  kept.destroy();
+
+  const other = dom();
+  other.root.id = "mine";
+  const overridden = createAlert({ elements: other, id: "explicit" });
+  assert.equal(other.root.id, "explicit");
+  overridden.destroy();
+});

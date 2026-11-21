@@ -44,6 +44,8 @@ export type ToastPartsHost = {
   expanded(): boolean;
   record(id: ToastId): ToastRecord<unknown> | undefined;
   layout(id: ToastId): ToastLayout | undefined;
+  /** The registered root element of a toast. */
+  element(id: ToastId): HTMLElement | undefined;
   timing(
     id: ToastId,
   ): { duration: number; remaining: number; running: boolean } | undefined;
@@ -115,6 +117,7 @@ export function createToastParts(host: ToastPartsHost): ToastParts {
     const tracker = createSwipeTracker({
       direction: swipeDirection,
       threshold: swipeThreshold,
+      element: () => host.element(id),
       onPhase(phase, delta) {
         swipes.set(id, {
           phase: phase === "start" ? "move" : phase,

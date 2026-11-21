@@ -32,6 +32,12 @@ export type SwipeTracker = {
 export function createSwipeTracker(options: {
   direction: SwipeDirection;
   threshold: number;
+  /**
+   * The element being swiped. Pointer capture and click suppression use this,
+   * never `event.currentTarget`: frameworks that delegate events (React, Svelte)
+   * hand handlers a `currentTarget` that is their root, not the toast.
+   */
+  element(): HTMLElement | undefined;
   onPhase(phase: SwipePhase, delta: SwipeDelta): void;
   onCommit(): void;
 }): SwipeTracker | undefined {
@@ -90,9 +96,7 @@ export function createSwipeTracker(options: {
             return;
           }
           swiping = true;
-          (event.currentTarget as Element | null)?.setPointerCapture?.(
-            event.pointerId,
-          );
+          options.element()?.setPointerCapture?.(event.pointerId);
           options.onPhase("start", delta);
         }
         const applied = (moved < 0 ? moved / DAMPING : moved) * sign;
@@ -109,13 +113,14 @@ export function createSwipeTracker(options: {
         const commit =
           moved > 0 && (moved >= threshold || moved / elapsed > VELOCITY);
         const final = delta;
-        (event.currentTarget as Element | null)?.releasePointerCapture?.(
-          event.pointerId,
-        );
+        options.element()?.releasePointerCapture?.(event.pointerId);
         reset();
         options.onPhase(commit ? "end" : "cancel", commit ? final : delta);
         if (commit) {
-          swallowNextClick(event.currentTarget as HTMLElement);
+          const element = options.element();
+          if (element) {
+            swallowNextClick(element);
+          }
           options.onCommit();
         }
       },

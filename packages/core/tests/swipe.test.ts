@@ -33,6 +33,7 @@ function harness(
   const tracker = createSwipeTracker({
     direction,
     threshold,
+    element: () => root,
     onPhase: (phase, delta) => void phases.push([phase, { ...delta }]),
     onCommit: () => {
       commits += 1;
@@ -51,7 +52,8 @@ function harness(
       pointerType: "mouse",
       pointerId: 1,
       target,
-      currentTarget: root,
+      // Frameworks that delegate events pass their own root here, never the toast.
+      currentTarget: document.body,
       ...init,
     }) as never;
   return { tracker, phases, commits: () => commits, root, parent, ev };
@@ -62,6 +64,7 @@ test("direction none creates no tracker", () => {
     createSwipeTracker({
       direction: "none",
       threshold: 50,
+      element: () => undefined,
       onPhase() {},
       onCommit() {},
     }),
@@ -202,7 +205,7 @@ test("through the region: swipe pauses the store, commits with reason swipe", ()
       pointerType: "mouse",
       pointerId: 1,
       target: root,
-      currentTarget: root,
+      currentTarget: document.body,
     }) as never;
 
   on()?.pointerdown?.(at(0));
@@ -235,4 +238,23 @@ test("a non-dismissible toast or direction none attaches no swipe handlers", () 
   locked.toastEl("a");
   assert.equal(locked.controller.getToastProps("a").on?.pointerdown, undefined);
   locked.controller.destroy();
+});
+
+test("pointer capture goes to the toast element, not event.currentTarget (delegated events)", () => {
+  const { tracker, root, ev } = harness();
+  const captured: Element[] = [];
+  const released: Element[] = [];
+  for (const element of [root, document.body]) {
+    (
+      element as unknown as { setPointerCapture: (id: number) => void }
+    ).setPointerCapture = () => void captured.push(element);
+    (
+      element as unknown as { releasePointerCapture: (id: number) => void }
+    ).releasePointerCapture = () => void released.push(element);
+  }
+  tracker?.handlers.pointerdown?.(ev(0));
+  tracker?.handlers.pointermove?.(ev(40));
+  assert.deepEqual(captured, [root]);
+  tracker?.handlers.pointerup?.(ev(40));
+  assert.deepEqual(released, [root]);
 });
