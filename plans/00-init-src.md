@@ -50,7 +50,7 @@ Dependencies: `00 → 01 → 02-1 → 02-2 → 03-1 → 03-2 → {04, 05-1 → 0
 | Shared runtime | `packages/core` (private, bundled into adapters by `scripts/bundle-core.mjs`) | none — logic mirrored per package | **Core**, like Overlay (§2) |
 | Build | `tsc -p tsconfig.json`; Svelte `svelte-package -i src -o dist` | same | same |
 | Tests | Node test runner + happy-dom, against `dist`, `.ts` only | same | same |
-| Lint / format | Biome `2.6.8` | same | same |
+| Lint / format | Oxc: `oxlint` + `oxfmt` | same | same |
 | TS | `^6.0.3`, base `NodeNext`, `type` aliases, `.js` specifiers | same | same |
 | Agents | `.agents/` source of truth; `AGENTS.md`, `CLAUDE.md`, `.cursor` symlinks | same | same |
 | Docs | Root + package `README.md` / `README_VI.md` / `README_CN.md`, no `docs/` | same | same |
@@ -133,7 +133,8 @@ notice/
 ├── README.md  README_VI.md  README_CN.md
 ├── LICENSE                          # exists
 ├── .gitignore
-├── biome.json
+├── .oxlintrc.json
+├── .oxfmtrc.json
 ├── package.json
 ├── pnpm-workspace.yaml
 └── tsconfig.base.json
@@ -232,7 +233,7 @@ Empty folders are not committed; this table only fixes the names later plans mus
   `repository: git+https://github.com/zealakit/notice.git`, keywords: `notice, toast,
   notification, alert, banner, snackbar, headless, accessibility, a11y, ui, zealakit, react,
   vue, svelte, vanilla`.
-- `devDependencies`: `@biomejs/biome 2.6.8`, `@types/node ^24.19.0`, `typescript ^6.0.3`,
+- `devDependencies`: `oxfmt 0.79.0`, `oxlint 1.94.0`, `@types/node ^24.19.0`, `typescript ^6.0.3`,
   `esbuild` (pinned to the version the examples' Vite already resolves; used only by
   `check:size`).
 - Scripts (Overlay's set, renamed):
@@ -243,8 +244,8 @@ Empty folders are not committed; this table only fixes the names later plans mus
 | `build:<pkg>` | `pnpm --filter @zealakit/notice-<pkg> run build` (core, vanilla, react, vue, svelte) |
 | `typecheck` | `pnpm -r --filter './packages/*' run typecheck` (requires a build) |
 | `test` | core → vanilla → react → vue → svelte, in sequence |
-| `lint` / `lint:fix` / `format` | Biome |
-| `check` | `pnpm build && pnpm typecheck && pnpm test && pnpm lint && pnpm check:animation && pnpm check:size` |
+| `lint` / `lint:fix` / `format` / `format:check` | Oxc (`oxlint` / `oxfmt`) |
+| `check` | `pnpm build && pnpm typecheck && pnpm test && pnpm lint && pnpm format:check && pnpm check:animation && pnpm check:size` |
 | `check:animation` | `node scripts/check-animation-parity.mjs` |
 | `check:size` | `node scripts/check-size.mjs` (requires a build) |
 | `clean` | `pnpm -r exec rm -rf dist .next .astro && rm -rf artifacts` |
@@ -288,10 +289,10 @@ Shared fields copied from Overlay: `type: module`, `engines.node >=20`,
 ### 4.4 Workspace and tooling files
 
 - `pnpm-workspace.yaml`: `packages/*`, `examples/*`; `allowBuilds` (`esbuild`, `sharp`) and the
-  Biome `minimumReleaseAgeExclude` entries from Overlay; Astro entries added with
+  Oxc `minimumReleaseAgeExclude` entries; Astro entries added with
   `examples/astro` in plan 08.
-- `biome.json`: Overlay's, keeping the `**/tests/**`, `*.vue`/`*.svelte` and
-  `examples/vanilla/index.html` overrides.
+- `.oxlintrc.json` / `.oxfmtrc.json`: Oxc configuration, keeping the `**/tests/**`,
+  `*.vue`/`*.svelte` and `examples/vanilla/index.html` rule overrides.
 - `.gitignore`: Disclosure's (`monitor/reports/*`, `artifacts/`, `*.tsbuildinfo`, …),
   **without** the `/plans` line so plans are tracked in this repo.
 - `.vscode/settings.json`: `cSpell.words: ["vite", "zealakit"]`.
@@ -344,7 +345,7 @@ that mounts an empty page. Content comes in plan 08.
 
 ## 8. Steps
 
-1. Root files: `package.json`, `pnpm-workspace.yaml`, `tsconfig.base.json`, `biome.json`,
+1. Root files: `package.json`, `pnpm-workspace.yaml`, `tsconfig.base.json`, `.oxlintrc.json`, `.oxfmtrc.json`,
    `.gitignore`, `.vscode/`.
 2. `.agents/` + symlinks.
 3. `packages/{core,vanilla,react,vue,svelte}` skeletons (§3.1, §4.2, §4.3).

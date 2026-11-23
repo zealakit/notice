@@ -8,7 +8,7 @@ earlier.
 Order: **08**. Runs after 04, 05-2, 06 and 07.
 
 Scope: `examples/{vanilla,react,vue,svelte,nextjs,astro}/**`, root `dev:*` scripts (already in
-00), `pnpm-workspace.yaml` Astro entries, `biome.json` example overrides.
+00), `pnpm-workspace.yaml` Astro entries, `.oxlintrc.json` / `.oxfmtrc.json` example overrides.
 
 **Scope rule:** examples are smoke tests and copy-paste references, **not docs**. They import
 only from the published adapter names (`@zealakit/notice-<fw>` via `workspace:*`), never from
@@ -48,7 +48,7 @@ Demonstrates the `data-*` / CSS-variable contract only:
 - intent colors via `[data-intent="…"]`,
 - `prefers-reduced-motion` override.
 
-Same file content in all six examples (Biome-formatted), so a CSS fix is copied mechanically.
+Same file content in all six examples (Oxfmt-formatted), so a CSS fix is copied mechanically.
 
 ## 2. Per-example notes
 
@@ -67,8 +67,8 @@ Same file content in all six examples (Biome-formatted), so a CSS fix is copied 
   dependency `workspace:*`, scripts `dev`, `build`, `preview` (Overlay's).
 - Astro: add the Astro/renderer entries to `pnpm-workspace.yaml`
   `minimumReleaseAgeExclude` as Overlay does.
-- Biome: keep the `examples/vanilla/index.html` a11y override only if the static markup needs
-  it (prefer valid markup).
+- Oxlint: keep the `examples/vanilla/index.html` a11y rule override only if the static markup
+  needs it (prefer valid markup).
 
 ## 4. Verification
 
