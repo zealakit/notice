@@ -2,12 +2,15 @@
 // Isolated-consumer check (plan 10 §4): install the PACKED adapter tarballs into clean temp
 // projects, with the framework peers at their declared floor and at latest, and prove that what
 // users get actually works: no Core on disk, one shared default store across vendored copies,
-// server rendering for React, Vue and Svelte, and types that compile with skipLibCheck off.
-// Needs `pnpm pack:packages` first and network access (peers come from the npm registry).
+// server rendering for React, Vue and Svelte, types that compile with skipLibCheck off, and
+// (latest peers only) a Next.js App Router build against the packed React tarball.
+// Needs `pnpm pack:packages` first and network access (peers and `next` come from the npm registry).
 import { execFileSync } from "node:child_process";
 import {
   existsSync,
+  mkdirSync,
   mkdtempSync,
+  readFileSync,
   readdirSync,
   rmSync,
   writeFileSync,
@@ -32,6 +35,8 @@ if (tarballs.some((file) => file === null)) {
   process.exit(1);
 }
 
+const reactTarball = tarballs[adapters.indexOf("react")];
+
 // The floors come from the adapters' peerDependencies; keep these in step with them.
 const matrix = [
   {
@@ -55,6 +60,7 @@ const matrix = [
       "vue@3",
       "svelte@5",
     ],
+    nextjs: true,
   },
 ];
 
@@ -96,15 +102,211 @@ const TYPES = adapters
   )
   .join("\n");
 
-const run = (file, args, cwd) =>
+const NEXT_LAYOUT = `import type { ReactNode } from "react";
+import { Toaster } from "./toaster";
+
+export default function RootLayout({ children }: { children: ReactNode }) {
+  return (
+    <html lang="en">
+      <body>
+        {children}
+        <Toaster />
+      </body>
+    </html>
+  );
+}
+`;
+
+const NEXT_TOASTER = `"use client";
+
+import { ToastRegion } from "@zealakit/notice-react";
+
+export function Toaster() {
+  return <ToastRegion />;
+}
+`;
+
+const NEXT_TRIGGER = `"use client";
+
+import { toast } from "@zealakit/notice-react";
+
+export function Trigger() {
+  return (
+    <button type="button" onClick={() => toast("From the client")}>
+      Toast
+    </button>
+  );
+}
+`;
+
+const NEXT_PAGE = `import { AlertRoot, AlertTitle } from "@zealakit/notice-react";
+import { Trigger } from "./trigger";
+
+export default function Page() {
+  return (
+    <main>
+      <AlertRoot intent="error" data-server-rendered="">
+        <AlertTitle>Packed tarball alert</AlertTitle>
+      </AlertRoot>
+      <Trigger />
+    </main>
+  );
+}
+`;
+
+const NEXT_PAGE_DOTTED = `import { Alert } from "@zealakit/notice-react";
+import { Trigger } from "./trigger";
+
+export default function Page() {
+  return (
+    <main>
+      <Alert.Root intent="error" data-server-rendered="">
+        <Alert.Title>Packed tarball alert</Alert.Title>
+      </Alert.Root>
+      <Trigger />
+    </main>
+  );
+}
+`;
+
+const run = (file, args, cwd, options = {}) =>
   execFileSync(file, args, {
     cwd,
     encoding: "utf8",
     stdio: ["ignore", "pipe", "pipe"],
+    ...options,
   });
 
+const fail = (message) => {
+  throw new Error(message);
+};
+
+const assertNextHtml = (dir) => {
+  const htmlPath = join(dir, ".next", "server", "app", "index.html");
+  if (!existsSync(htmlPath)) {
+    fail(
+      `Next.js prerendered HTML missing at ${htmlPath}. The build may not have produced a static page.`,
+    );
+  }
+  const html = readFileSync(htmlPath, "utf8");
+  if (!/role="region"/.test(html)) {
+    fail('Next.js HTML is missing role="region" for ToastRegion.');
+  }
+  if (!/Notifications \(F8\)/.test(html)) {
+    fail(
+      'Next.js HTML is missing aria-label "Notifications (F8)" on the region.',
+    );
+  }
+  if (
+    !/role="alert"/.test(html) ||
+    !/data-notice-alert/.test(html) ||
+    !/Packed tarball alert/.test(html)
+  ) {
+    fail(
+      "Next.js HTML is missing the server-rendered Alert markup (role=alert, data-notice-alert, title).",
+    );
+  }
+  if (/<li[\s>]/.test(html)) {
+    fail(
+      "Next.js HTML contains <li>: the empty ToastRegion must not prerender toast items.",
+    );
+  }
+  console.log(
+    "✓ Next.js App Router build: region + Alert in prerendered HTML, no <li>",
+  );
+};
+
+const writeNextApp = (dir, pageSource) => {
+  mkdirSync(join(dir, "app"), { recursive: true });
+  writeFileSync(join(dir, "app", "layout.tsx"), NEXT_LAYOUT);
+  writeFileSync(join(dir, "app", "toaster.tsx"), NEXT_TOASTER);
+  writeFileSync(join(dir, "app", "page.tsx"), pageSource);
+  writeFileSync(join(dir, "app", "trigger.tsx"), NEXT_TRIGGER);
+  writeFileSync(
+    join(dir, "next.config.mjs"),
+    '/** @type {import("next").NextConfig} */\nconst nextConfig = { transpilePackages: ["@zealakit/notice-react"] };\nexport default nextConfig;\n',
+  );
+  writeFileSync(
+    join(dir, "tsconfig.json"),
+    JSON.stringify({
+      compilerOptions: {
+        target: "ES2022",
+        lib: ["dom", "dom.iterable", "esnext"],
+        allowJs: false,
+        skipLibCheck: true,
+        strict: true,
+        noEmit: true,
+        esModuleInterop: true,
+        module: "esnext",
+        moduleResolution: "bundler",
+        resolveJsonModule: true,
+        isolatedModules: true,
+        jsx: "react-jsx",
+        incremental: true,
+        plugins: [{ name: "next" }],
+      },
+      include: ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts"],
+      exclude: ["node_modules"],
+    }),
+  );
+};
+
+const runNextConsumer = (dir) => {
+  console.log("▶ Next.js App Router consumer (packed @zealakit/notice-react)");
+  run(
+    "npm",
+    [
+      "install",
+      "--no-audit",
+      "--no-fund",
+      "--loglevel=error",
+      "next@15",
+      "react@19",
+      "react-dom@19",
+      "typescript@5.9",
+      "@types/node@22",
+      "@types/react@19",
+      reactTarball,
+    ],
+    dir,
+  );
+
+  writeNextApp(dir, NEXT_PAGE);
+  try {
+    process.stdout.write(run("npx", ["next", "build"], dir));
+  } catch (error) {
+    const text =
+      `${error.stdout ?? ""}${error.stderr ?? ""}${error.message ?? ""}`.trim();
+    fail(
+      `Next.js build against the packed tarball failed:\n${text
+        .split("\n")
+        .slice(0, 40)
+        .join("\n")}`,
+    );
+  }
+  assertNextHtml(dir);
+
+  // Negative control: Server Components cannot dot into a client module export.
+  writeFileSync(join(dir, "app", "page.tsx"), NEXT_PAGE_DOTTED);
+  rmSync(join(dir, ".next"), { recursive: true, force: true });
+  let dottedFailed = false;
+  try {
+    run("npx", ["next", "build"], dir);
+  } catch {
+    dottedFailed = true;
+  }
+  if (!dottedFailed) {
+    fail(
+      "Negative control failed: Next.js build succeeded with <Alert.Root> in a Server Component; it must fail.",
+    );
+  }
+  console.log(
+    "✓ Next.js negative control: <Alert.Root> in a Server Component fails the build",
+  );
+};
+
 let failed = false;
-for (const { name, peers } of matrix) {
+for (const { name, peers, nextjs } of matrix) {
   const dir = mkdtempSync(join(tmpdir(), "notice-consumer-"));
   console.log(`\n▶ ${name}: ${peers.join(" ")}`);
   try {
@@ -127,7 +329,7 @@ for (const { name, peers } of matrix) {
     );
 
     if (existsSync(join(dir, "node_modules", "@zealakit", "notice-core"))) {
-      throw new Error(
+      fail(
         "@zealakit/notice-core was installed: Core must be vendored, not a dependency",
       );
     }
@@ -156,12 +358,16 @@ for (const { name, peers } of matrix) {
     process.stdout.write(run("node", ["svelte.mjs"], dir));
     run("npx", ["tsc", "-p", "tsconfig.json"], dir);
     console.log("✓ types compile with skipLibCheck off");
+
+    if (nextjs) {
+      runNextConsumer(dir);
+    }
   } catch (error) {
     failed = true;
     const text =
       `${error.stdout ?? ""}${error.stderr ?? ""}${error.message ?? ""}`.trim();
     console.error(
-      `✗ ${name} failed:\n${text.split("\n").slice(0, 15).join("\n")}`,
+      `✗ ${name} failed:\n${text.split("\n").slice(0, 40).join("\n")}`,
     );
   } finally {
     rmSync(dir, { recursive: true, force: true });

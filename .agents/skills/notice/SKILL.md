@@ -154,7 +154,7 @@ pnpm check
 - Shared page state in Core (default store, announcer nodes, id counter) lives on `globalThis`
   via `getGlobalState()`. Add any new page-global state the same way, and bump its version when
   a stored shape changes; `tests/bundled-copies.test.ts` guards this.
-- Peer ranges: React `^18.0.0 || ^19.0.0`, Vue `^3.5.2`, Svelte `^5.26.0` (the first release whose server compiler handles `bind:` with spread props; verified by installing the tarball against 5.20 to 5.57). `pnpm check:consumers` installs the packed tarballs at these floors and at latest and must pass before a release.
+- Peer ranges: React `^18.0.0 || ^19.0.0`, Vue `^3.5.2`, Svelte `^5.26.0` (the first release whose server compiler handles `bind:` with spread props; verified by installing the tarball against 5.20 to 5.57). `pnpm check:consumers` installs the packed tarballs at these floors and at latest (latest also builds a minimal Next.js App Router app against the packed React tarball) and must pass before a release. Needs network.
 - Preflight: `pnpm install --frozen-lockfile`, `pnpm clean`, `pnpm check`, `pnpm readme:check`,
   build every example, then `pnpm pack:packages` (tarballs in `artifacts/`, no publish).
 - Inspect each adapter tarball: only `package.json`, `README*.md`, `LICENSE`, and `dist/**`

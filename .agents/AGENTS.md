@@ -56,7 +56,7 @@ pnpm npm:publish:all   # same preflight, then publish the four adapters (Core is
 pnpm readme:check # README structure: EN/VI/CN parity, absolute links, H1 = package name
 pnpm check:animation # shared animation contract matches ../overlay when it is checked out
 pnpm check:size   # each Core primitive stays within 3 KB min+gz; no CSS
-pnpm check:consumers # install the packed tarballs in clean projects at peer floors and latest (needs network and pnpm pack:packages)
+pnpm check:consumers # install packed tarballs at peer floors + latest; latest also runs a Next.js App Router build against the React tarball (needs network and pnpm pack:packages)
 
 pnpm dev:vanilla
 pnpm dev:react
