@@ -139,7 +139,9 @@ pnpm check
 - Adapter export snapshots live in each `tests/exports.test.ts`; update them when the public
   barrel changes.
 - For real focus, animation, or layout bugs, verify in a browser against an example. Do not
-  claim a visual fix from mocked geometry alone.
+  claim a visual fix from mocked geometry alone. `scripts/browser-smoke.mjs` drives Vue,
+  Svelte, and Next.js examples with real pointer/keyboard/announcer checks (not part of
+  `pnpm check`; needs Playwright + Chrome and the example preview servers).
 - Manual accessibility checklist: F8 reaches the list; Escape dismisses the focused toast;
   hovering pauses the timer; errors are announced assertively; VoiceOver/NVDA read each toast
   once; no hydration warnings in React/Vue/Svelte examples.

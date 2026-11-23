@@ -1,6 +1,9 @@
 # Plan 08: Examples — runnable integration references
 
-Status: **proposal — not implemented**.
+Status: **implemented**. Vue / Svelte / Next.js real-browser smoke closed via
+`scripts/browser-smoke.mjs` (sections 1–10, F8/Tab/Escape, hover pause, pointer swipe,
+announcer polite/assertive, Next.js console/hydration). React / Vanilla / Astro were smoked
+earlier.
 
 Order: **08**. Runs after 04, 05-2, 06 and 07.
 

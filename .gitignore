@@ -24,6 +24,7 @@ examples/*/dist
 
 # Test / coverage
 coverage
+.claude/launch.json
 
 # Dependency monitor
 monitor/reports/*
