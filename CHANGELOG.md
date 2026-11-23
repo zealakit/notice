@@ -1,0 +1,39 @@
+# Changelog
+
+All notable changes to this project are documented here. Every package shares one version;
+`@zealakit/notice-core` stays private and is bundled into each adapter.
+
+## 1.0.0-beta.1
+
+First public beta of `@zealakit/notice-vanilla`, `@zealakit/notice-react`,
+`@zealakit/notice-vue`, and `@zealakit/notice-svelte`.
+
+### Added
+
+- **Toast, Alert, and Banner** primitives with compound parts (`Root`, `Title`, `Description`,
+  `Action`, `Close`, `Progress`) and controlled or uncontrolled visibility.
+- **Imperative `toast()`** over one page-wide store: `info`, `success`, `warning`, `error`,
+  `loading`, `promise`, `update`, `dismiss`, and upsert by id.
+- **`createToastStore`** for isolated queues: `limit`, `overflow` (`queue` or
+  `dismiss-oldest`), default `duration`, `configure`, `pause`/`resume`, snapshots, and a stable
+  server snapshot.
+- **`ToastRegion`** landmark with a configurable hotkey (default F8), focus management,
+  pause on hover, focus, hidden document, and blurred window, height measurement, swipe to
+  dismiss, and exit waiting with a 10-second cap.
+- **Announcer** with permanent polite and assertive live regions, burst merging, and
+  `announce()`.
+- **Styling contract**: `data-*` state attributes (`data-state`, `data-intent`, `data-paused`,
+  `data-timer`, `data-swipe`, `data-index`, `data-front`, `data-expanded`, `data-position`,
+  `data-empty`, `data-dismissible`) and `--notice-*` CSS variables.
+- **Built-in animation** (fade and 8px slide), opt-in through `animation`, plus a shared
+  animation contract with `@zealakit/overlay`.
+- **Vanilla adapter**: `createToastRegion` in managed and prop-getter modes, `createAlert`,
+  `createBanner`, `applyProps`, and deterministic teardown.
+- **React adapter**: `ToastRegion`, `Toast.*`, `Alert.*`, `Banner.*`, `useToasts`,
+  `useAnnounce`, `asChild`, and `"use client"` support.
+- **Vue adapter**: `ToastRegion`, render-function `Toast.*`/`Alert.*`/`Banner.*`, `v-model:open`,
+  `useToasts`, `useAnnounce`, and SSR-safe ids.
+- **Svelte adapter**: `ToastRegion`, `Toast.*`/`Alert.*`/`Banner.*` with snippets,
+  `bind:open`, `useToasts`, and SSR-stable ids.
+- **Examples** for Vanilla, React, Vue, Svelte, Next.js App Router, and Astro with React, Vue,
+  and Svelte islands sharing one default store.

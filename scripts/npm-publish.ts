@@ -163,8 +163,9 @@ svelte   Validate, build, test, and publish @zealakit/notice-svelte
 all      Preflight all four adapters, then publish them
 
 Core (@zealakit/notice-core) is private and never published. Each adapter tarball bundles
-the locally built Core under dist/vendor/core and depends on Core's runtime dependencies instead.
-Publishing needs "npm login" (or an npm token in .npmrc) and explicit intent.
+the locally built Core under dist/vendor/core. A prerelease version publishes under --tag beta
+so it never becomes latest. Publishing needs "npm login" (or an npm token in .npmrc) and
+explicit intent.
 `);
 }
 
@@ -772,8 +773,13 @@ function preflight(
   return tarballs;
 }
 
-function publishPackage(tarball: string): void {
-  runInherited("npm", ["publish", tarball, "--access", "public"], PROJECT_ROOT);
+function publishPackage(pkg: PackageConfig, tarball: string): void {
+  const args = ["publish", tarball, "--access", "public"];
+  // A prerelease must not become `latest`; publish it under the beta dist-tag.
+  if ((pkg.manifest.version as string).includes("-")) {
+    args.push("--tag", "beta");
+  }
+  runInherited("npm", args, PROJECT_ROOT);
 }
 
 function printSummary(published: string[], failed: PackageConfig | null): void {
@@ -806,7 +812,7 @@ function publishTargets(
     );
 
     try {
-      publishPackage(tarball);
+      publishPackage(pkg, tarball);
       published.push(`${pkg.manifest.name}@${pkg.manifest.version}`);
     } catch (error) {
       printSummary(published, pkg);

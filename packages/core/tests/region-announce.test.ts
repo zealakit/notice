@@ -5,7 +5,14 @@ import { setup } from "./support/region.ts";
 
 afterEach(resetDom);
 
-const frame = () => new Promise((resolve) => setTimeout(resolve, 60));
+// Wait for the controller's scheduled frame instead of a fixed delay: under a
+// loaded test runner the rAF can fire later than any hard-coded timeout.
+const frame = () =>
+  new Promise<void>((resolve) => {
+    window.requestAnimationFrame(() => {
+      setTimeout(resolve, 0);
+    });
+  });
 
 function harness(options = {}) {
   const spoken: [string, string][] = [];

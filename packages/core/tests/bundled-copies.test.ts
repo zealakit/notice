@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { cpSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { test } from "node:test";
+import { mock, test } from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const dist = fileURLToPath(new URL("../dist", import.meta.url));
@@ -13,6 +13,27 @@ function copyDist(root: string, name: string): string {
   writeFileSync(join(dir, "package.json"), '{"type":"module"}');
   return pathToFileURL(join(dir, "index.js")).href;
 }
+
+/** Simulate an adapter tarball: an entry re-exporting its vendored Core copy. */
+function copyVendoredAdapter(root: string, name: string): string {
+  const dir = join(root, name);
+  const vendor = join(dir, "vendor", "core");
+  cpSync(dist, vendor, { recursive: true });
+  writeFileSync(join(dir, "package.json"), '{"type":"module"}');
+  writeFileSync(
+    join(dir, "index.js"),
+    'export * from "./vendor/core/index.js";\n',
+  );
+  return pathToFileURL(join(dir, "index.js")).href;
+}
+
+function numericSuffix(id: string): number {
+  const parts = id.split("-");
+  return Number(parts[parts.length - 1]);
+}
+
+const announcerNodes = () =>
+  [...document.querySelectorAll("[data-notice-announcer]")] as HTMLElement[];
 
 test("two bundled copies of Core share one default store and unique ids", async () => {
   const root = mkdtempSync(join(tmpdir(), "notice-core-copies-"));
@@ -34,6 +55,54 @@ test("two bundled copies of Core share one default store and unique ids", async 
     ]);
     assert.equal(ids.size, 4);
   } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("two vendored adapters share the store, the announcer, and the id counter", async () => {
+  mock.timers.enable({ apis: ["setTimeout"] });
+  const root = mkdtempSync(join(tmpdir(), "notice-vendored-"));
+  try {
+    const [reactCopy, vueCopy] = await Promise.all([
+      import(copyVendoredAdapter(root, "react")),
+      import(copyVendoredAdapter(root, "vue")),
+    ]);
+
+    // Each adapter bundles its own module instance...
+    assert.notEqual(
+      reactCopy.getDefaultToastStore,
+      vueCopy.getDefaultToastStore,
+    );
+    // ...but they resolve to one page-global store.
+    assert.equal(
+      reactCopy.getDefaultToastStore(),
+      vueCopy.getDefaultToastStore(),
+    );
+
+    const store = reactCopy.getDefaultToastStore();
+    const before = store.getSnapshot().toasts.length;
+    store.add({ title: "from React" });
+    assert.equal(
+      vueCopy.getDefaultToastStore().getSnapshot().toasts.length,
+      before + 1,
+    );
+
+    const first = reactCopy.createId("notice-toast");
+    const second = vueCopy.createId("notice-toast");
+    assert.equal(numericSuffix(second), numericSuffix(first) + 1);
+
+    reactCopy.announce("react", { politeness: "polite" });
+    vueCopy.announce("vue", { politeness: "assertive" });
+    assert.equal(announcerNodes().length, 2);
+    mock.timers.tick(100);
+    const text = announcerNodes()
+      .map((node) => node.textContent)
+      .sort();
+    assert.deepEqual(text, ["react", "vue"]);
+  } finally {
+    mock.timers.tick(100);
+    mock.timers.tick(7000);
+    mock.timers.reset();
     rmSync(root, { recursive: true, force: true });
   }
 });
