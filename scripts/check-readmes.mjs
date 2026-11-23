@@ -37,6 +37,21 @@ const tableShapes = (text) =>
     .filter((line) => line.startsWith("|"))
     .map((line) => (line.match(/(?<!\\)\|/g) ?? []).length);
 
+const noteOf = (text) => {
+  const lines = strip(text).split("\n");
+  const start = lines.findIndex((line) => line.trim() === "> **Note**");
+  if (start === -1) return null;
+  const note = [];
+  for (let index = start; index < lines.length; index += 1) {
+    if (!lines[index].startsWith(">")) break;
+    note.push(lines[index]);
+  }
+  return note.join("\n");
+};
+
+/** Every README in one language must carry the same canonical Note. */
+const canonicalNotes = new Map();
+
 for (const { dir, name } of units) {
   const texts = {};
   for (const file of files) {
@@ -74,6 +89,17 @@ for (const { dir, name } of units) {
       fail(`${where}: image URL must end with ?raw=true`);
     }
     if (!prose.includes("> **Note**")) fail(`${where}: missing > **Note**`);
+    const note = noteOf(text);
+    if (note !== null) {
+      const canonical = canonicalNotes.get(file);
+      if (canonical === undefined) {
+        canonicalNotes.set(file, { note, where });
+      } else if (canonical.note !== note) {
+        fail(
+          `${where}: Note differs from the canonical Note in ${canonical.where}`,
+        );
+      }
+    }
     if (/\bTODO\b/.test(prose)) fail(`${where}: contains TODO`);
     for (const language of files) {
       const suffix = dir ? `${dir}/${language}` : language;

@@ -24,26 +24,30 @@ them when porting. Rules later reference the keys, not the literal values.
 
 | Key | Current value | Used by |
 | --- | --- | --- |
-| Project name | `Zealakit Overlay` | Root H1, cover alt text |
-| Org / repo | `zealakit/overlay` | Absolute links |
-| Absolute base | `https://github.com/zealakit/overlay/blob/main` | Every cross-link |
-| Cover image | `<base>/assets/cover.svg?raw=true` | Root + unit READMEs |
+| Project name | `Zealakit Notice` | Root H1, cover alt text |
+| Org / repo | `zealakit/notice` | Absolute links |
+| Absolute base | `https://github.com/zealakit/notice/blob/main` | Every cross-link |
+| Cover image | `<base>/assets/images/notice-cover.jpg?raw=true` | Root + unit READMEs |
 | License line | `MIT © Zealakit` | Last section |
 | Languages | EN `README.md`, VI `README_VI.md`, CN `README_CN.md` | Switcher, parity |
 | Units | root + `packages/{core,vanilla,react,vue,svelte}` | File set, checker |
 | Layouts | core/vanilla → kernel; react/vue/svelte → component | Section 3 |
 | Package READMEs excluded | `examples/`, `monitor/` | File structure |
-| Internal agent skills | `.agents/skills/{overlay,readme-system}/SKILL.md` | Never linked from user-facing READMEs |
-| User-facing integration skills | `skills/overlay-*.md` | Root `## Agent Skills` + package `## Agent Skill` links |
+| Internal agent skills | `.agents/skills/{notice,readme-system}/SKILL.md` | Never linked from user-facing READMEs |
+| User-facing integration skills | `skills/notice-*.md` | Root `## Agent Skills` + package `## Agent Skill` links |
 | Checker | `pnpm readme:check` | Pre-flight checklist |
-| Architecture skill | `.agents/skills/overlay/SKILL.md` | Optional pre-read |
+| Architecture skill | `.agents/skills/notice/SKILL.md` | Optional pre-read |
 
 Canonical `> **Note**` for this repo (same text in every README of one language):
 
 > **Note**
-> Overlay is a focused, headless set of primitives for Popover, Tooltip, Dialog, and ContextMenu. It ships no CSS and renders no styled markup, so you keep full control of the visuals. Select, Combobox, DatePicker, DropdownMenu, Menubar, and command palette are not implemented.
->
-> Overlay is not a replacement for a full UI library or design system. Use it when you need accessible overlay primitives without adopting a large kit, or when your current library's overlays are hard to restyle.
+> Notice is a focused, headless set of notification primitives: Toast, Alert, and Banner. It ships no CSS and renders no styled markup; every part exposes `data-*` attributes and CSS variables so you style it yourself. Snackbars with queues across tabs, push/OS notifications and notification centers are not implemented.
+
+> **Note**
+> Notice là bộ primitive thông báo headless, tập trung: Toast, Alert và Banner. Không kèm CSS và không render markup có kiểu dáng; mọi phần đều phơi bày thuộc tính `data-*` và biến CSS để bạn tự style. Snackbar có hàng đợi xuyên tab, thông báo push/OS và notification center chưa được triển khai.
+
+> **Note**
+> Notice 是一组专注的无头通知原语：Toast、Alert 和 Banner。它不附带 CSS，也不渲染带样式的标记；每个部件都暴露 `data-*` 属性和 CSS 变量，样式由你决定。跨标签页队列的 Snackbar、推送/系统通知以及通知中心均未实现。
 
 Single-language or single-package repos can delete the language and layout rows they do not
 use; the rest of the skill still applies.
