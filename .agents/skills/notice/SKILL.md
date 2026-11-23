@@ -144,7 +144,9 @@ pnpm check
   `pnpm check`; needs Playwright + Chrome and the example preview servers).
 - Manual accessibility checklist: F8 reaches the list; Escape dismisses the focused toast;
   hovering pauses the timer; errors are announced assertively; VoiceOver/NVDA read each toast
-  once; no hydration warnings in React/Vue/Svelte examples.
+  once; no hydration warnings in React/Vue/Svelte examples. Real-browser axe with colour-
+  contrast and landmark rules enabled: `scripts/browser-axe.mjs`. VoiceOver/NVDA scenarios
+  live in `plans/11-screen-reader-checklist.md` and stay **unverified** until a human runs them.
 
 ## Release
 

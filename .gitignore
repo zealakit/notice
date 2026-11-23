@@ -32,3 +32,4 @@ monitor/reports/*
 *.tsbuildinfo
 artifacts/
 
+examples/astro/.astro/

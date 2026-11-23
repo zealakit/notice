@@ -60,7 +60,8 @@
     "npm:publish:vue": "node --strip-types scripts/npm-publish.ts vue",
     "npm:publish:svelte": "node --strip-types scripts/npm-publish.ts svelte",
     "npm:publish:all": "node --strip-types scripts/npm-publish.ts all",
-    "check:consumers": "node scripts/check-consumers.mjs"
+    "check:consumers": "node scripts/check-consumers.mjs",
+    "check:browser-axe": "node scripts/browser-axe.mjs"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.8",
