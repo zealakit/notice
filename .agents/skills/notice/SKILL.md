@@ -134,6 +134,10 @@ pnpm check
 
 - Tests use Node + happy-dom, React Testing Library, Vue Test Utils, and compiled Svelte
   fixtures. Do not add a second test framework/DOM library.
+- Per-primitive size budgets live in `scripts/check-size.mjs`; run `pnpm check:size` after Core
+  changes. If a primitive outgrows its budget, raise it with the maintainer, not in the code.
+- Adapter export snapshots live in each `tests/exports.test.ts`; update them when the public
+  barrel changes.
 - For real focus, animation, or layout bugs, verify in a browser against an example. Do not
   claim a visual fix from mocked geometry alone.
 - Manual accessibility checklist: F8 reaches the list; Escape dismisses the focused toast;
@@ -157,6 +161,8 @@ pnpm check
   (including `dist/vendor/core/**`); no `workspace:` and no `@zealakit/notice-core` outside the
   vendor folder; `main`/`module`/`types`/`exports` point into `dist`; no sources, tests, source
   maps, absolute paths, or credentials.
+- Keep `CHANGELOG.md` current per release; a prerelease version publishes under `--tag beta`
+  so it never becomes `latest`. Core is never on npm.
 - Validate the adapter tarballs in temporary projects outside the repository. Never validate
   with `workspace:*` aliases or `packages/*` imports.
 - Publishing is manual and needs explicit authorization: run `pnpm npm:publish:check`, then

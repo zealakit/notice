@@ -91,6 +91,11 @@ pnpm monitor      # dependency dashboard at http://127.0.0.1:4177
   lifecycle effects/actions. The server snapshot is always empty.
 - **No CSS:** the Announcer's visually-hidden inline style is the only structural style. Every
   part is styled by consumers through `data-*` attributes and `--notice-*` variables.
+- **One styling vocabulary:** attribute and CSS-variable names come from
+  `packages/core/src/attributes/names.ts` only. A new name requires a row in the root README
+  tables in all three languages and a consumer in the example CSS.
+- **Examples use public surfaces:** `examples/*` import only `@zealakit/notice-<framework>`.
+  They never import another adapter, Core, or `packages/*/src`.
 - **TypeScript:** `type` aliases, not `interface` (except ambient declaration merging);
   `import type` for type-only imports; ESM with explicit `.js` relative specifiers. Files and
   folders are `kebab-case`; exported React/Vue/Svelte components are `PascalCase`.
@@ -110,6 +115,9 @@ pnpm monitor      # dependency dashboard at http://127.0.0.1:4177
   documentation lives only in the root README and package READMEs, in EN, VI, and CN, following
   the [readme-system skill](skills/readme-system/SKILL.md). Keep runnable integration
   references in `examples/`. `plans/` holds implementation proposals, not user docs.
+- **Two skill layers:** `skills/notice-*.md` teach an agent to *use* the packages in an app;
+  `.agents/` teaches an agent to *work on* this repository. Link the former from READMEs, never
+  the latter.
 
 ## Definition of done
 
