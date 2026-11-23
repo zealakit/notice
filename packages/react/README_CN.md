@@ -242,6 +242,8 @@ announce("Report exported", { politeness: "assertive" });
 
 每个模块都以 `"use client"` 开头，因此可以从 Server Component 导入包，并在 layout 中渲染 region；组件在客户端 hydrate。
 
+在 Server Component 中请使用扁平名称（`AlertRoot`、`AlertTitle`、`BannerRoot` 等）：Server Component 无法访问客户端模块的属性，因此 `<Alert.Root>` 会导致构建失败并提示 "Element type is invalid"。带点号的 `Alert.*`、`Banner.*`、`Toast.*` 形式可在 Client Component 中使用。
+
 ```tsx
 "use client";
 

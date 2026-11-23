@@ -242,6 +242,8 @@ Hàm trả về ổn định và bỏ qua lời gọi sau khi unmount. `announce
 
 Mọi module bắt đầu bằng `"use client"`, nên bạn có thể import package từ Server Component và render region trong layout; component hydrate ở client.
 
+Trong Server Component hãy dùng tên phẳng (`AlertRoot`, `AlertTitle`, `BannerRoot`, …): Server Component không thể truy cập thuộc tính của module client, nên `<Alert.Root>` làm build lỗi với "Element type is invalid". Dạng có dấu chấm `Alert.*`, `Banner.*`, `Toast.*` dùng được trong Client Component.
+
 ```tsx
 "use client";
 

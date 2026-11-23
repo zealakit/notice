@@ -32,8 +32,9 @@ First public beta of `@zealakit/notice-vanilla`, `@zealakit/notice-react`,
 - **React adapter**: `ToastRegion`, `Toast.*`, `Alert.*`, `Banner.*`, `useToasts`,
   `useAnnounce`, `asChild`, and `"use client"` support.
 - **Vue adapter**: `ToastRegion`, render-function `Toast.*`/`Alert.*`/`Banner.*`, `v-model:open`,
-  `useToasts`, `useAnnounce`, and SSR-safe ids.
+  `useToasts`, `useAnnounce`, and SSR-safe ids. Requires Vue 3.5.2 or newer.
 - **Svelte adapter**: `ToastRegion`, `Toast.*`/`Alert.*`/`Banner.*` with snippets,
-  `bind:open`, `useToasts`, and SSR-stable ids.
+  `bind:open`, `useToasts`, and SSR-stable ids. Requires Svelte 5.26 or newer (older 5.x
+  server compilers crash on `Alert.Root`).
 - **Examples** for Vanilla, React, Vue, Svelte, Next.js App Router, and Astro with React, Vue,
   and Svelte islands sharing one default store.

@@ -17,7 +17,7 @@ Style every part with the `data-*` attributes and `--notice-*` variables in the 
 npm install @zealakit/notice-vue
 ```
 
-Peer dependency: `vue` `^3.5.0`. `@zealakit/notice-core` is bundled inside this package; do not install it.
+Peer dependency: `vue` `^3.5.2` (3.5.0 and 3.5.1 cannot type-check the published declarations). `@zealakit/notice-core` is bundled inside this package; do not install it.
 
 ## Import
 

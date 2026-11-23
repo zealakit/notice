@@ -32,7 +32,7 @@ let {
   ...rest
 }: BannerRootProps & { kind: "alert" | "banner" } = $props();
 
-// SSR-stable id (Svelte 5.20+).
+// SSR-stable id (`$props.id()`, Svelte 5.20+). The peer floor is 5.26: older server compilers crash on `bind:` with spread props.
 const uid = $props.id();
 const name = untrack(() => (kind === "alert" ? "Alert" : "Banner"));
 // Controlled when a value was given (that is what `bind:open` does).

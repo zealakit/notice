@@ -51,7 +51,7 @@
     "@zealakit/notice-core": "workspace:^"
   },
   "peerDependencies": {
-    "svelte": "^5.20.0"
+    "svelte": "^5.26.0"
   },
   "devDependencies": {
     "@sveltejs/package": "^3.0.2",

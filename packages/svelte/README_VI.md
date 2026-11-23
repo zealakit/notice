@@ -17,7 +17,7 @@ Style mọi part bằng thuộc tính `data-*` và biến `--notice-*` trong [b�
 npm install @zealakit/notice-svelte
 ```
 
-Peer dependency: `svelte` `^5.0.0`. Package chỉ dùng Svelte 5 runes và snippet. `@zealakit/notice-core` được đóng gói trong package này; không cài riêng.
+Peer dependency: `svelte` `^5.26.0` (các bản 5.x cũ hơn lỗi khi render `Alert.Root` phía server). Package chỉ dùng Svelte 5 runes và snippet. `@zealakit/notice-core` được đóng gói trong package này; không cài riêng.
 
 ## Import
 

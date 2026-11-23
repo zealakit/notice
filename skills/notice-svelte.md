@@ -8,7 +8,7 @@ Headless, accessible Toast, Alert, Banner, and screen-reader announcements for S
 npm install @zealakit/notice-svelte
 ```
 
-Peer dependency: `svelte` `^5.0.0`. The package uses runes and snippets only. `@zealakit/notice-core` is bundled inside the adapter; never install or import it.
+Peer dependency: `svelte` `^5.26.0` (earlier 5.x releases fail to server-render `Alert.Root`). The package uses runes and snippets only. `@zealakit/notice-core` is bundled inside the adapter; never install or import it.
 
 ## Import
 

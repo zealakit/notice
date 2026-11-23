@@ -242,6 +242,8 @@ The returned function is stable and ignores calls after unmount. `announce` is a
 
 Every module starts with `"use client"`, so you can import the package from a Server Component and render the region in a layout; the components hydrate on the client.
 
+In a Server Component use the flat names (`AlertRoot`, `AlertTitle`, `BannerRoot`, …): a Server Component cannot dot into a client module, so `<Alert.Root>` fails the build with "Element type is invalid". The dotted `Alert.*`, `Banner.*`, and `Toast.*` forms work in Client Components.
+
 ```tsx
 "use client";
 

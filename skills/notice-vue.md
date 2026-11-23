@@ -8,7 +8,7 @@ Headless, accessible Toast, Alert, Banner, and screen-reader announcements for V
 npm install @zealakit/notice-vue
 ```
 
-Peer dependency: `vue` `^3.5.0`. `@zealakit/notice-core` is bundled inside the adapter; never install or import it.
+Peer dependency: `vue` `^3.5.2` (3.5.0 and 3.5.1 cannot type-check the published declarations). `@zealakit/notice-core` is bundled inside the adapter; never install or import it.
 
 ## Import
 

@@ -30,6 +30,7 @@ import {
 
 - Mount exactly one `<ToastRegion />` per store, at the app root, and never unmount it conditionally. The region is the landmark and the F8 target.
 - Call `toast.*` from event handlers, effects, or plain modules. Never call it during render or in a Server Component.
+- In a Server Component use the flat names (`AlertRoot`, `AlertTitle`, …). `<Alert.Root>` (dotted) fails the build there; dotted forms are for Client Components.
 - Use `createToastStore()` plus a second `<ToastRegion store={store} />` for widget-, modal-, or feature-scoped queues.
 - Give every `Toast.Action` an `altText`; screen readers announce it with the toast.
 - Style with `data-*` attributes and `--notice-*` variables. There are no style props and no classes.
