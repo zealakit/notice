@@ -1,0 +1,114 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "react", "jsx-a11y", "import", "vitest", "unicorn"],
+  "categories": {
+    "correctness": "error"
+  },
+  "rules": {
+    "array-callback-return": "error",
+    "default-case-last": "error",
+    "eqeqeq": "error",
+    "no-accumulating-spread": "error",
+    "no-array-constructor": "error",
+    "no-array-index-key": "error",
+    "no-empty": "error",
+    "no-fallthrough": "error",
+    "no-proto": "error",
+    "no-prototype-builtins": "error",
+    "no-redeclare": "error",
+    "no-regex-spaces": "error",
+    "no-return-assign": "error",
+    "no-script-url": "error",
+    "no-self-compare": "error",
+    "no-template-curly-in-string": "error",
+    "no-lone-blocks": "error",
+    "no-unneeded-ternary": "error",
+    "no-unused-expressions": "off",
+    "no-useless-constructor": "error",
+    "prefer-const": "error",
+    "prefer-exponentiation-operator": "error",
+    "prefer-numeric-literals": "error",
+    "prefer-regex-literals": "error",
+    "prefer-template": "error",
+    "radix": "error",
+    "react/exhaustive-deps": "error",
+    "react/jsx-key": "error",
+    "react/jsx-no-comment-textnodes": "error",
+    "react/jsx-no-duplicate-props": "error",
+    "react/jsx-no-target-blank": "error",
+    "react/jsx-no-useless-fragment": "error",
+    "react/no-danger": "error",
+    "react/no-danger-with-children": "error",
+    "react/no-string-refs": "error",
+    "react/no-unknown-property": "error",
+    "react/rules-of-hooks": "off",
+    "react/void-dom-elements-no-children": "error",
+    "jsx-a11y/interactive-supports-focus": "error",
+    "jsx-a11y/no-aria-hidden-on-focusable": "error",
+    "jsx-a11y/no-interactive-element-to-noninteractive-role": "error",
+    "jsx-a11y/no-noninteractive-tabindex": "error",
+    "jsx-a11y/prefer-tag-over-role": "error",
+    "typescript/ban-ts-comment": "error",
+    "typescript/consistent-type-definitions": ["error", "type"],
+    "typescript/consistent-type-exports": "error",
+    "typescript/consistent-type-imports": [
+      "error",
+      {
+        "disallowTypeAnnotations": false
+      }
+    ],
+    "typescript/dot-notation": "error",
+    "typescript/no-empty-object-type": "error",
+    "typescript/no-explicit-any": "error",
+    "typescript/no-invalid-void-type": "error",
+    "typescript/no-misused-new": "error",
+    "typescript/prefer-function-type": "error",
+    "unicorn/no-await-in-promise-methods": "off",
+    "unicorn/no-empty-file": "off",
+    "unicorn/no-invalid-fetch-options": "off",
+    "unicorn/no-invalid-remove-event-listener": "off",
+    "unicorn/no-new-array": "off",
+    "unicorn/no-single-promise-in-promise-methods": "off",
+    "unicorn/no-thenable": "off",
+    "unicorn/no-unnecessary-await": "off",
+    "unicorn/no-useless-fallback-in-spread": "off",
+    "unicorn/no-useless-length-check": "off",
+    "unicorn/no-useless-spread": "off",
+    "unicorn/prefer-array-flat-map": "error",
+    "unicorn/prefer-array-index-of": "error",
+    "unicorn/prefer-date-now": "error",
+    "unicorn/prefer-node-protocol": "error",
+    "unicorn/prefer-number-properties": "error",
+    "unicorn/prefer-set-size": "off",
+    "unicorn/prefer-string-starts-ends-with": "error"
+  },
+  "overrides": [
+    {
+      "files": [
+        "packages/react/**",
+        "examples/react/**",
+        "examples/nextjs/**",
+        "examples/astro/**/*.tsx"
+      ],
+      "rules": {
+        "react/rules-of-hooks": "error"
+      }
+    }
+  ],
+  "ignorePatterns": [
+    "apps/**",
+    "**/dist",
+    "**/node_modules",
+    "**/.svelte-kit",
+    "**/.next",
+    "**/.astro",
+    "**/*.tsbuildinfo",
+    "coverage",
+    "benchmark-results",
+    ".changeset",
+    "packages/react/etc"
+  ],
+  "options": {
+    "reportUnusedDisableDirectives": "error"
+  }
+}

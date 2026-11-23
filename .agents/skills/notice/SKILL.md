@@ -67,7 +67,8 @@ notice/
 ├── package.json
 ├── pnpm-workspace.yaml
 ├── tsconfig.base.json
-└── biome.json
+├── .oxlintrc.json
+└── .oxfmtrc.json
 ```
 
 Each package uses `src/` (public barrel + implementation), `tests/`, and generated `dist/`.
@@ -124,11 +125,24 @@ out of agent guidance.
 - **Vanilla:** `applyProps` diffs attributes/listeners and returns a cleanup; `destroy()`
   restores DOM state and removes created elements.
 
+## Lint and format
+
+- `pnpm lint` runs **oxlint**; `pnpm lint:fix` applies its safe fixes. `pnpm format` runs
+  **oxfmt**; `pnpm format:check` is the CI check. Configuration lives in `.oxlintrc.json` and
+  `.oxfmtrc.json`; never add a second linter or formatter.
+- Oxfmt uses 2 spaces, double quotes, semicolons, trailing commas, and an 80-column print width.
+  Markdown, YAML, and HTML are intentionally left unformatted, and Svelte formatting stays off.
+- Lint findings that cannot be fixed in scope need a reason:
+  `// oxlint-disable-next-line <plugin>/<rule> -- <reason>`. Oxlint reports unused directives,
+  so delete suppressions that no longer apply.
+
 ## Verification
 
 ```bash
 pnpm --filter @zealakit/notice-<pkg> run typecheck
 pnpm --filter @zealakit/notice-<pkg> run test
+pnpm lint
+pnpm format:check
 pnpm check
 ```
 

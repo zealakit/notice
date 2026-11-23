@@ -29,11 +29,14 @@ alwaysApply: true
   are `kebab-case`.
 - Build order matters: core emits `dist` first; adapters resolve core through its package
   exports. Run `pnpm build` before `pnpm typecheck`.
-- Verify with `pnpm check` (build + typecheck + test + lint + check:animation + check:size)
-  before reporting work as done. Run `pnpm readme:check` after README changes, and build the
+- Verify with `pnpm check` (build + typecheck + test + lint + format:check + check:animation +
+  check:size) before reporting work as done. Run `pnpm readme:check` after README changes, and build the
   relevant examples when those areas change.
 - `examples/` are integration/smoke-test projects only. Product documentation lives only in the
   root and package READMEs (EN, VI, CN); there is no `docs/` folder and no separate docs app.
+- Use Oxc only: `oxlint` for linting and `oxfmt` for formatting; never add a second linter or
+  formatter. Suppressions must carry a reason:
+  `// oxlint-disable-next-line <plugin>/<rule> -- <reason>`.
 - Load the compact `.agents/skills/notice/SKILL.md` before code, test, docs, or release work,
   and `.agents/skills/readme-system/SKILL.md` before touching any README.
 - Examples may import only `@zealakit/notice-<framework>`; never Core, another adapter, or

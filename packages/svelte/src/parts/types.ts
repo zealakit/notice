@@ -67,7 +67,7 @@ export type ToastPartProps = {
   altText?: string;
   label?: string;
   children?: Snippet<[PartScope]>;
-  // biome-ignore lint/suspicious/noExplicitAny: wrappers forward any element attribute
+  // oxlint-disable-next-line typescript/no-explicit-any -- wrappers forward any element attribute
   [attribute: string]: any;
 };
 

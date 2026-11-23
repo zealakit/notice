@@ -46,8 +46,11 @@ pnpm install
 pnpm build        # builds packages in topological order (build core first)
 pnpm typecheck    # requires a successful build (adapters resolve core from dist)
 pnpm test         # core + vanilla + react + vue + svelte tests (Node test runner + happy-dom)
-pnpm lint         # Biome
-pnpm check        # build + typecheck + test + lint + check:animation + check:size
+pnpm lint         # Oxlint (lint only)
+pnpm lint:fix     # Oxlint with autofixes
+pnpm format       # Oxfmt (write)
+pnpm format:check # Oxfmt (check only, used in CI)
+pnpm check        # build + typecheck + test + lint + format:check + check:animation + check:size
 pnpm clean        # remove package/example build output and local tarballs
 pnpm pack:packages # pack the four adapter tarballs, Core bundled in, into artifacts/ (no publish)
 pnpm release:check # full checks + package tarballs (no publish)
@@ -123,10 +126,16 @@ pnpm monitor      # dependency dashboard at http://127.0.0.1:4177
 - **Two skill layers:** `skills/notice-*.md` teach an agent to *use* the packages in an app;
   `.agents/` teaches an agent to *work on* this repository. Link the former from READMEs, never
   the latter.
+- **Lint/format:** Oxc only — `oxlint` for linting and `oxfmt` for formatting, configured in
+  `.oxlintrc.json` and `.oxfmtrc.json`. Do not add a second linter or formatter. Oxfmt uses
+  2 spaces, double quotes, semicolons, trailing commas, and an 80-column print width.
+- **Suppressions need a reason:** write `// oxlint-disable-next-line <plugin>/<rule> -- <reason>`
+  and keep the reason specific. Prefer a fix over a suppression; delete a suppression when
+  `reportUnusedDisableDirectives` says it is unnecessary.
 
 ## Definition of done
 
-`pnpm build`, `pnpm typecheck`, `pnpm test`, `pnpm lint`, `pnpm check:animation`,
-`pnpm check:size`, and `pnpm readme:check` pass. Examples still build (and SSR examples build)
+`pnpm build`, `pnpm typecheck`, `pnpm test`, `pnpm lint`, `pnpm format:check`,
+`pnpm check:animation`, `pnpm check:size`, and `pnpm readme:check` pass. Examples still build (and SSR examples build)
 against the local workspace packages. Update this file and the
 [skill](skills/notice/SKILL.md) when boundaries, commands, or workflows change.

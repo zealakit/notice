@@ -1,4 +1,4 @@
-// biome-ignore-all lint/correctness/noComponentHookFactories: Alert and Banner are built once, at module load, by this factory (never during render), so their component identity is stable.
+// Alert and Banner are built once, at module load, by this factory (never during render), so their component identity is stable.
 "use client";
 
 import {
