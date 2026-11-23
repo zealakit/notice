@@ -17,9 +17,9 @@ Status: implemented.
   the three source files that actually changed. Formatting is TS/TSX/JS/JSON/CSS/Astro only:
   Vue and Svelte are ignored, as are HTML, Markdown, and YAML. Import and `package.json`
   sorting are off.
-- The formatting-only commit `a7b96c4` is listed in `.git-blame-ignore-revs`. It changed
-  `examples/astro/src/pages/index.astro`, `packages/vue/src/components/toast-region.ts`, and
-  `scripts/bundle-core.mjs`; no behavior changed.
+- The formatting-only commit `a7b96c4` changed `examples/astro/src/pages/index.astro`,
+  `packages/vue/src/components/toast-region.ts`, and `scripts/bundle-core.mjs`; no behavior
+  changed. It is not listed in a blame-ignore file.
 - Suppressions now use `// oxlint-disable-next-line <plugin>/<rule> -- <reason>` with
   `reportUnusedDisableDirectives: "error"`. The two remaining suppressions are the Svelte
   `no-explicit-any` cases. The `noComponentHookFactories` suppression was removed because
