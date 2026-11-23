@@ -80,15 +80,14 @@ export const ToastRegion = defineComponent({
     return () => {
       const items = (
         state.value.snapshot.toasts as readonly ToastRecord<NoticeContent>[]
-      ).map(
-        (toast, index): VNode =>
-          h(
-            Fragment,
-            { key: toast.id },
-            slots.default
-              ? slots.default({ toast, index })
-              : [h(DefaultToast, { toast })],
-          ),
+      ).map((toast, index): VNode =>
+        h(
+          Fragment,
+          { key: toast.id },
+          slots.default
+            ? slots.default({ toast, index })
+            : [h(DefaultToast, { toast })],
+        ),
       );
       return renderPart(props.as, controller.getRegionProps(), attrs, [
         renderPart(
