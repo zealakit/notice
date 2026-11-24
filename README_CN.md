@@ -163,7 +163,7 @@ Notice 不附带 CSS。使用下面的属性和变量为各个部件设置样式
 ## Accessibility
 
 - **地标与热键。** Region 是一个有名称的 `section`；F8 将焦点移到 toast 列表。使用 `hotkey` 选项修改，或传入 `[]` 移除。
-- **播报。** Toast 内容通过两个常驻 live region 朗读：neutral、info、success 和 loading 使用 `polite`；warning 和 error 使用 `assertive`。Toast 自身不使用 `aria-live`，因为在 live region 中动态插入内容在各类屏幕阅读器上并不可靠。
+- **播报。** Toast 内容通过 `@zealakit/ui-engine` 的两个页面级 live region（懒创建）朗读：neutral、info、success 和 loading 使用 `polite`；warning 和 error 使用 `assertive`。Toast 自身不使用 `aria-live`，因为在 live region 中动态插入内容在各类屏幕阅读器上并不可靠。
 - **焦点。** Toast 根节点在 Tab 顺序中。Escape 关闭当前聚焦的 toast，并把焦点移到下一个 toast，然后上一个，最后是列表。Toast 出现时绝不抢占焦点。
 - **暂停。** 悬停、聚焦、文档隐藏或窗口失焦都会暂停 store 中的所有计时器。滑动期间暂停，直到松开。
 - **动效。** 设置 `animation` 启用内置 fade-and-slide，或自行设置 `data-state="closed"` 样式。当 `prefers-reduced-motion: reduce` 时，内置动画会跳过。退出等待上限为 10 秒。

@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { cpSync, mkdtempSync, rmSync } from "node:fs";
+import { cpSync, mkdirSync, mkdtempSync, rmSync, symlinkSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -22,11 +22,17 @@ test("createId keeps the prefix and increases monotonically", () => {
 
 test("two bundled copies share one id counter", async () => {
   const source = fileURLToPath(new URL("../dist", import.meta.url));
+  const engine = fileURLToPath(
+    new URL("../../../../ui-engine", import.meta.url),
+  );
   const temp = mkdtempSync(join(tmpdir(), "notice-id-"));
   const copyA = join(temp, "a");
   const copyB = join(temp, "b");
 
   try {
+    const scope = join(temp, "node_modules", "@zealakit");
+    mkdirSync(scope, { recursive: true });
+    symlinkSync(engine, join(scope, "ui-engine"), "dir");
     cpSync(source, copyA, { recursive: true });
     cpSync(source, copyB, { recursive: true });
 

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { act, cleanup, render } from "@testing-library/react";
-import { afterEach, mock, test } from "node:test";
+import { afterEach, beforeEach, mock, test } from "node:test";
 import { createElement as h } from "react";
 import { Banner } from "../dist/index.js";
 
@@ -15,9 +15,35 @@ async function frames(count = 30): Promise<void> {
   }
 }
 const polite = () =>
-  document.querySelector("[data-notice-announcer=polite]")?.textContent ?? "";
+  document.querySelector("[data-zealakit-announcer=polite]")?.textContent ?? "";
 const banner = (container: HTMLElement) =>
   container.querySelector("[data-notice-banner]") as HTMLElement | null;
+
+let frameQueue: Array<() => void> = [];
+const realRaf = globalThis.requestAnimationFrame;
+function flushFrame(): void {
+  const queue = frameQueue;
+  frameQueue = [];
+  for (const run of queue) run();
+}
+beforeEach(() => {
+  frameQueue = [];
+  (
+    globalThis as unknown as {
+      requestAnimationFrame: typeof requestAnimationFrame;
+    }
+  ).requestAnimationFrame = (callback) => {
+    frameQueue.push(() => callback(0));
+    return frameQueue.length;
+  };
+});
+afterEach(() => {
+  (
+    globalThis as unknown as {
+      requestAnimationFrame: typeof requestAnimationFrame;
+    }
+  ).requestAnimationFrame = realRaf;
+});
 
 test("a banner is a region with its label until a Title renders", () => {
   const view = render(
@@ -63,6 +89,7 @@ test("it announces when it opens after mount, not on mount", async () => {
   );
   await frames();
   mock.timers.tick(100);
+  flushFrame();
   assert.equal(polite(), ""); // present on mount: quiet
 
   view.rerender(
@@ -82,6 +109,7 @@ test("it announces when it opens after mount, not on mount", async () => {
   );
   await frames();
   mock.timers.tick(100);
+  flushFrame();
   assert.equal(polite(), "Big sale");
   mock.timers.tick(7000);
 });
@@ -105,6 +133,7 @@ test("announce={false} silences it", async () => {
   );
   await frames();
   mock.timers.tick(100);
+  flushFrame();
   assert.equal(polite(), "");
 });
 

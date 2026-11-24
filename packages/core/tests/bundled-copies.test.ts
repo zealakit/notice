@@ -1,11 +1,26 @@
 import assert from "node:assert/strict";
-import { cpSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import {
+  cpSync,
+  mkdirSync,
+  mkdtempSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { mock, test } from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const dist = fileURLToPath(new URL("../dist", import.meta.url));
+const engine = fileURLToPath(new URL("../../../../ui-engine", import.meta.url));
+
+/** Bundled copies keep the engine as an external peer, like a packed adapter. */
+function linkEngine(root: string): void {
+  const scope = join(root, "node_modules", "@zealakit");
+  mkdirSync(scope, { recursive: true });
+  symlinkSync(engine, join(scope, "ui-engine"), "dir");
+}
 
 function copyDist(root: string, name: string): string {
   const dir = join(root, name);
@@ -33,10 +48,11 @@ function numericSuffix(id: string): number {
 }
 
 const announcerNodes = () =>
-  [...document.querySelectorAll("[data-notice-announcer]")] as HTMLElement[];
+  [...document.querySelectorAll("[data-zealakit-announcer]")] as HTMLElement[];
 
 test("two bundled copies of Core share one default store and unique ids", async () => {
   const root = mkdtempSync(join(tmpdir(), "notice-core-copies-"));
+  linkEngine(root);
   try {
     const [a, b] = await Promise.all([
       import(copyDist(root, "a")),
@@ -62,6 +78,7 @@ test("two bundled copies of Core share one default store and unique ids", async 
 test("two vendored adapters share the store, the announcer, and the id counter", async () => {
   mock.timers.enable({ apis: ["setTimeout"] });
   const root = mkdtempSync(join(tmpdir(), "notice-vendored-"));
+  linkEngine(root);
   try {
     const [reactCopy, vueCopy] = await Promise.all([
       import(copyVendoredAdapter(root, "react")),
@@ -93,14 +110,16 @@ test("two vendored adapters share the store, the announcer, and the id counter",
 
     reactCopy.announce("react", { politeness: "polite" });
     vueCopy.announce("vue", { politeness: "assertive" });
-    assert.equal(announcerNodes().length, 2);
     mock.timers.tick(100);
+    mock.timers.tick(1);
+    assert.equal(announcerNodes().length, 2);
     const text = announcerNodes()
       .map((node) => node.textContent)
       .sort();
     assert.deepEqual(text, ["react", "vue"]);
   } finally {
     mock.timers.tick(100);
+    mock.timers.tick(1);
     mock.timers.tick(7000);
     mock.timers.reset();
     rmSync(root, { recursive: true, force: true });

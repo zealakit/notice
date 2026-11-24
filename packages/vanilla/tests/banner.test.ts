@@ -53,7 +53,8 @@ test("opening after mount announces the banner through the live region", async (
   banner.open();
   await frames(); // the next animation frame; the announcer's 100 ms delay is mocked
   mock.timers.tick(100);
-  const polite = document.querySelector("[data-notice-announcer=polite]");
+  mock.timers.tick(1);
+  const polite = document.querySelector("[data-zealakit-announcer=polite]");
   assert.equal(polite?.textContent, "Scheduled downtime");
   mock.timers.tick(7000);
   banner.destroy();
@@ -66,8 +67,10 @@ test("a banner that starts open stays quiet", async () => {
   const banner = createBanner({ elements });
   await frames();
   mock.timers.tick(100);
+  mock.timers.tick(1);
   assert.equal(
-    document.querySelector("[data-notice-announcer=polite]")?.textContent ?? "",
+    document.querySelector("[data-zealakit-announcer=polite]")?.textContent ??
+      "",
     "",
   );
   banner.destroy();

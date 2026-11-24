@@ -50,7 +50,8 @@
   },
   "peerDependencies": {
     "react": "^18.0.0 || ^19.0.0",
-    "react-dom": "^18.0.0 || ^19.0.0"
+    "react-dom": "^18.0.0 || ^19.0.0",
+    "@zealakit/ui-engine": "^1.0.0-beta.1"
   },
   "devDependencies": {
     "@testing-library/react": "^16.3.3",
@@ -59,7 +60,8 @@
     "axe-core": "^4.14.1",
     "happy-dom": "^21.0.4",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "@zealakit/ui-engine": "link:../../../ui-engine"
   },
   "scripts": {
     "build": "rm -rf dist && tsc -p tsconfig.json",

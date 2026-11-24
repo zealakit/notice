@@ -7,14 +7,22 @@ import { announce } from "../dist/index.js";
 import { resetDom } from "./support/dom.ts";
 
 const nodes = () =>
-  [...document.querySelectorAll("[data-notice-announcer]")] as HTMLElement[];
+  [...document.querySelectorAll("[data-zealakit-announcer]")] as HTMLElement[];
 const node = (politeness: string) =>
-  nodes().find((n) => n.dataset.noticeAnnouncer === politeness);
+  document.querySelector<HTMLElement>(
+    `[data-zealakit-announcer="${politeness}"]`,
+  );
+
+/** Notice merges for 100 ms, then the engine writes on the next frame (setTimeout in tests). */
+function flush(): void {
+  mock.timers.tick(100);
+  mock.timers.tick(1);
+}
 
 beforeEach(() => mock.timers.enable({ apis: ["setTimeout"] }));
 afterEach(() => {
-  // Let pending write/clear timers finish so channel state is idle for the next test.
   mock.timers.tick(100);
+  mock.timers.tick(1);
   mock.timers.tick(7000);
   mock.timers.reset();
   resetDom();
@@ -24,40 +32,46 @@ test("nothing is created before the first announcement", () => {
   assert.equal(nodes().length, 0);
 });
 
-test("polite and assertive messages use their own permanent live regions", () => {
+test("polite and assertive use the engine's page-wide live regions", () => {
   announce("hello");
   announce("alert!", { politeness: "assertive" });
+  flush();
+
   const polite = node("polite");
   const assertive = node("assertive");
   assert.equal(polite?.getAttribute("aria-live"), "polite");
   assert.equal(polite?.getAttribute("aria-atomic"), "true");
-  assert.equal(polite?.getAttribute("role"), "status");
+  assert.equal(polite?.getAttribute("role"), null);
   assert.equal(assertive?.getAttribute("aria-live"), "assertive");
-  assert.equal(assertive?.getAttribute("role"), "alert");
-  assert.match(polite?.getAttribute("style") ?? "", /clip:rect\(0 0 0 0\)/);
+  assert.equal(assertive?.getAttribute("role"), null);
+  assert.equal(polite?.style.getPropertyValue("position"), "absolute");
+  assert.equal(polite?.style.getPropertyValue("width"), "1px");
   assert.equal(polite?.parentElement, document.body);
 });
 
-test("text is written after 100 ms, not before", () => {
+test("regions are lazy and text lands after the 100 ms merge window", () => {
   announce("saved");
-  assert.equal(node("polite")?.textContent, "");
+  assert.equal(node("polite"), null);
   mock.timers.tick(99);
-  assert.equal(node("polite")?.textContent, "");
+  assert.equal(node("polite"), null);
+
   mock.timers.tick(1);
   assert.equal(node("polite")?.textContent, "saved");
 });
 
-test("the same message twice is read twice (cleared in between)", () => {
+test("the same message twice is rewritten by the engine", () => {
   announce("same");
-  mock.timers.tick(100);
+  flush();
   assert.equal(node("polite")?.textContent, "same");
+
+  // The engine clears then rewrites within the same timer turn.
   announce("same");
-  assert.equal(node("polite")?.textContent, "");
   mock.timers.tick(100);
+  mock.timers.tick(1);
   assert.equal(node("polite")?.textContent, "same");
 });
 
-test("messages inside the window merge", () => {
+test("messages inside the merge window join into one announcement", () => {
   announce("first");
   mock.timers.tick(40);
   announce("second");
@@ -67,20 +81,21 @@ test("messages inside the window merge", () => {
 
 test("text clears itself after 7 seconds", () => {
   announce("temporary");
-  mock.timers.tick(100);
-  mock.timers.tick(6999);
+  flush();
+  mock.timers.tick(6998);
   assert.equal(node("polite")?.textContent, "temporary");
-  mock.timers.tick(1);
+  mock.timers.tick(2);
   assert.equal(node("polite")?.textContent, "");
 });
 
-test("removed nodes are re-appended on the next call", () => {
+test("the engine recreates a removed region on the next call", () => {
   announce("one");
-  mock.timers.tick(100);
+  flush();
   const first = node("polite");
   first?.remove();
   announce("two");
-  mock.timers.tick(100);
+  flush();
+
   const second = node("polite");
   assert.ok(second?.isConnected);
   assert.notEqual(second, first);

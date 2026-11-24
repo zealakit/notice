@@ -72,7 +72,8 @@ async function measure(contents, external = []) {
   const result = await build({
     stdin: { contents, resolveDir: join(coreDir, "dist"), loader: "js" },
     bundle: true,
-    external,
+    // The engine is a peer of the adapters: never part of Notice's shipped bytes.
+    external: ["@zealakit/ui-engine", "@zealakit/ui-engine/*", ...external],
     minify: true,
     format: "esm",
     target: "es2022",

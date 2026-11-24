@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { afterEach, mock, test } from "node:test";
+import { afterEach, beforeEach, mock, test } from "node:test";
 import { h } from "vue";
 import { Banner } from "../dist/index.js";
 import { cleanup, mountAttached, settle } from "./support/mount.ts";
@@ -16,9 +16,35 @@ async function frames(count = 30): Promise<void> {
   await settle();
 }
 const polite = () =>
-  document.querySelector("[data-notice-announcer=polite]")?.textContent ?? "";
+  document.querySelector("[data-zealakit-announcer=polite]")?.textContent ?? "";
 const banner = () =>
   document.querySelector("[data-notice-banner]") as HTMLElement | null;
+
+let frameQueue: Array<() => void> = [];
+const realRaf = globalThis.requestAnimationFrame;
+function flushFrame(): void {
+  const queue = frameQueue;
+  frameQueue = [];
+  for (const run of queue) run();
+}
+beforeEach(() => {
+  frameQueue = [];
+  (
+    globalThis as unknown as {
+      requestAnimationFrame: typeof requestAnimationFrame;
+    }
+  ).requestAnimationFrame = (callback) => {
+    frameQueue.push(() => callback(0));
+    return frameQueue.length;
+  };
+});
+afterEach(() => {
+  (
+    globalThis as unknown as {
+      requestAnimationFrame: typeof requestAnimationFrame;
+    }
+  ).requestAnimationFrame = realRaf;
+});
 
 test("a banner is a region with its label until a Title renders", async () => {
   mountAttached(Banner.Root, {
@@ -52,6 +78,7 @@ test("it announces when it opens after mount, not on mount", async () => {
   });
   await frames();
   mock.timers.tick(100);
+  flushFrame();
   assert.equal(polite(), "");
 
   await wrapper.setProps({ open: false });
@@ -59,6 +86,7 @@ test("it announces when it opens after mount, not on mount", async () => {
   await wrapper.setProps({ open: true });
   await frames();
   mock.timers.tick(100);
+  flushFrame();
   assert.equal(polite(), "Big sale");
   mock.timers.tick(7000);
 });
@@ -72,6 +100,7 @@ test("announce=false silences it", async () => {
   await wrapper.setProps({ open: true });
   await frames();
   mock.timers.tick(100);
+  flushFrame();
   assert.equal(polite(), "");
 });
 

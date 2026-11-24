@@ -18,7 +18,7 @@ async function frames(count = 30): Promise<void> {
   }
 }
 const text = (politeness: string) =>
-  document.querySelector(`[data-notice-announcer=${politeness}]`)
+  document.querySelector(`[data-zealakit-announcer=${politeness}]`)
     ?.textContent ?? "";
 
 // Regression: the default announcer used to receive the politeness string where it
@@ -40,6 +40,8 @@ test("an error toast is announced through the assertive live region by default",
   }
   await frames();
   mock.timers.tick(100);
+  mock.timers.tick(1);
+  mock.timers.tick(1);
 
   assert.equal(text("assertive"), "Failed");
   assert.equal(text("polite"), "Saved");
@@ -59,6 +61,8 @@ test("a banner with an assertive intent announces assertively by default", async
   controller.open();
   await frames();
   mock.timers.tick(100);
+  mock.timers.tick(1);
+  mock.timers.tick(1);
   assert.equal(text("assertive"), "Outage");
   assert.equal(text("polite"), "");
   mock.timers.tick(7000);

@@ -343,6 +343,9 @@ importers:
 
   packages/core:
     devDependencies:
+      '@zealakit/ui-engine':
+        specifier: link:../../../ui-engine
+        version: link:../../../ui-engine
       happy-dom:
         specifier: ^21.0.4
         version: 21.0.4
@@ -362,6 +365,9 @@ importers:
       '@types/react-dom':
         specifier: ^19.3.0
         version: 19.3.0(@types/react@19.3.0)
+      '@zealakit/ui-engine':
+        specifier: link:../../../ui-engine
+        version: link:../../../ui-engine
       axe-core:
         specifier: ^4.14.1
         version: 4.14.1
@@ -384,6 +390,9 @@ importers:
       '@sveltejs/package':
         specifier: ^3.0.2
         version: 3.0.3(svelte@5.58.0)(typescript@6.0.3)
+      '@zealakit/ui-engine':
+        specifier: link:../../../ui-engine
+        version: link:../../../ui-engine
       axe-core:
         specifier: ^4.14.1
         version: 4.14.1
@@ -403,6 +412,9 @@ importers:
         specifier: workspace:^
         version: link:../core
     devDependencies:
+      '@zealakit/ui-engine':
+        specifier: link:../../../ui-engine
+        version: link:../../../ui-engine
       axe-core:
         specifier: ^4.14.1
         version: 4.14.1
@@ -419,6 +431,9 @@ importers:
       '@vue/test-utils':
         specifier: ^2.6.0
         version: 2.6.0(@vue/compiler-dom@3.5.45)(@vue/server-renderer@3.5.45)(vue@3.5.45(typescript@6.0.3))
+      '@zealakit/ui-engine':
+        specifier: link:../../../ui-engine
+        version: link:../../../ui-engine
       axe-core:
         specifier: ^4.14.1
         version: 4.14.1

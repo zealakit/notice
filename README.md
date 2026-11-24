@@ -163,7 +163,7 @@ Notice ships no CSS. Style the parts with the attributes and variables below. `d
 ## Accessibility
 
 - **Landmark and hotkey.** The region is a named `section`; F8 moves focus to the toast list. Use the `hotkey` option to change it, or pass `[]` to remove it.
-- **Announcements.** Toast content is read through two permanent live regions: `polite` for neutral, info, success, and loading; `assertive` for warnings and errors. Toasts never use `aria-live` themselves, because dynamic insertion into a live region is unreliable across screen readers.
+- **Announcements.** Toast content is read through the two page-wide live regions from `@zealakit/ui-engine` (created lazily): `polite` for neutral, info, success, and loading; `assertive` for warnings and errors. Toasts never use `aria-live` themselves, because dynamic insertion into a live region is unreliable across screen readers.
 - **Focus.** Toast roots are in the tab order. Escape dismisses the focused toast and moves focus to the next toast, then the previous, then the list. Focus is never stolen when a toast appears.
 - **Pausing.** Hover, focus, a hidden document, or a blurred window pauses every timer in the store. Swiping pauses it until release.
 - **Motion.** Set `animation` to enable the built-in fade-and-slide, or style `data-state="closed"` yourself. With `prefers-reduced-motion: reduce`, the built-in animation is skipped. Exit waits are capped at 10 seconds.

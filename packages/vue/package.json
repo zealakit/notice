@@ -49,13 +49,15 @@
     "@zealakit/notice-core": "workspace:^"
   },
   "peerDependencies": {
-    "vue": "^3.5.2"
+    "vue": "^3.5.2",
+    "@zealakit/ui-engine": "^1.0.0-beta.1"
   },
   "devDependencies": {
     "@vue/test-utils": "^2.6.0",
     "axe-core": "^4.14.1",
     "happy-dom": "^21.0.4",
-    "vue": "^3.5.45"
+    "vue": "^3.5.45",
+    "@zealakit/ui-engine": "link:../../../ui-engine"
   },
   "scripts": {
     "build": "rm -rf dist && tsc -p tsconfig.json",

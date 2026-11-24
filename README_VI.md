@@ -163,7 +163,7 @@ Notice không kèm CSS. Style các part bằng thuộc tính và biến bên dư
 ## Accessibility
 
 - **Landmark và hotkey.** Region là một `section` có tên; F8 đưa focus tới danh sách toast. Dùng tuỳ chọn `hotkey` để đổi, hoặc truyền `[]` để bỏ.
-- **Thông báo.** Nội dung toast được đọc qua hai live region thường trú: `polite` cho neutral, info, success và loading; `assertive` cho warning và error. Toast không tự dùng `aria-live`, vì chèn động vào live region không đáng tin cậy trên nhiều screen reader.
+- **Thông báo.** Nội dung toast được đọc qua hai live region toàn trang của `@zealakit/ui-engine` (tạo lười): `polite` cho neutral, info, success và loading; `assertive` cho warning và error. Toast không tự dùng `aria-live`, vì chèn động vào live region không đáng tin cậy trên nhiều screen reader.
 - **Focus.** Toast root nằm trong thứ tự tab. Escape dismiss toast đang focus và chuyển focus tới toast kế tiếp, rồi toast trước đó, rồi danh sách. Focus không bao giờ bị chiếm khi toast xuất hiện.
 - **Pause.** Hover, focus, document bị ẩn hoặc window mất focus sẽ pause mọi timer trong store. Swipe pause timer cho tới khi thả tay.
 - **Chuyển động.** Đặt `animation` để bật hiệu ứng fade-and-slide tích hợp, hoặc tự style `data-state="closed"`. Với `prefers-reduced-motion: reduce`, animation tích hợp bị bỏ qua. Thời gian chờ exit tối đa 10 giây.
