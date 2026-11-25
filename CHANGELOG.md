@@ -3,6 +3,17 @@
 All notable changes to this project are documented here. Every package shares one version;
 `@zealakit/notice-core` stays private and is bundled into each adapter.
 
+## Unreleased (engine)
+
+No version is set and nothing here is published (D23).
+
+### Changed
+
+- **Generated ids changed format:** `zealakit-notice-toast-N`, `zealakit-notice-alert-N` and
+  `zealakit-notice-banner-N` instead of `notice-toast-N`, `notice-alert-N` and `notice-banner-N`.
+  `aria-*` relations still point at the right elements. Code, tests or CSS that matched the old
+  strings must be updated.
+
 ## 1.0.0-beta.1
 
 First public beta of `@zealakit/notice-vanilla`, `@zealakit/notice-react`,
