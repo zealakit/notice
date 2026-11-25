@@ -51,7 +51,8 @@
   "devDependencies": {
     "axe-core": "^4.14.1",
     "happy-dom": "^21.0.4",
-    "@zealakit/ui-engine": "link:../../../ui-engine"
+    "@zealakit/ui-engine": "link:../../../ui-engine",
+    "@zealakit/overlay-vanilla": "link:../../../overlay/packages/vanilla"
   },
   "scripts": {
     "build": "rm -rf dist && tsc -p tsconfig.json",

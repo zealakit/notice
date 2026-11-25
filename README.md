@@ -168,6 +168,21 @@ Notice ships no CSS. Style the parts with the attributes and variables below. `d
 - **Pausing.** Hover, focus, a hidden document, or a blurred window pauses every timer in the store. Swiping pauses it until release.
 - **Motion.** Set `animation` to enable the built-in fade-and-slide, or style `data-state="closed"` yourself. With `prefers-reduced-motion: reduce`, the built-in animation is skipped. Exit waits are capped at 10 seconds.
 
+### Toasts and modal dialogs
+
+A modal dialog from `@zealakit/overlay-*` makes the rest of the page inert, and the toast region is
+part of that page. Two rules follow, and both are tested against the overlay release candidate:
+
+- **A toast raised while a modal is open is still announced.** Overlay's inert pass deliberately
+  skips `aria-live` elements, so the engine's live region stays outside the inert subtree and the
+  message is read (X21).
+- **The toast region cannot be reached while the modal is open.** It is inert, so Tab and F8 cannot
+  put focus inside it; after the modal closes, F8 works again (X22, engine E17). Toasts that appear
+  during the modal are still there afterwards, subject to their own timers.
+
+If you need toasts to stay reachable during a modal, render the region **inside** the modal's
+content tree (engine E17) rather than next to it.
+
 ## Agent Skills
 
 - [Notice for Vanilla](https://github.com/zealakit/notice/blob/main/skills/notice-vanilla.md)

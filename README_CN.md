@@ -168,6 +168,18 @@ Notice 不附带 CSS。使用下面的属性和变量为各个部件设置样式
 - **暂停。** 悬停、聚焦、文档隐藏或窗口失焦都会暂停 store 中的所有计时器。滑动期间暂停，直到松开。
 - **动效。** 设置 `animation` 启用内置 fade-and-slide，或自行设置 `data-state="closed"` 样式。当 `prefers-reduced-motion: reduce` 时，内置动画会跳过。退出等待上限为 10 秒。
 
+### Toasts and modal dialogs
+
+来自 `@zealakit/overlay-*` 的模态对话框会让页面其余部分变为 inert，而 toast 区域属于页面。由此有两条
+规则，二者都已针对 overlay 的 release candidate 测试：
+
+- **模态打开期间产生的 toast 仍会被朗读。** overlay 的 inert 处理会有意跳过 `aria-live` 元素，因此
+  engine 的 live region 位于 inert 子树之外，消息仍会被读出（X21）。
+- **模态打开期间无法到达 toast 区域。** 该区域处于 inert 状态，Tab 与 F8 都无法把焦点移入；模态关闭后
+  F8 恢复正常（X22，engine E17）。模态期间出现的 toast 在关闭后仍然存在，按其自身计时器处理。
+
+如果需要在模态打开期间仍能访问 toast，请把该区域渲染在模态内容树**内部**（engine E17），而不是旁边。
+
 ## Agent Skills
 
 - [Notice for Vanilla](https://github.com/zealakit/notice/blob/main/skills/notice-vanilla.md)

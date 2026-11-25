@@ -168,6 +168,20 @@ Notice không kèm CSS. Style các part bằng thuộc tính và biến bên dư
 - **Pause.** Hover, focus, document bị ẩn hoặc window mất focus sẽ pause mọi timer trong store. Swipe pause timer cho tới khi thả tay.
 - **Chuyển động.** Đặt `animation` để bật hiệu ứng fade-and-slide tích hợp, hoặc tự style `data-state="closed"`. Với `prefers-reduced-motion: reduce`, animation tích hợp bị bỏ qua. Thời gian chờ exit tối đa 10 giây.
 
+### Toasts and modal dialogs
+
+Một dialog modal từ `@zealakit/overlay-*` làm phần còn lại của trang thành inert, và vùng toast nằm
+trong phần đó. Có hai quy tắc, cả hai đều được test với bản overlay release candidate:
+
+- **Toast xuất hiện khi modal đang mở vẫn được đọc.** Bước inert của overlay cố ý bỏ qua các phần tử
+  `aria-live`, nên live region của engine nằm ngoài cây inert và thông báo vẫn được đọc (X21).
+- **Không thể tới vùng toast khi modal đang mở.** Vùng này inert nên Tab và F8 không đưa focus vào
+  được; sau khi modal đóng, F8 hoạt động lại (X22, engine E17). Toast xuất hiện trong lúc modal mở
+  vẫn còn đó sau khi đóng, theo timer của chính nó.
+
+Nếu bạn cần toast vẫn tới được trong lúc modal mở, hãy render vùng đó **bên trong** cây nội dung của
+modal (engine E17) thay vì đặt cạnh nó.
+
 ## Agent Skills
 
 - [Notice cho Vanilla](https://github.com/zealakit/notice/blob/main/skills/notice-vanilla.md)
