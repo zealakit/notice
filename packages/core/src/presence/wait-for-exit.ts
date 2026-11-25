@@ -1,3 +1,4 @@
+import { waitForExit as engineWaitForExit } from "@zealakit/ui-engine/presence";
 import type { SlideFrom } from "../animation/run-animation.js";
 import type { ResolvedAnimationConfig } from "../types/animation.js";
 
@@ -11,24 +12,18 @@ export type AnimationRunner = (
   context?: { slideFrom: SlideFrom },
 ) => Promise<void>;
 
-/** Finished promises of the element's own finite CSS/WAAPI animations. */
-function finiteAnimations(element: HTMLElement): Promise<unknown>[] {
-  if (typeof element.getAnimations !== "function") {
-    return [];
-  }
-  return element
-    .getAnimations({ subtree: true })
-    .filter((animation) => {
-      const timing = animation.effect?.getComputedTiming();
-      return timing !== undefined && Number.isFinite(timing.endTime);
-    })
-    .map((animation) => animation.finished);
-}
-
 /**
- * Resolve when the element has finished leaving. With the built-in animation
- * enabled (and a runner provided) it runs that; otherwise it waits for every
- * finite animation the consumer's CSS started. Never waits past `EXIT_TIMEOUT`.
+ * Wait for a toast's exit.
+ *
+ * Plan 06: the exit-waiting mechanism lives in `@zealakit/ui-engine/presence`
+ * (E32–E36); this function keeps only notice's own mapping — its animation
+ * config, its JavaScript runner, and the 10 s cap its long toasts need.
+ *
+ * @param element The toast element that is leaving.
+ * @param config notice's resolved animation config.
+ * @param run The JavaScript animation runner, when the built-in engine is on.
+ * @param context Extra runner context (slide direction).
+ * @returns A promise that never rejects.
  */
 export function waitForExit(
   element: HTMLElement,
@@ -36,15 +31,10 @@ export function waitForExit(
   run?: AnimationRunner,
   context?: { slideFrom: SlideFrom },
 ): Promise<void> {
-  const work =
-    config.enabled && run
-      ? run(element, "exit", config, context)
-      : Promise.allSettled(finiteAnimations(element));
-  let timeout: ReturnType<typeof setTimeout> | undefined;
-  const capped = new Promise<void>((resolve) => {
-    timeout = setTimeout(resolve, EXIT_TIMEOUT);
+  const useRunner = config.enabled && run !== undefined;
+  return engineWaitForExit(element, {
+    timeout: EXIT_TIMEOUT,
+    subtree: true,
+    ...(useRunner ? { run: () => run(element, "exit", config, context) } : {}),
   });
-  return Promise.race([work.then(() => undefined), capped]).finally(() =>
-    clearTimeout(timeout),
-  );
 }
