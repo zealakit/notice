@@ -279,3 +279,14 @@ test("a part whose element is reused by the parent still updates (it subscribes 
   fireEvent.pointerEnter(root(view) as HTMLElement);
   assert.equal(el().getAttribute("data-timer"), "paused");
 });
+
+test("an option set back to undefined returns to its default", () => {
+  const tree = (intent: "error" | undefined) =>
+    h(Alert.Root, { intent } as never, h(Alert.Title, null, "Heads up"));
+  const view = render(tree("error"));
+  assert.equal(root(view)?.getAttribute("role"), "alert");
+
+  view.rerender(tree(undefined));
+
+  assert.equal(root(view)?.getAttribute("role"), "status");
+});

@@ -205,7 +205,9 @@ export function createDismissibleParts(kind: "alert" | "banner") {
       <Part
         {...props}
         as="button"
-        core={controller.getCloseProps({ label })}
+        core={controller.getCloseProps(
+          label === undefined ? {} : { label: label },
+        )}
         ref={ref as never}
       />
     );

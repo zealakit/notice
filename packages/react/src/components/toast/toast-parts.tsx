@@ -110,7 +110,10 @@ export const ToastClose = forwardRef<HTMLButtonElement, ToastCloseProps>(
       <Part
         {...rest}
         as="button"
-        core={region.getCloseProps(id, { label })}
+        core={region.getCloseProps(
+          id,
+          label === undefined ? {} : { label: label },
+        )}
         ref={ref as never}
       >
         {children}
