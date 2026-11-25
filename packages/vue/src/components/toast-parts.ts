@@ -164,7 +164,10 @@ export const ToastClose = defineComponent({
       void region.state.value;
       return renderPart(
         props.as,
-        region.controller.getCloseProps(item.id, { label: props.label }),
+        region.controller.getCloseProps(
+          item.id,
+          props.label === undefined ? {} : { label: props.label },
+        ),
         attrs,
         slots.default?.(),
       );

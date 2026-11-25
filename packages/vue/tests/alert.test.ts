@@ -216,3 +216,14 @@ test("a part outside Alert.Root throws a clear error", () => {
     console.warn = warn;
   }
 });
+
+test("an option set back to undefined returns to its default", async () => {
+  const wrapper = alert({ intent: "error" });
+  await settle();
+  assert.equal(root()?.getAttribute("role"), "alert");
+
+  await wrapper.setProps({ intent: undefined } as never);
+  await settle();
+
+  assert.equal(root()?.getAttribute("role"), "status");
+});

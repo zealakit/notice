@@ -159,7 +159,9 @@ export function createDismissibleParts(kind: "alert" | "banner") {
     Description: part("Description", "div", (c) => c.getDescriptionProps()),
     /** Never closes by itself (unlike `ToastAction`): add your own `@click`. */
     Action: part("Action", "button", (c) => c.getActionProps()),
-    Close: part("Close", "button", (c, label) => c.getCloseProps({ label })),
+    Close: part("Close", "button", (c, label) =>
+      c.getCloseProps(label === undefined ? {} : { label: label }),
+    ),
     Progress: part("Progress", "div", (c) => c.getProgressProps()),
   } as const;
 }
