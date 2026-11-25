@@ -87,22 +87,43 @@ test("the hotkey focuses the list", async () => {
 
 test("a toast is removed only after its exit finishes", async () => {
   let release!: () => void;
+  let exitWaitStarted!: () => void;
+  // The product waits one frame before it starts the exit wait (so the closed
+  // state is in the DOM first). Waiting for that start is deterministic; a fixed
+  // sleep was a race with that frame under a loaded test run.
+  const started = new Promise<void>((resolve) => {
+    exitWaitStarted = resolve;
+  });
   const { store, li, el } = await setup();
-  (li() as unknown as { getAnimations: unknown }).getAnimations = () => [
-    {
-      effect: { getComputedTiming: () => ({ endTime: 100 }) },
-      finished: new Promise((r) => (release = () => r(null))),
-    },
-  ];
+  (li() as unknown as { getAnimations: unknown }).getAnimations = () => {
+    exitWaitStarted();
+    return [
+      {
+        effect: { getComputedTiming: () => ({ endTime: 100 }) },
+        finished: new Promise((r) => (release = () => r(null))),
+      },
+    ];
+  };
   store.dismiss("a");
   await settle();
-  await sleep(60);
+  await started;
   await settle();
   assert.equal(el.querySelectorAll("li").length, 1);
   assert.equal(li().getAttribute("data-state"), "closed");
+  // The removal is the product's promise chain plus one Svelte render; wait for
+  // the DOM event instead of guessing a duration (a timeout only stops a hang,
+  // the assertion below still has to pass).
+  const removed = new Promise<void>((resolve) => {
+    const observer = new MutationObserver(() => {
+      if (el.querySelectorAll("li").length === 0) {
+        observer.disconnect();
+        resolve();
+      }
+    });
+    observer.observe(el, { childList: true, subtree: true });
+  });
   release();
-  await sleep(30);
-  await settle();
+  await Promise.race([removed, sleep(2000)]);
   assert.equal(el.querySelectorAll("li").length, 0);
 });
 
