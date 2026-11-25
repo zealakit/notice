@@ -107,3 +107,36 @@ test("[§14.5] a modal limits F6 to the modal's regions", () => {
     controller.destroy();
   }
 });
+
+test("[E21] a region element removed without destroy is pruned, with one warning", () => {
+  const { controller, region } = setup();
+  const outside = document.createElement("button");
+  document.body.append(outside);
+  assert.notEqual(getOwningRegion(region), null);
+
+  const warnings: string[] = [];
+  const { warn } = console;
+  console.warn = (...args: unknown[]) =>
+    void warnings.push(args.map(String).join(" "));
+  try {
+    region.remove();
+    outside.focus();
+    dispatchKey(outside, { key: "F6", code: "F6" });
+    dispatchKey(outside, { key: "F6", code: "F6" });
+  } finally {
+    console.warn = warn;
+  }
+
+  assert.equal(
+    getOwningRegion(region),
+    null,
+    "the detached region owns nothing",
+  );
+  assert.equal(
+    document.activeElement,
+    outside,
+    "F6 has no region left to move to",
+  );
+  assert.equal(warnings.filter((message) => /region/i.test(message)).length, 1);
+  controller.destroy();
+});
