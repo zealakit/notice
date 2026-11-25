@@ -1,0 +1,17 @@
+{
+  "note": "gzip bytes of each published entry (X31). Regenerate with --write.",
+  "packages": {
+    "@zealakit/notice-react": {
+      "gzip": 6158
+    },
+    "@zealakit/notice-svelte": {
+      "gzip": 2516
+    },
+    "@zealakit/notice-vanilla": {
+      "gzip": 3677
+    },
+    "@zealakit/notice-vue": {
+      "gzip": 6274
+    }
+  }
+}
