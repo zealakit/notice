@@ -21,7 +21,7 @@ Behaviour changes recorded for Notice's next release:
 
 `@zealakit/notice-core` imports the engine at runtime. Core is private and vendored into adapter
 tarballs, so the engine stays a bare peer: the four adapters declare
-`@zealakit/ui-engine: ^1.0.0-beta.1` and link it locally. Publishing Notice now requires the
+`@zealakit/ui-engine: 1.0.0-beta.1` (exact: Core imports `/internal`, X23) and link it locally. Publishing Notice now requires the
 engine to be published first (engine D23); `check:consumers` will need the npm engine once it is.
 
 ## Verification

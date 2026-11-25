@@ -3,7 +3,7 @@
  * G6 `check:internal-leak` (00-foundation-3 §3, NQ12).
  *
  * A public type surface must never mention `@zealakit/ui-engine/internal` or the
- * types it exports. `/internal` is `~1.0.0-beta.1` on purpose; leaking one of its
+ * types it exports. `/internal` is pinned to the exact beta on purpose; leaking one of its
  * types would freeze it into the 1.0 contract.
  *
  * Scans the built `.d.ts` files and any API report of every published package.

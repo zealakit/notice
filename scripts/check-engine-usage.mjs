@@ -6,7 +6,8 @@
  *  - lists the engine or another `@zealakit/*` component in `dependencies`
  *    (NS1, spec §2.2), or a package that never imports the engine declares it;
  *  - imports the engine while missing the peer, or with the wrong peer range
- *    (X23: `/internal` importers pin `~<minor>`, others use `^1.0.0-beta.1`);
+ *    (X23: `/internal` importers, bundled Core included, pin exactly
+ *    `1.0.0-beta.1` during the beta; others use `^1.0.0-beta.1`);
  *  - still duplicates engine-owned behaviour: its own `getGlobalState` or
  *    `Symbol.for("@zealakit/` key, an announcement live region it creates, or a
  *    document-level dismissal listener (NQ2);
@@ -121,6 +122,11 @@ const SOURCE_BANS = [
   { pattern: /\.style\.cssText\s*=/g, code: "NS3", what: "style.cssText sink" },
 ];
 
+// Core is vendored into each adapter tarball, so its imports are the adapter's.
+const coreImportsInternal = walk(path.join(rootDir, "packages", "core", "src"))
+  .filter((file) => file.endsWith(".ts"))
+  .some((file) => readFileSync(file, "utf8").includes(`${ENGINE}/internal`));
+
 for (const name of PACKAGES) {
   const packageDir = path.join(rootDir, "packages", name);
   const manifestPath = path.join(packageDir, "package.json");
@@ -155,8 +161,11 @@ for (const name of PACKAGES) {
         `${name}: imports ${ENGINE} but has no peerDependencies entry`,
       );
     } else {
-      const internal = srcText.includes(`${ENGINE}/internal`);
-      const expected = internal ? "~1.0.0-beta.1" : "^1.0.0-beta.1";
+      const internal =
+        srcText.includes(`${ENGINE}/internal`) ||
+        (coreImportsInternal &&
+          manifest.dependencies?.["@zealakit/notice-core"] !== undefined);
+      const expected = internal ? "1.0.0-beta.1" : "^1.0.0-beta.1";
       if (peer !== expected) {
         fail(
           "X23",

@@ -9,6 +9,8 @@ No version is set and nothing here is published (D23).
 
 ### Changed
 
+- **Engine peer is now exactly `@zealakit/ui-engine@1.0.0-beta.1`** (was `^1.0.0-beta.1`), because
+  Core imports the engine's `/internal` entry, which has no SemVer guarantee.
 - **Generated ids changed format:** `zealakit-notice-toast-N`, `zealakit-notice-alert-N` and
   `zealakit-notice-banner-N` instead of `notice-toast-N`, `notice-alert-N` and `notice-banner-N`.
   `aria-*` relations still point at the right elements. Code, tests or CSS that matched the old
