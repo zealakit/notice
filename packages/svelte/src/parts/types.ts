@@ -73,7 +73,7 @@ export type ToastPartProps = {
 
 export type AlertRootProps = {
   /** Visibility. Use `bind:open`. */
-  open?: boolean;
+  open?: boolean | undefined;
   /** Initial visibility when uncontrolled. Default true. */
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean, reason: DismissibleChangeReason) => void;

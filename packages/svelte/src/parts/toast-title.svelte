@@ -2,7 +2,7 @@
 import ToastPart from "./toast-part.svelte";
 import type { ToastTitleProps } from "./types.js";
 
-let { children, ...rest }: ToastTitleProps = $props();
+let props: ToastTitleProps = $props();
 </script>
 
-<ToastPart partName="title" {children} {...rest} />
+<ToastPart partName="title" {...props} />

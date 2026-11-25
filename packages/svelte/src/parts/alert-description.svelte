@@ -2,7 +2,7 @@
 import DismissiblePart from "./dismissible-part.svelte";
 import type { AlertDescriptionProps } from "./types.js";
 
-let { children, ...rest }: AlertDescriptionProps = $props();
+let props: AlertDescriptionProps = $props();
 </script>
 
-<DismissiblePart kind="Alert" partName="description" {children} {...rest} />
+<DismissiblePart kind="Alert" partName="description" {...props} />

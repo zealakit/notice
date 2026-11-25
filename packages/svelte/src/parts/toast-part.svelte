@@ -44,7 +44,7 @@ function coreProps(): ElementProps {
         altText: altText ?? item.toast?.action?.altText ?? "",
       });
     case "close":
-      return controller.getCloseProps(item.id, { label });
+      return controller.getCloseProps(item.id, label === undefined ? {} : { label: label });
     default:
       return controller.getProgressProps(item.id);
   }

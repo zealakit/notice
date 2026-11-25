@@ -2,7 +2,7 @@
 import ToastPart from "./toast-part.svelte";
 import type { ToastCloseProps } from "./types.js";
 
-let { children, ...rest }: ToastCloseProps = $props();
+let props: ToastCloseProps = $props();
 </script>
 
-<ToastPart partName="close" {children} {...rest} />
+<ToastPart partName="close" {...props} />

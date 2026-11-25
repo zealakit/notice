@@ -3,6 +3,7 @@ import { afterEach, test } from "node:test";
 import AlertBound from "./fixtures/alert-bound.svelte";
 import AlertFree from "./fixtures/alert-free.svelte";
 import AlertOutside from "./fixtures/alert-outside.svelte";
+import AlertReset from "./fixtures/alert-reset.svelte";
 import { cleanup, mountComponent, settle, sleep } from "./support/mount.ts";
 
 afterEach(cleanup);
@@ -191,4 +192,15 @@ test("a part outside Alert.Root throws a clear error", () => {
     () => mountComponent(AlertOutside),
     /\[notice-svelte\] <Alert\.Title> must be used inside <Alert\.Root>/,
   );
+});
+
+test("an option set back to undefined returns to its default", async () => {
+  mountComponent(AlertReset);
+  await settle();
+  assert.equal(root()?.getAttribute("role"), "alert");
+
+  click("#reset");
+  await settle();
+
+  assert.equal(root()?.getAttribute("role"), "status");
 });

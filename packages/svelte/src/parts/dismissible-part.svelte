@@ -44,7 +44,7 @@ function coreProps() {
     case "action":
       return controller.getActionProps();
     case "close":
-      return controller.getCloseProps({ label });
+      return controller.getCloseProps(label === undefined ? {} : { label: label });
     default:
       return controller.getProgressProps();
   }
