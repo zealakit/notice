@@ -1,3 +1,5 @@
+import { createRegion as engineCreateRegion } from "@zealakit/ui-engine/internal";
+import type { RegionHandle } from "@zealakit/ui-engine/internal";
 import { announce } from "../announce/announcer.js";
 import { normalizeAnimationConfig } from "../animation/normalize.js";
 import {
@@ -41,6 +43,7 @@ import {
   isEditable,
   matchesHotkey,
 } from "./hotkey.js";
+import { addDocumentHotkey } from "./hotkey-listener.js";
 import {
   computeLayouts,
   createHeightObserver,
@@ -103,6 +106,7 @@ export function createRegionController(
   let listEl: HTMLElement | null = null;
   let store: ToastStore<unknown> | undefined;
   let detach: (() => void) | undefined;
+  let engineRegion: RegionHandle | undefined;
   let returnFocus: HTMLElement | null = null;
   let previous: ToastStoreSnapshot<unknown> | undefined;
   let hovered = false;
@@ -383,7 +387,11 @@ export function createRegionController(
     }
   }
 
-  function onKeydown(event: KeyboardEvent): void {
+  /**
+   * The F8 jump key. Returns whether it handled the key so the shared
+   * per-document listener can stop at the first region that did.
+   */
+  function onKeydown(event: KeyboardEvent): boolean {
     const keys = hotkey();
     if (
       event.repeat ||
@@ -391,7 +399,7 @@ export function createRegionController(
       !matchesHotkey(event, keys) ||
       (!hasModifier(keys) && isEditable(event.target))
     ) {
-      return;
+      return false;
     }
     const active = ownerDocument(regionEl).activeElement as HTMLElement | null;
     if (!regionEl.contains(active)) {
@@ -399,6 +407,7 @@ export function createRegionController(
     }
     (listEl ?? regionEl).focus();
     event.preventDefault();
+    return true;
   }
 
   function connect(): void {
@@ -425,12 +434,17 @@ export function createRegionController(
       blurred = false;
       update();
     };
-    doc.addEventListener("keydown", onKeydown);
+    const detachHotkey = addDocumentHotkey(doc, onKeydown);
+    // §14: the toast list joins the page's F6 cycle and is visible to
+    // `getOwningRegion`, so other packages' shortcuts can see who owns a key.
+    engineRegion = engineCreateRegion({ element, label: label() });
     doc.addEventListener("visibilitychange", onVisibility);
     view.addEventListener("blur", onBlur);
     view.addEventListener("focus", onFocus);
     detach = () => {
-      doc.removeEventListener("keydown", onKeydown);
+      detachHotkey();
+      engineRegion?.release();
+      engineRegion = undefined;
       doc.removeEventListener("visibilitychange", onVisibility);
       view.removeEventListener("blur", onBlur);
       view.removeEventListener("focus", onFocus);

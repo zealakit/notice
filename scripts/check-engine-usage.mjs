@@ -59,9 +59,10 @@ const ALLOW_LIST = [
       "X5: notice's 100 ms merge queue, which feeds the engine announcement",
   },
   {
-    file: "packages/core/src/region/create-region-controller.ts",
+    file: "packages/core/src/region/hotkey-listener.ts",
     rule: "document-keydown",
-    reason: "05-2 moves the F8 hotkey onto one shared per-document listener",
+    reason:
+      "05-2: one shared per-document F8 jump-key listener (NP2), notice product behaviour",
   },
 ];
 
