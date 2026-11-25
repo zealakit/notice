@@ -1,15 +1,8 @@
-import { getGlobalState } from "./global-state.js";
-
-type IdCounter = {
-  next: number;
-};
-
 /**
- * Allocate a page-unique id. The counter lives in page-global state so two
- * adapters with their own Core copy never mint the same id.
+ * @deprecated Import `createId` from `@zealakit/ui-engine` instead.
+ *
+ * Plan 05-1: notice's own page counter is gone; the engine owns the one
+ * page-wide id sequence (X11). This re-export keeps the public name working for
+ * one version, and ids now look like `zealakit-<prefix>-<n>`.
  */
-export function createId(prefix: string): string {
-  const counter = getGlobalState<IdCounter>("id-counter", () => ({ next: 0 }));
-  counter.next += 1;
-  return `${prefix}-${counter.next}`;
-}
+export { createId } from "@zealakit/ui-engine";

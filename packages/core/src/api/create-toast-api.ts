@@ -1,9 +1,9 @@
+import { createId } from "../utils/id.js";
 import { getDefaultToastStore } from "../store/default-store.js";
 import type { NoticeIntent } from "../types/intent.js";
 import type { ToastStore } from "../types/store.js";
 import type { ToastId, ToastOptions, ToastUpdate } from "../types/toast.js";
 import { isBrowser } from "../utils/dom.js";
-import { createId } from "../utils/id.js";
 import { warnOnce } from "../utils/warn.js";
 import {
   type ToastPromiseResult,

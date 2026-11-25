@@ -15,8 +15,8 @@ test("createId keeps the prefix and increases monotonically", () => {
   const first = createId("notice-toast");
   const second = createId("notice-toast");
 
-  assert.match(first, /^notice-toast-\d+$/);
-  assert.match(second, /^notice-toast-\d+$/);
+  assert.match(first, /^zealakit-notice-toast-\d+$/);
+  assert.match(second, /^zealakit-notice-toast-\d+$/);
   assert.equal(numericSuffix(second), numericSuffix(first) + 1);
 });
 

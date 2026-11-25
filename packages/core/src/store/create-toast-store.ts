@@ -1,3 +1,4 @@
+import { createId } from "../utils/id.js";
 import type {
   PauseSource,
   ToastStore,
@@ -19,7 +20,6 @@ import {
 import { createTimer } from "../timer/create-timer.js";
 import { assertDuration } from "../utils/duration.js";
 import { createEmitter, rethrow } from "../utils/emitter.js";
-import { createId } from "../utils/id.js";
 import { warnOnce } from "../utils/warn.js";
 import {
   countOpen,

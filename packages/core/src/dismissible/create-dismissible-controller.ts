@@ -1,3 +1,4 @@
+import { createId } from "../utils/id.js";
 import { normalizeAnimationConfig } from "../animation/normalize.js";
 import { runNoticeAnimation } from "../animation/run-animation.js";
 import { announce } from "../announce/announcer.js";
@@ -36,7 +37,6 @@ import type { ElementProps } from "../types/props.js";
 import { nextFrame, ownerDocument, ownerWindow } from "../utils/dom.js";
 import { assertDuration } from "../utils/duration.js";
 import { createEmitter } from "../utils/emitter.js";
-import { createId } from "../utils/id.js";
 
 export type DismissibleState = Readonly<{
   /** Logical state. */

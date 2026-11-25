@@ -18,6 +18,25 @@ const WRITE_DELAY = 100;
 
 const newChannel = (): Channel => ({ queue: [], write: undefined });
 
+type AnnouncerState = { polite: Channel; assertive: Channel };
+
+const isChannel = (value: unknown): value is Channel => {
+  if (typeof value !== "object" || value === null) {
+    return false;
+  }
+  const channel = value as Partial<Channel>;
+  return (
+    Array.isArray(channel.queue) &&
+    (channel.write === undefined ||
+      channel.write === null ||
+      typeof channel.write === "object")
+  );
+};
+
+/** S3-style guard for the page-global merge queue (X5). */
+const isAnnouncerState = (value: AnnouncerState): boolean =>
+  isChannel(value.polite) && isChannel(value.assertive);
+
 /**
  * Send `message` to screen readers without rendering anything visible.
  *
@@ -34,10 +53,11 @@ export function announce(message: string, options: AnnounceOptions = {}): void {
   }
 
   const politeness = options.politeness ?? "polite";
-  const channel = getGlobalState("announcer", () => ({
-    polite: newChannel(),
-    assertive: newChannel(),
-  }))[politeness];
+  const channel = getGlobalState<AnnouncerState>(
+    "announcer",
+    () => ({ polite: newChannel(), assertive: newChannel() }),
+    isAnnouncerState,
+  )[politeness];
 
   channel.queue.push(message);
   if (channel.write !== undefined) {
