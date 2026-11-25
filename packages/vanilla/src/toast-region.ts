@@ -109,7 +109,10 @@ export function createToastRegion(
             altText: options?.altText ?? "",
           });
         case "close":
-          return controller.getCloseProps(id, { label: options?.label });
+          return controller.getCloseProps(
+            id,
+            options?.label === undefined ? {} : { label: options.label },
+          );
         case "progress":
           return controller.getProgressProps(id);
       }
@@ -134,7 +137,10 @@ export function createToastRegion(
             entry.cleanups.get(previous.element)?.();
             entry.cleanups.delete(previous.element);
           }
-          entry.parts.set(name, { element, options: partOptions });
+          entry.parts.set(name, {
+            element,
+            ...(partOptions === undefined ? {} : { options: partOptions }),
+          });
         };
       return {
         root: record("root"),

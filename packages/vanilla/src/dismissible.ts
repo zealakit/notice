@@ -37,7 +37,11 @@ export function createDismissibleInstance(
   const { elements, closeLabel, ...rest } = options;
   // Binding an existing element must not rename it: keep its own id unless one was given.
   const id = rest.id ?? (elements?.root.id || undefined);
-  const controller = createDismissibleController({ kind, ...rest, id });
+  const controller = createDismissibleController({
+    kind,
+    ...rest,
+    ...(id === undefined ? {} : { id }),
+  });
   let destroyed = false;
   let unsubscribe: (() => void) | undefined;
   const cleanups = new Map<HTMLElement, () => void>();
@@ -56,7 +60,12 @@ export function createDismissibleInstance(
       bind(elements.title, controller.getTitleProps());
       bind(elements.description, controller.getDescriptionProps());
       bind(elements.action, controller.getActionProps());
-      bind(elements.close, controller.getCloseProps({ label: closeLabel }));
+      bind(
+        elements.close,
+        controller.getCloseProps(
+          closeLabel === undefined ? {} : { label: closeLabel },
+        ),
+      );
       bind(elements.progress, controller.getProgressProps());
     };
     // Subscribe first: registering a Title or Close re-renders the root props.
