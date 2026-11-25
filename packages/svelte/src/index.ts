@@ -5,9 +5,28 @@ import {
 } from "@zealakit/notice-core";
 import type { NoticeContent } from "./parts/types.js";
 
-/** The imperative API over the page-wide default store. Call it from anywhere. */
-export const toast: ToastFn<NoticeContent> = createToastApi<NoticeContent>(
-  getDefaultToastStore<NoticeContent>(),
+/**
+ * The imperative API over the page-wide default store. Call it from anywhere.
+ *
+ * Created on first use, not at import: importing a package during a server
+ * render must not create page-global state (NQ11).
+ */
+let cachedToast: ToastFn<NoticeContent> | undefined;
+function defaultToast(): ToastFn<NoticeContent> {
+  cachedToast ??= createToastApi<NoticeContent>(
+    getDefaultToastStore<NoticeContent>(),
+  );
+  return cachedToast;
+}
+export const toast: ToastFn<NoticeContent> = new Proxy(
+  ((...args: Parameters<ToastFn<NoticeContent>>) =>
+    defaultToast()(...args)) as ToastFn<NoticeContent>,
+  {
+    get(_target, property) {
+      const value = defaultToast()[property as keyof ToastFn<NoticeContent>];
+      return typeof value === "function" ? value.bind(defaultToast()) : value;
+    },
+  },
 );
 
 // `announce` is a plain function: it is the Svelte counterpart of React's `useAnnounce`.

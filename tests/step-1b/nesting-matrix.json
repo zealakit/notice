@@ -1,0 +1,17 @@
+{
+  "note": "NQ14 nesting rows. Each row names the composition and the Escape/focus rule it must hold.",
+  "rows": [
+    {
+      "composition": "Dialog > Toast region",
+      "rule": "The region is inert; announcements still read (X21/X22)",
+      "status": "covered",
+      "owner": "05-2"
+    },
+    {
+      "composition": "Datagrid > Toast",
+      "rule": "A toast during cell editing does not disturb the caret",
+      "status": "todo",
+      "owner": "16-1"
+    }
+  ]
+}

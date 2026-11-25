@@ -1,0 +1,47 @@
+{
+  "note": "APG rows (00-foundation-3 \u00a74). status: covered | todo; owner is the plan that fills a todo row.",
+  "rows": [
+    {
+      "component": "toast",
+      "behaviour": "F8 focuses the toast list",
+      "keys": "F8",
+      "status": "covered",
+      "owner": "05-2"
+    },
+    {
+      "component": "toast",
+      "behaviour": "Escape dismisses the focused toast and moves focus on",
+      "keys": "Escape",
+      "status": "covered",
+      "owner": "05-1"
+    },
+    {
+      "component": "toast",
+      "behaviour": "Hotkey is a page-wide jump key, not gated by the owning region (X17)",
+      "keys": "F8",
+      "status": "covered",
+      "owner": "05-2"
+    },
+    {
+      "component": "alert",
+      "behaviour": "Role and label are announced on insertion",
+      "keys": "\u2014",
+      "status": "covered",
+      "owner": "05-1"
+    },
+    {
+      "component": "banner",
+      "behaviour": "Role and label; dismiss restores focus",
+      "keys": "\u2014",
+      "status": "covered",
+      "owner": "05-1"
+    },
+    {
+      "component": "announcer",
+      "behaviour": "Polite and assertive channels merge a burst into one message",
+      "keys": "\u2014",
+      "status": "covered",
+      "owner": "06"
+    }
+  ]
+}
