@@ -57,7 +57,7 @@ export function mergeProps(
         });
       };
     }
-    merged.on = on as ElementProps["on"];
+    merged.on = on as NonNullable<ElementProps["on"]>;
   }
   if (refs.length > 0) {
     merged.ref = (element) => {
