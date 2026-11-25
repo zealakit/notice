@@ -4,3 +4,4 @@ export type {
   ToastPromiseState,
   ToastPromiseStates,
 } from "./promise.js";
+export { createLazyToast } from "./lazy-toast-api.js";

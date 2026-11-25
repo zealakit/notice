@@ -22,6 +22,23 @@ import { createToastStore, ToastRegion } from "../dist/index.js";
 afterEach(cleanup);
 
 /** Mounts an overlay Dialog (imperatively) plus notice's React region. */
+
+/** Poll until `read()` returns something truthy, or the deadline passes. */
+async function waitFor<T>(
+  read: () => T | null,
+  timeoutMs: number,
+): Promise<T | null> {
+  const deadline = Date.now() + timeoutMs;
+  while (Date.now() < deadline) {
+    const value = read();
+    if (value !== null) {
+      return value;
+    }
+    await new Promise((resolve) => setTimeout(resolve, 20));
+  }
+  return null;
+}
+
 function OverlayModal({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     const trigger = document.createElement("button");
@@ -55,10 +72,14 @@ test("[X21] React: a toast raised during an overlay Dialog is announced", async 
   );
 
   store.add({ title: "Saved", intent: "success" } as never);
-  // Notice merges bursts for 100 ms before handing the text to the engine.
-  await new Promise((resolve) => setTimeout(resolve, 150));
-
-  const live = document.querySelector('[data-zealakit-announcer="polite"]');
+  // Notice merges bursts for 100 ms before handing the text to the engine, and
+  // the engine creates its live region on the first announcement, so poll.
+  const live = await waitFor(() => {
+    const region = document.querySelector('[data-zealakit-announcer="polite"]');
+    return region !== null && /Saved/.test(region.textContent ?? "")
+      ? region
+      : null;
+  }, 2000);
   assert.ok(live !== null, "the engine's polite region exists");
   assert.ok(
     live.closest("[inert]") === null,

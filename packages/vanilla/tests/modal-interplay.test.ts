@@ -24,6 +24,22 @@ afterEach(() => {
   resetDom();
 });
 
+/** Poll until `read()` returns something truthy, or the deadline passes. */
+async function waitFor<T>(
+  read: () => T | null,
+  timeoutMs: number,
+): Promise<T | null> {
+  const deadline = Date.now() + timeoutMs;
+  while (Date.now() < deadline) {
+    const value = read();
+    if (value !== null) {
+      return value;
+    }
+    await new Promise((resolve) => setTimeout(resolve, 20));
+  }
+  return null;
+}
+
 function makeRegion(options: Record<string, unknown> = {}) {
   const store = createToastStore<string>({ duration: 1000 });
   const container = document.createElement("div");
@@ -66,12 +82,18 @@ test("[X21] a toast raised during an overlay modal is still announced", async ()
     );
 
     store.add({ title: "Saved", intent: "success" });
-    // Notice merges bursts for 100 ms before handing the text to the engine.
-    await new Promise((resolve) => setTimeout(resolve, 150));
-
+    // Notice merges bursts for 100 ms before handing the text to the engine, and
+    // the engine creates its live region on the first announcement, so poll.
     // overlay's modal background deliberately skips `aria-live` elements, so the
-    // engine's live region stays outside the inert subtree and is read (X21).
-    const live = document.querySelector('[data-zealakit-announcer="polite"]');
+    // region stays outside the inert subtree and is read (X21).
+    const live = await waitFor(() => {
+      const region = document.querySelector(
+        '[data-zealakit-announcer="polite"]',
+      );
+      return region !== null && /Saved/.test(region.textContent ?? "")
+        ? region
+        : null;
+    }, 2000);
     assert.ok(live !== null, "the engine's polite region exists");
     assert.ok(
       live.closest("[inert]") === null,

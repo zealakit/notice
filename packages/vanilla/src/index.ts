@@ -1,33 +1,8 @@
-import {
-  createToastApi,
-  getDefaultToastStore,
-  type ToastFn,
-} from "@zealakit/notice-core";
+import { createLazyToast, type ToastFn } from "@zealakit/notice-core";
 import type { ToastContent } from "./toast-region.js";
 
-/**
- * The imperative API over the page-wide default store.
- *
- * Created on first use, not at import: importing a package during a server
- * render must not create page-global state (NQ11).
- */
-let cachedToast: ToastFn<ToastContent> | undefined;
-function defaultToast(): ToastFn<ToastContent> {
-  cachedToast ??= createToastApi<ToastContent>(
-    getDefaultToastStore<ToastContent>(),
-  );
-  return cachedToast;
-}
-export const toast: ToastFn<ToastContent> = new Proxy(
-  ((...args: Parameters<ToastFn<ToastContent>>) =>
-    defaultToast()(...args)) as ToastFn<ToastContent>,
-  {
-    get(_target, property) {
-      const value = defaultToast()[property as keyof ToastFn<ToastContent>];
-      return typeof value === "function" ? value.bind(defaultToast()) : value;
-    },
-  },
-);
+/** The imperative API over the page-wide default store. */
+export const toast: ToastFn<ToastContent> = createLazyToast<ToastContent>();
 
 export {
   announce,
