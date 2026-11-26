@@ -1,21 +1,21 @@
 {
-  "note": "NQ11 hydration rows. 'covered' = that adapter's step-1b-hydration test renders what the row names. React/Vue/Svelte rows record the accepted Q3 difference: an Alert's aria-labelledby association is added after mount (server markup has none), with zero hydration warnings. Vanilla is the SSR-import row.",
+  "note": "NQ11 hydration rows. 'covered' = that adapter's step-1b-hydration test renders what the row names and nothing unaccepted differs. The tests pin every difference between server and mounted markup. Vanilla is the SSR-import row.",
   "rows": [
     {
       "adapter": "react",
-      "behaviour": "Alert: server markup has no aria-labelledby; after mount the association is added; zero hydration warnings (recorded, Q3)",
+      "behaviour": "Zero hydration warnings, and exactly these differences after mount: the Alert gains aria-labelledby, aria-describedby and data-dismissible; the Banner swaps aria-label for its title (accepted, Q3 and Q14)",
       "status": "covered",
       "owner": "05-2"
     },
     {
       "adapter": "vue",
-      "behaviour": "Alert: server markup has no aria-labelledby; after mount the association is added; zero hydration warnings (recorded, Q3)",
+      "behaviour": "Zero hydration warnings, and exactly these differences after mount: the Alert gains aria-labelledby, aria-describedby and data-dismissible; the Banner swaps aria-label for its title (accepted, Q3 and Q14)",
       "status": "covered",
       "owner": "05-2"
     },
     {
       "adapter": "svelte",
-      "behaviour": "Alert: server markup has no aria-labelledby; after mount the association is added; zero hydration warnings (recorded, Q3)",
+      "behaviour": "Zero hydration warnings, and exactly these differences after mount: the Alert gains aria-labelledby, aria-describedby and data-dismissible; the Banner swaps aria-label for its title (accepted, Q3 and Q14)",
       "status": "covered",
       "owner": "05-2"
     },

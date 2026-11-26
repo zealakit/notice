@@ -8,6 +8,7 @@ let { store }: { store?: never } = $props();
   <h1>App</h1>
   <Alert.Root intent="error" duration={5000}>
     <Alert.Title>Heads up</Alert.Title>
+    <Alert.Description>Details</Alert.Description>
     <Alert.Close>×</Alert.Close>
   </Alert.Root>
   <Banner.Root label="Sale">

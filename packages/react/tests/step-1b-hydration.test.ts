@@ -4,7 +4,7 @@ import { createElement as h } from "react";
 import { hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 import { act } from "@testing-library/react";
-import { Alert, createToastStore, ToastRegion } from "../dist/index.js";
+import { Alert, Banner, createToastStore, ToastRegion } from "../dist/index.js";
 
 /**
  * `[NQ11]` React hydration: server render, hydrate, zero warnings, identical
@@ -71,11 +71,58 @@ test("[NQ11] React: the toast region hydrates with zero warnings and identical A
   container.remove();
 });
 
-test("[NQ11] React: an Alert records the aria-labelledby added after mount, with no hydration warning", async () => {
+/** Every element with all of its attributes, and the text: the whole visible markup. */
+function snapshot(root: ParentNode & Node): string {
+  const elements = [...root.querySelectorAll("*")].map((element) => {
+    const attrs = [...element.attributes]
+      .map((attribute) => `${attribute.name}=${attribute.value}`)
+      .sort();
+    return `${element.tagName}:${attrs.join(",")}`;
+  });
+  return `${elements.join("|")}#${root.textContent?.replace(/\s+/g, "")}`;
+}
+
+/**
+ * Q3 (accepted): the Alert root gains exactly `aria-labelledby` and
+ * `aria-describedby` after mount. Take them off again and nothing else may differ.
+ */
+function assertOnlyAssociationsAdded(
+  container: ParentNode & Node,
+  server: string,
+): void {
+  const alert = container.querySelector("[data-notice-alert]");
+  assert.ok(alert, "the Alert root is there");
+  for (const [attribute, part] of [
+    ["aria-labelledby", "title"],
+    ["aria-describedby", "description"],
+  ] as const) {
+    const target = container.querySelector(
+      `[data-notice-alert] [data-notice-part="${part}"]`,
+    );
+    assert.ok(target?.id, `the ${part} has an id`);
+    assert.equal(
+      alert.getAttribute(attribute),
+      target.id,
+      `${attribute} is added after mount`,
+    );
+    alert.removeAttribute(attribute);
+  }
+  // Q14 (accepted): `data-dismissible` appears after mount, when the Close part registers.
+  assert.equal(
+    alert.getAttribute("data-dismissible"),
+    "",
+    "data-dismissible is added after mount",
+  );
+  alert.removeAttribute("data-dismissible");
+  assert.equal(snapshot(container), server, "nothing else changed after mount");
+}
+
+test("[NQ11] React: an Alert gains only its associations and data-dismissible after mount, with no hydration warning", async () => {
   const tree = h(
     Alert.Root,
     { intent: "error" },
     h(Alert.Title, null, "Heads up"),
+    h(Alert.Description, null, "Details"),
     h(Alert.Close, null, "×"),
   );
 
@@ -83,7 +130,7 @@ test("[NQ11] React: an Alert records the aria-labelledby added after mount, with
   const container = document.createElement("div");
   container.innerHTML = html;
   document.body.append(container);
-  const before = container.innerHTML;
+  const before = snapshot(container);
   const rootBefore = container.firstElementChild;
   assert.equal(
     rootBefore?.getAttribute("aria-labelledby"),
@@ -104,18 +151,45 @@ test("[NQ11] React: an Alert records the aria-labelledby added after mount, with
     /hydrat|did not match|server/i.test(message),
   );
   assert.deepEqual(hydrationWarnings, [], "no hydration warnings");
-  const rootAfter = container.firstElementChild;
-  const title = container.querySelector('[id$="-title"]');
-  assert.ok(title?.id, "the title has its id");
-  assert.equal(
-    rootAfter?.getAttribute("aria-labelledby"),
-    title.id,
-    "the association is added after mount (Q3 accepted)",
+  assertOnlyAssociationsAdded(container, before);
+  container.remove();
+});
+
+test("[NQ11] React: a Banner swaps its aria-label for its title after mount, and nothing else", async () => {
+  const tree = h(
+    Banner.Root,
+    { label: "Sale" } as never,
+    h(Banner.Title, null, "Big sale"),
   );
-  assert.notEqual(
-    container.innerHTML,
-    before,
-    "markup after mount is recorded as different",
+  const container = document.createElement("div");
+  container.innerHTML = renderToString(tree);
+  document.body.append(container);
+  const before = snapshot(container);
+
+  const warnings = collectWarnings();
+  try {
+    await act(async () => {
+      hydrateRoot(container, tree);
+    });
+  } finally {
+    warnings.restore();
+  }
+  assert.deepEqual(
+    warnings.messages.filter((message) =>
+      /hydrat|did not match|server/i.test(message),
+    ),
+    [],
+    "no hydration warnings",
   );
+
+  const banner = container.querySelector("[data-notice-banner]");
+  const title = banner?.querySelector('[data-notice-part="title"]');
+  assert.ok(banner && title?.id, "the Banner and its title are there");
+  // Q14 (accepted): the server names the Banner with `aria-label`; after mount its title does.
+  assert.equal(banner.getAttribute("aria-labelledby"), title.id);
+  assert.equal(banner.getAttribute("aria-label"), null);
+  banner.removeAttribute("aria-labelledby");
+  banner.setAttribute("aria-label", "Sale");
+  assert.equal(snapshot(container), before, "nothing else changed after mount");
   container.remove();
 });

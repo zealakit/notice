@@ -41,29 +41,62 @@ function serverHtml(): string {
   );
 }
 
-function surface(root: ParentNode): string {
-  return [...root.querySelectorAll("*")]
-    .map((element) => {
-      const attrs = [...element.attributes]
-        .filter(
-          (attribute) =>
-            attribute.name === "id" ||
-            attribute.name === "for" ||
-            attribute.name.startsWith("aria-"),
-        )
-        .map((attribute) => `${attribute.name}=${attribute.value}`)
-        .sort()
-        .join(",");
-      return `${element.tagName}:${attrs}`;
-    })
-    .join("|");
+/** Every element with all of its attributes, and the text: the whole visible markup. */
+function snapshot(root: ParentNode & Node): string {
+  const elements = [...root.querySelectorAll("*")].map((element) => {
+    const attrs = [...element.attributes]
+      // The countdown in `style` runs on the client; only its remaining time may move.
+      .map((attribute) =>
+        attribute.name === "style"
+          ? `style=${attribute.value.replace(/--notice-remaining:\s*\d+ms/, "").replace(/[;\s]+$/, "")}`
+          : `${attribute.name}=${attribute.value}`,
+      )
+      .sort();
+    return `${element.tagName}:${attrs.join(",")}`;
+  });
+  return `${elements.join("|")}#${root.textContent?.replace(/\s+/g, "")}`;
 }
 
-test("[NQ11] Svelte: an Alert records the aria-labelledby added after mount, with no hydration warning", async () => {
+/**
+ * Q3 (accepted): the Alert root gains exactly `aria-labelledby` and
+ * `aria-describedby` after mount. Take them off again and nothing else may differ.
+ */
+function assertOnlyAssociationsAdded(
+  container: ParentNode & Node,
+  server: string,
+): void {
+  const alert = container.querySelector("[data-notice-alert]");
+  assert.ok(alert, "the Alert root is there");
+  for (const [attribute, part] of [
+    ["aria-labelledby", "title"],
+    ["aria-describedby", "description"],
+  ] as const) {
+    const target = container.querySelector(
+      `[data-notice-alert] [data-notice-part="${part}"]`,
+    );
+    assert.ok(target?.id, `the ${part} has an id`);
+    assert.equal(
+      alert.getAttribute(attribute),
+      target.id,
+      `${attribute} is added after mount`,
+    );
+    alert.removeAttribute(attribute);
+  }
+  // Q14 (accepted): `data-dismissible` appears after mount, when the Close part registers.
+  assert.equal(
+    alert.getAttribute("data-dismissible"),
+    "",
+    "data-dismissible is added after mount",
+  );
+  alert.removeAttribute("data-dismissible");
+  assert.equal(snapshot(container), server, "nothing else changed after mount");
+}
+
+test("[NQ11] Svelte: an Alert gains only its associations and data-dismissible after mount, with no hydration warning", async () => {
   const target = document.createElement("div");
   target.innerHTML = serverHtml();
   document.body.append(target);
-  const server = surface(target);
+  const server = snapshot(target);
   const rootBefore = target.querySelector("[data-notice-alert]");
   assert.equal(
     rootBefore?.getAttribute("aria-labelledby"),
@@ -89,19 +122,15 @@ test("[NQ11] Svelte: an Alert records the aria-labelledby added after mount, wit
   }
 
   assert.deepEqual(messages, [], "no hydration warnings");
-  const rootAfter = target.querySelector("[data-notice-alert]");
-  const title = target.querySelector('[id$="-title"]');
-  assert.ok(title?.id, "the title has its id");
-  assert.equal(
-    rootAfter?.getAttribute("aria-labelledby"),
-    title.id,
-    "the association is added after mount (Q3 accepted)",
-  );
-  assert.notEqual(
-    surface(target),
-    server,
-    "markup after mount is recorded as different",
-  );
+  // Q14 (accepted): the Banner swaps its `aria-label` for its title's id.
+  const banner = target.querySelector("[data-notice-banner]");
+  const bannerTitle = banner?.querySelector('[data-notice-part="title"]');
+  assert.ok(banner && bannerTitle?.id, "the Banner and its title are there");
+  assert.equal(banner.getAttribute("aria-labelledby"), bannerTitle.id);
+  assert.equal(banner.getAttribute("aria-label"), null);
+  banner.removeAttribute("aria-labelledby");
+  banner.setAttribute("aria-label", "Sale");
+  assertOnlyAssociationsAdded(target, server);
   void unmount(app);
   target.remove();
 });
