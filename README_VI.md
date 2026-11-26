@@ -42,6 +42,7 @@ Cài một adapter cho framework của bạn. Mỗi adapter đóng gói `@zealak
 
 ```bash
 npm install @zealakit/notice-vanilla
+npm install @zealakit/ui-engine   # peer
 ```
 
 ```ts
@@ -59,6 +60,7 @@ region.destroy();
 
 ```bash
 npm install @zealakit/notice-react
+npm install @zealakit/ui-engine   # peer
 ```
 
 ```tsx
@@ -80,6 +82,7 @@ export function App() {
 
 ```bash
 npm install @zealakit/notice-vue
+npm install @zealakit/ui-engine   # peer
 ```
 
 ```vue
@@ -97,6 +100,7 @@ import { ToastRegion, toast } from "@zealakit/notice-vue";
 
 ```bash
 npm install @zealakit/notice-svelte
+npm install @zealakit/ui-engine   # peer
 ```
 
 ```svelte

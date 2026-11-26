@@ -15,6 +15,7 @@ Style every part with the `data-*` attributes and `--notice-*` variables in the 
 
 ```bash
 npm install @zealakit/notice-vanilla
+npm install @zealakit/ui-engine   # peer
 ```
 
 No peer dependencies. `@zealakit/notice-core` is bundled inside this package; do not install it. ESM only.

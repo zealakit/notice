@@ -9,6 +9,7 @@ No version is set and nothing here is published (D23).
 
 ### Changed
 
+- **The animation timing types come from `@zealakit/ui-engine/presence`** (E37). `AnimationConfig` and `ResolvedAnimationConfig` keep their names and members; notice keeps its 160 ms / 0 / `ease-in-out` defaults and its off-unless-requested behaviour. The cross-repo parity script is removed (X36).
 - **Engine peer is now exactly `@zealakit/ui-engine@1.0.0-beta.1`** (was `^1.0.0-beta.1`), because
   Core imports the engine's `/internal` entry, which has no SemVer guarantee.
 - **Generated ids changed format:** `zealakit-notice-toast-N`, `zealakit-notice-alert-N` and

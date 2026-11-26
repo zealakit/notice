@@ -15,6 +15,7 @@ Style mọi part bằng thuộc tính `data-*` và biến `--notice-*` trong [b�
 
 ```bash
 npm install @zealakit/notice-vanilla
+npm install @zealakit/ui-engine   # peer
 ```
 
 Không có peer dependency. `@zealakit/notice-core` được đóng gói trong package này; không cài riêng. Chỉ ESM.

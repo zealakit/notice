@@ -15,6 +15,7 @@ Style mọi part bằng thuộc tính `data-*` và biến `--notice-*` trong [b�
 
 ```bash
 npm install @zealakit/notice-vue
+npm install @zealakit/ui-engine   # peer
 ```
 
 Peer dependency: `vue` `^3.5.2` (3.5.0 và 3.5.1 không type-check được các khai báo đã phát hành). `@zealakit/notice-core` được đóng gói trong package này; không cài riêng.

@@ -15,6 +15,7 @@ Style every part with the `data-*` attributes and `--notice-*` variables in the 
 
 ```bash
 npm install @zealakit/notice-react
+npm install @zealakit/ui-engine   # peer
 ```
 
 Peer dependencies: `react` and `react-dom` `^18.0.0 || ^19.0.0`. `@zealakit/notice-core` is bundled inside this package; do not install it.

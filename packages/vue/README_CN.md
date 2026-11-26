@@ -15,6 +15,7 @@
 
 ```bash
 npm install @zealakit/notice-vue
+npm install @zealakit/ui-engine   # peer
 ```
 
 Peer 依赖：`vue` `^3.5.2`（3.5.0 与 3.5.1 无法通过已发布声明文件的类型检查）。`@zealakit/notice-core` 已打包在此包内；不要单独安装。

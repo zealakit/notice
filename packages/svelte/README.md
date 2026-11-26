@@ -15,6 +15,7 @@ Style every part with the `data-*` attributes and `--notice-*` variables in the 
 
 ```bash
 npm install @zealakit/notice-svelte
+npm install @zealakit/ui-engine   # peer
 ```
 
 Peer dependency: `svelte` `^5.26.0` (earlier 5.x releases fail to server-render `Alert.Root`). The package uses Svelte 5 runes and snippets only. `@zealakit/notice-core` is bundled inside this package; do not install it.
