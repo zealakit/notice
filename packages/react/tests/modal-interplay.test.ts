@@ -2,26 +2,16 @@ import assert from "node:assert/strict";
 import { cleanup, render } from "@testing-library/react";
 import { afterEach, test } from "node:test";
 import { createElement as h, useEffect } from "react";
-import { createDialog } from "@zealakit/overlay-vanilla";
 import { createToastStore, ToastRegion } from "../dist/index.js";
+import { openModal } from "./support/engine-modal.ts";
 
 /**
  * Plan 05-2 Step 4 in React — the component-level mirror of
- * `packages/vanilla/tests/modal-interplay.test.ts` (X21, X22).
- *
- * The modal is the **overlay pilot**: it is opened through
- * `@zealakit/overlay-vanilla`'s `createDialog` inside an effect rather than through
- * `@zealakit/overlay-react`, because this workspace loads two React copies (notice
- * and overlay each own one through their `link:` dev dependencies), and a second
- * React instance cannot share hooks with the first. The Dialog under test is the
- * same overlay implementation and the same release candidate; only the mount path
- * differs. Notice's React adapter, its region and its rendering are what this file
- * asserts on.
+ * `packages/vanilla/tests/modal-interplay.test.ts` (X21, X22). The modal is built from the engine
+ * (X36); see `support/engine-modal.ts`.
  */
 
 afterEach(cleanup);
-
-/** Mounts an overlay Dialog (imperatively) plus notice's React region. */
 
 /** Poll until `read()` returns something truthy, or the deadline passes. */
 async function waitFor<T>(
@@ -39,36 +29,25 @@ async function waitFor<T>(
   return null;
 }
 
-function OverlayModal({ children }: { children: React.ReactNode }) {
+function Modal({ children }: { children: React.ReactNode }) {
   useEffect(() => {
-    const trigger = document.createElement("button");
-    trigger.type = "button";
-    trigger.textContent = "Open";
-    const content = document.createElement("div");
-    content.innerHTML = "<p>Modal body</p>";
-    document.body.append(trigger, content);
-    const dialog = createDialog({ trigger, content });
-    dialog.open();
-    return () => {
-      dialog.destroy();
-      trigger.remove();
-      content.remove();
-    };
+    const modal = openModal();
+    return () => modal.close();
   }, []);
   return children;
 }
 
-test("[X21] React: a toast raised during an overlay Dialog is announced", async () => {
+test("[X21] React: a toast raised during a modal dialog is announced", async () => {
   const store = createToastStore<never>({ duration: 1000 });
   const { container } = render(
-    h(OverlayModal, null, h(ToastRegion, { store } as never)),
+    h(Modal, null, h(ToastRegion, { store } as never)),
   );
 
   const section = container.querySelector("section");
   assert.ok(section !== null, "the toast region rendered");
   assert.ok(
     section.closest("[inert]") !== null,
-    "overlay's modal inerts the region, it being part of the page",
+    "the modal inerts the region, it being part of the page",
   );
 
   store.add({ title: "Saved", intent: "success" } as never);
@@ -92,10 +71,10 @@ test("[X21] React: a toast raised during an overlay Dialog is announced", async 
   );
 });
 
-test("[X22] React: the toast region is unreachable during the Dialog, then F8 works", async () => {
+test("[X22] React: the toast region is unreachable during the modal, then F8 works", async () => {
   const store = createToastStore<never>({ duration: 60_000 });
   const { container } = render(
-    h(OverlayModal, null, h(ToastRegion, { store } as never)),
+    h(Modal, null, h(ToastRegion, { store } as never)),
   );
   const section = container.querySelector("section");
   const list = container.querySelector("ol");
@@ -104,7 +83,7 @@ test("[X22] React: the toast region is unreachable during the Dialog, then F8 wo
   store.add({ title: "Draft saved", intent: "info" } as never);
   assert.ok(
     section.closest("[inert]") !== null,
-    "inert while the Dialog is open",
+    "inert while the modal is open",
   );
 
   document.body.dispatchEvent(
@@ -116,7 +95,7 @@ test("[X22] React: the toast region is unreachable during the Dialog, then F8 wo
   assert.ok(document.activeElement !== list, "F8 cannot enter an inert region");
 });
 
-test("[X22] React: F8 reaches the toasts once the Dialog unmounts", async () => {
+test("[X22] React: F8 reaches the toasts once the modal unmounts", async () => {
   const store = createToastStore<never>({ duration: 60_000 });
   const view = render(h(ToastRegion, { store } as never));
   store.add({ title: "Draft saved", intent: "info" } as never);
@@ -129,7 +108,7 @@ test("[X22] React: F8 reaches the toasts once the Dialog unmounts", async () => 
   assert.ok(list !== null);
   assert.ok(
     document.querySelector("section")?.closest("[inert]") === null,
-    "nothing is inert after the Dialog unmounts",
+    "nothing is inert after the modal unmounts",
   );
   document.body.dispatchEvent(
     Object.assign(new Event("keydown", { bubbles: true }), {

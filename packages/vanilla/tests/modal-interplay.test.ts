@@ -1,16 +1,12 @@
 import assert from "node:assert/strict";
 import { afterEach, test } from "node:test";
-import { createDialog } from "@zealakit/overlay-vanilla";
 import { createToastRegion, createToastStore } from "../dist/index.js";
 import { dispatchKey, resetDom } from "./support/dom.ts";
+import { openModal as openDialog } from "./support/engine-modal.ts";
 
 /**
- * Plan 05-2 Step 4 — toasts and an overlay modal dialog (X21, X22).
- *
- * The "other package with a modal" is the **overlay pilot**
- * (`link:../../../overlay/packages/vanilla`), the release candidate from G-OV,
- * so this proves the interaction against the real modal implementation rather
- * than a fake.
+ * Plan 05-2 Step 4 — toasts and a modal dialog (X21, X22). The modal is built from the engine
+ * (X36); see `support/engine-modal.ts`.
  */
 
 const controllers: { destroy: () => void }[] = [];
@@ -55,23 +51,7 @@ function makeRegion(options: Record<string, unknown> = {}) {
   return { store, region, section, list, container };
 }
 
-function openDialog(): {
-  close: () => void;
-  content: HTMLElement;
-  trigger: HTMLElement;
-} {
-  const trigger = document.createElement("button");
-  trigger.type = "button";
-  trigger.textContent = "Open dialog";
-  const content = document.createElement("div");
-  content.textContent = "Modal body";
-  document.body.append(trigger, content);
-  const dialog = createDialog({ trigger, content });
-  dialog.open();
-  return { close: () => dialog.destroy(), content, trigger };
-}
-
-test("[X21] a toast raised during an overlay modal is still announced", async () => {
+test("[X21] a toast raised during a modal is still announced", async () => {
   const { store, section } = makeRegion();
   const dialog = openDialog();
   try {
@@ -84,7 +64,7 @@ test("[X21] a toast raised during an overlay modal is still announced", async ()
     store.add({ title: "Saved", intent: "success" });
     // Notice merges bursts for 100 ms before handing the text to the engine, and
     // the engine creates its live region on the first announcement, so poll.
-    // overlay's modal background deliberately skips `aria-live` elements, so the
+    // a modal's inert background skips `aria-live` elements, so the
     // region stays outside the inert subtree and is read (X21).
     const live = await waitFor(() => {
       const region = document.querySelector(

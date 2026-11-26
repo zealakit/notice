@@ -87,7 +87,7 @@ pnpm monitor      # dependency dashboard at http://127.0.0.1:4177
   dictionaries (`attrs`, `style`, `on`, `ref`). Vanilla applies them with `applyProps`; React,
   Vue, and Svelte translate them with a per-adapter `normalize-props.ts`. Adapt behavior only
   in Core; adapters own rendering idioms and lifecycle.
-- **Never import `@zealakit/overlay`** (or any other Zealakit package) and never depend on a
+- **Never import another Zealakit component** (only `@zealakit/ui-engine`, X36) and never depend on a
   positioning library. `pnpm check:animation` only *reads* `../overlay` at dev time and skips
   when the sibling repo is absent; nothing ships or depends on it.
 - **Page-global state** (default toast store, announcer nodes, id counter) goes through

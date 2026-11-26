@@ -40,7 +40,7 @@
     "lint:fix": "oxlint --fix",
     "format": "oxfmt",
     "format:check": "oxfmt --check",
-    "check": "pnpm build && pnpm typecheck && pnpm test && pnpm test:step-1b && pnpm lint && pnpm format:check && pnpm check:engine-usage && pnpm check:dom-private && pnpm check:html-sinks && pnpm check:internal-leak && pnpm check:file-names && pnpm check:animation && pnpm check:size && pnpm check:size-regression && pnpm test:scripts",
+    "check": "pnpm build && pnpm typecheck && pnpm test && pnpm test:step-1b && pnpm lint && pnpm format:check && pnpm check:engine-usage && pnpm check:dom-private && pnpm check:html-sinks && pnpm check:internal-leak && pnpm check:file-names && pnpm check:animation && pnpm check:size && pnpm check:size-regression && pnpm check:isolation && pnpm test:scripts",
     "check:animation": "node scripts/check-animation-parity.mjs",
     "check:size": "node scripts/check-size.mjs",
     "clean": "pnpm -r exec rm -rf dist .next .astro && rm -rf artifacts",
@@ -73,7 +73,8 @@
     "check:size-regression": "node scripts/check-size-regression.mjs",
     "size:baseline": "node scripts/check-size-regression.mjs --write",
     "test:step-1b": "node --test tests/step-1b/*.test.ts",
-    "test:scripts": "node --test scripts/tests/*.test.mjs"
+    "test:scripts": "node --test scripts/tests/*.test.mjs",
+    "check:isolation": "node scripts/check-isolation.mjs"
   },
   "devDependencies": {
     "@types/node": "^24.19.0",
