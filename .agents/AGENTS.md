@@ -34,7 +34,6 @@ adding support for another source tree; keep hard rules here.
 | Dependency monitor | `monitor/` | local dashboard |
 | Release packaging helper | `scripts/pack-packages.mjs` | — |
 | README structure check | `scripts/check-readmes.mjs` | — |
-| Animation parity check | `scripts/check-animation-parity.mjs` | — |
 | Core size budget check (per primitive) | `scripts/check-size.mjs` | — |
 | Agent skills | `.agents/skills/{notice,readme-system}/SKILL.md` | — |
 | Implementation proposals | `plans/` | — |
@@ -50,14 +49,13 @@ pnpm lint         # Oxlint (lint only)
 pnpm lint:fix     # Oxlint with autofixes
 pnpm format       # Oxfmt (write)
 pnpm format:check # Oxfmt (check only, used in CI)
-pnpm check        # build + typecheck + test + lint + format:check + check:animation + check:size
+pnpm check        # build + typecheck + test + lint + format:check + check:size
 pnpm clean        # remove package/example build output and local tarballs
 pnpm pack:packages # pack the four adapter tarballs, Core bundled in, into artifacts/ (no publish)
 pnpm release:check # full checks + package tarballs (no publish)
 pnpm npm:publish:check # build + test all five, pack/bundle/inspect the four adapters (no publish)
 pnpm npm:publish:all   # same preflight, then publish the four adapters (Core is never published)
 pnpm readme:check # README structure: EN/VI/CN parity, absolute links, H1 = package name
-pnpm check:animation # shared animation contract matches ../overlay when it is checked out
 pnpm check:size   # each Core primitive stays within 3 KB min+gz; no CSS
 pnpm check:consumers # install packed tarballs at peer floors + latest; latest also runs a Next.js App Router build against the React tarball (needs network and pnpm pack:packages)
 pnpm check:browser-axe # real-browser axe-core on every example preview (contrast + landmark ON; needs Playwright + Chrome + previews)
@@ -88,8 +86,8 @@ pnpm monitor      # dependency dashboard at http://127.0.0.1:4177
   Vue, and Svelte translate them with a per-adapter `normalize-props.ts`. Adapt behavior only
   in Core; adapters own rendering idioms and lifecycle.
 - **Never import another Zealakit component** (only `@zealakit/ui-engine`, X36) and never depend on a
-  positioning library. `pnpm check:animation` only *reads* `../overlay` at dev time and skips
-  when the sibling repo is absent; nothing ships or depends on it.
+  positioning library. The animation timing types come from `@zealakit/ui-engine/presence`
+  (E37); notice owns its defaults.
 - **Page-global state** (default toast store, announcer nodes, id counter) goes through
   `getGlobalState()` (`globalThis` + versioned `Symbol.for` key), never a bare module-level
   variable, so adapters bundling separate Core copies still share it. Bump `STATE_VERSION` when
@@ -136,6 +134,6 @@ pnpm monitor      # dependency dashboard at http://127.0.0.1:4177
 ## Definition of done
 
 `pnpm build`, `pnpm typecheck`, `pnpm test`, `pnpm lint`, `pnpm format:check`,
-`pnpm check:animation`, `pnpm check:size`, and `pnpm readme:check` pass. Examples still build (and SSR examples build)
+`pnpm check:size`, and `pnpm readme:check` pass. Examples still build (and SSR examples build)
 against the local workspace packages. Update this file and the
 [skill](skills/notice/SKILL.md) when boundaries, commands, or workflows change.
