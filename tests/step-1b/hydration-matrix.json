@@ -1,22 +1,22 @@
 {
-  "note": "NQ11 hydration rows. 'covered' = a test file exists at packages/<adapter>/tests/step-1b-hydration.test.ts; 'todo' names the plan that will add it. Svelte is covered by the SSR-import test only (its package ships raw .svelte files).",
+  "note": "NQ11 hydration rows. 'covered' = that adapter's step-1b-hydration test renders what the row names. React/Vue/Svelte rows record the accepted Q3 difference: an Alert's aria-labelledby association is added after mount (server markup has none), with zero hydration warnings. Vanilla is the SSR-import row.",
   "rows": [
     {
       "adapter": "react",
-      "behaviour": "Server render react markup, then hydrate: zero warnings and identical ids/aria",
+      "behaviour": "Alert: server markup has no aria-labelledby; after mount the association is added; zero hydration warnings (recorded, Q3)",
       "status": "covered",
       "owner": "05-2"
     },
     {
       "adapter": "vue",
-      "behaviour": "Server render vue markup, then hydrate: zero warnings and identical ids/aria",
+      "behaviour": "Alert: server markup has no aria-labelledby; after mount the association is added; zero hydration warnings (recorded, Q3)",
       "status": "covered",
       "owner": "05-2"
     },
     {
       "adapter": "svelte",
-      "behaviour": "Server render svelte markup, then hydrate: zero warnings and identical ids/aria",
-      "status": "todo",
+      "behaviour": "Alert: server markup has no aria-labelledby; after mount the association is added; zero hydration warnings (recorded, Q3)",
+      "status": "covered",
       "owner": "05-2"
     },
     {

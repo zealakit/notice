@@ -59,38 +59,49 @@ function surface(root: ParentNode): string {
     .join("|");
 }
 
-// Open question (05-2 Step 1b-h): Title registration adds aria-labelledby after mount, so the
-// ARIA is not identical to the server markup. Hydration itself raises no warning (ssr.test.ts).
-test(
-  "[NQ11] Svelte: server markup hydrates with no warnings and identical ids/aria",
-  { todo: "title links are added after mount" },
-  async () => {
-    const target = document.createElement("div");
-    target.innerHTML = serverHtml();
-    document.body.append(target);
-    const server = surface(target);
-    assert.match(server, /aria-|id=/);
+test("[NQ11] Svelte: an Alert records the aria-labelledby added after mount, with no hydration warning", async () => {
+  const target = document.createElement("div");
+  target.innerHTML = serverHtml();
+  document.body.append(target);
+  const server = surface(target);
+  const rootBefore = target.querySelector("[data-notice-alert]");
+  assert.equal(
+    rootBefore?.getAttribute("aria-labelledby"),
+    null,
+    "server root has no association",
+  );
 
-    const messages: string[] = [];
-    const { warn, error } = console;
-    console.warn = (...args: unknown[]) =>
-      void messages.push(args.map(String).join(" "));
-    console.error = (...args: unknown[]) =>
-      void messages.push(args.map(String).join(" "));
-    let app: ReturnType<typeof hydrate> | undefined;
-    try {
-      app = hydrate(Page, { target, props: {} });
-      flushSync();
-      await tick();
-      flushSync();
-    } finally {
-      console.warn = warn;
-      console.error = error;
-    }
+  const messages: string[] = [];
+  const { warn, error } = console;
+  console.warn = (...args: unknown[]) =>
+    void messages.push(args.map(String).join(" "));
+  console.error = (...args: unknown[]) =>
+    void messages.push(args.map(String).join(" "));
+  let app: ReturnType<typeof hydrate> | undefined;
+  try {
+    app = hydrate(Page, { target, props: {} });
+    flushSync();
+    await tick();
+    flushSync();
+  } finally {
+    console.warn = warn;
+    console.error = error;
+  }
 
-    assert.deepEqual(messages, []);
-    assert.equal(surface(target), server);
-    void unmount(app);
-    target.remove();
-  },
-);
+  assert.deepEqual(messages, [], "no hydration warnings");
+  const rootAfter = target.querySelector("[data-notice-alert]");
+  const title = target.querySelector('[id$="-title"]');
+  assert.ok(title?.id, "the title has its id");
+  assert.equal(
+    rootAfter?.getAttribute("aria-labelledby"),
+    title.id,
+    "the association is added after mount (Q3 accepted)",
+  );
+  assert.notEqual(
+    surface(target),
+    server,
+    "markup after mount is recorded as different",
+  );
+  void unmount(app);
+  target.remove();
+});
