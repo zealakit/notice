@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import { afterEach, test } from "node:test";
-import { createLayer } from "@zealakit/ui-engine";
-import { createRegion, getOwningRegion } from "@zealakit/ui-engine/internal";
+import { createLayer, createRegion, getOwningRegion } from "@zealakit/ui-engine";
 import { dispatchKey, resetDom } from "./support/dom.ts";
 import { setup } from "./support/region.ts";
 
