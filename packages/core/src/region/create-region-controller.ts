@@ -1,4 +1,7 @@
-import { createRegion as engineCreateRegion, type RegionHandle } from "@zealakit/ui-engine";
+import {
+  createRegion as engineCreateRegion,
+  type RegionHandle,
+} from "@zealakit/ui-engine";
 import { announce } from "../announce/announcer.js";
 import { normalizeAnimationConfig } from "../animation/normalize.js";
 import {
