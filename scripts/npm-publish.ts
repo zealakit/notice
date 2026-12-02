@@ -528,19 +528,45 @@ function tarballFileName(pkg: PackageConfig): string {
   return `${name}-${pkg.manifest.version as string}.tgz`;
 }
 
+function walkFiles(dir: string): string[] {
+  return fs.readdirSync(dir).flatMap((name) => {
+    const full = path.join(dir, name);
+    return fs.statSync(full).isDirectory() ? walkFiles(full) : [full];
+  });
+}
+
 function stripDevDependenciesFromTarball(tarball: string): void {
   const stage = fs.mkdtempSync(path.join(os.tmpdir(), "publish-strip-"));
   try {
     runInherited("tar", ["-xzf", tarball, "-C", stage], PROJECT_ROOT);
-    const manifestPath = path.join(stage, "package", "package.json");
+    const pkgDir = path.join(stage, "package");
+    const manifestPath = path.join(pkgDir, "package.json");
     const manifest = readJson(manifestPath);
     delete manifest.devDependencies;
     fs.writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`);
-    runInherited(
+    const files = walkFiles(pkgDir)
+      .filter((entry) => fs.statSync(entry).isFile())
+      .map((entry) =>
+        path.relative(stage, entry).split(path.sep).join(path.posix.sep),
+      )
+      .sort();
+    const listFile = path.join(stage, ".tar-files");
+    fs.writeFileSync(listFile, `${files.join("\n")}\n`);
+    fs.rmSync(tarball, { force: true });
+    const packRes = spawnSync(
       "tar",
-      ["-czf", tarball, "-C", stage, "package"],
-      PROJECT_ROOT,
+      ["-czf", tarball, "-C", stage, "-T", listFile],
+      {
+        cwd: PROJECT_ROOT,
+        stdio: "inherit",
+        shell: false,
+        env: { ...process.env, COPYFILE_DISABLE: "1" },
+      },
     );
+    if (packRes.error) throw packRes.error;
+    if (packRes.status !== 0) {
+      fail(`tar -czf failed (${packRes.status}) for ${tarball}`);
+    }
   } finally {
     fs.rmSync(stage, { recursive: true, force: true });
   }
