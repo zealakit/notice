@@ -1,6 +1,6 @@
 {
   "name": "@zealakit/notice-astro-example",
-  "version": "1.0.0-beta.1",
+  "version": "1.0.0-beta.2",
   "private": true,
   "description": "Single Astro project integrating the React, Vue, and Svelte notice adapters together.",
   "type": "module",

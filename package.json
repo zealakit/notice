@@ -1,6 +1,6 @@
 {
   "name": "@zealakit/notice-workspace",
-  "version": "1.0.0-beta.1",
+  "version": "1.0.0-beta.2",
   "private": true,
   "description": "A focused, headless set of accessible notification primitives: Toast, Alert, Banner, and screen-reader announcements.",
   "keywords": [

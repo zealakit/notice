@@ -6,10 +6,11 @@ import {
   readFileSync,
   readdirSync,
   rmSync,
+  statSync,
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
+import { dirname, join, posix, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
@@ -30,8 +31,19 @@ function fail(message) {
   process.exit(1);
 }
 
+function walkFiles(dir) {
+  return readdirSync(dir).flatMap((name) => {
+    const full = join(dir, name);
+    return statSync(full).isDirectory() ? walkFiles(full) : [full];
+  });
+}
+
 function run(command, args, cwd) {
-  const result = spawnSync(command, args, { cwd, encoding: "utf8" });
+  const result = spawnSync(command, args, {
+    cwd,
+    encoding: "utf8",
+    env: { ...process.env, COPYFILE_DISABLE: "1" },
+  });
   if (result.status !== 0) {
     fail(
       `${command} ${args.join(" ")} failed:\n${result.stderr || result.stdout}`,
@@ -87,7 +99,14 @@ for (const file of readdirSync(output)) {
     }
 
     writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`);
-    run("tar", ["-czf", tarball, "-C", stage, "package"], root);
+    const files = walkFiles(join(stage, "package"))
+      .filter((entry) => statSync(entry).isFile())
+      .map((entry) => relative(stage, entry).split(sep).join(posix.sep))
+      .sort();
+    const listFile = join(stage, ".tar-files");
+    writeFileSync(listFile, `${files.join("\n")}\n`);
+    rmSync(tarball, { force: true });
+    run("tar", ["-czf", tarball, "-C", stage, "-T", listFile], root);
     console.log(`packed ${file} (devDependencies stripped)`);
   } finally {
     rmSync(stage, { recursive: true, force: true });

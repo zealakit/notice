@@ -1,6 +1,6 @@
 {
   "name": "@zealakit/notice-nextjs-example",
-  "version": "1.0.0-beta.1",
+  "version": "1.0.0-beta.2",
   "private": true,
   "description": "Next.js App Router SSR/hydration smoke test for @zealakit/notice-react.",
   "type": "module",

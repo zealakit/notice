@@ -15,7 +15,7 @@
     "react-component",
     "a11y"
   ],
-  "version": "1.0.0-beta.1",
+  "version": "1.0.0-beta.2",
   "author": "nqhed - Huy Ed. Nguyen",
   "license": "MIT",
   "type": "module",
