@@ -5,10 +5,10 @@ Headless, accessible Toast, Alert, Banner, and screen-reader announcements for V
 ## Install
 
 ```bash
-npm install @zealakit/notice-vue
+npm install @zealakit/notice @zealakit/notice-vue @zealakit/ui-engine
 ```
 
-Peer dependency: `vue` `^3.5.2` (3.5.0 and 3.5.1 cannot type-check the published declarations). `@zealakit/notice-core` is bundled inside the adapter; never install or import it.
+Peer dependency: `vue` `^3.5.2` (3.5.0 and 3.5.1 cannot type-check the published declarations). `@zealakit/notice` and `@zealakit/ui-engine` are required peer dependencies.
 
 ## Import
 
@@ -36,7 +36,7 @@ import {
 - Give every `Toast.Action` an `alt-text`; screen readers announce it with the toast.
 - Style with `data-*` attributes and `--notice-*` variables. There are no style props and no classes.
 - Persistent toasts need `:duration="Infinity"`; keep them dismissible unless the alert is blocking.
-- Never import `@zealakit/notice-core`. The adapter re-exports everything you need.
+- Import framework primitives from `@zealakit/notice-vue` (or headless core APIs directly from `@zealakit/notice`).
 
 ## ToastRegion
 

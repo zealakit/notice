@@ -13,7 +13,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
-const CORE = "@zealakit/notice-core";
+const CORE = "@zealakit/notice";
 
 /** Deterministic text big enough that gzip clearly passes the 1 KB tolerance. */
 function bulk(length) {
@@ -55,9 +55,12 @@ function runCheck(files) {
   }
 }
 
-test("[X31] Core growth fails although Core is private and never published", () => {
+test("[X31] Core growth fails size regression check", () => {
   const result = runCheck({
-    "packages/core/package.json": JSON.stringify({ name: CORE, private: true }),
+    "packages/core/package.json": JSON.stringify({
+      name: CORE,
+      private: false,
+    }),
     "packages/core/dist/index.js": `export const data = ${JSON.stringify(bulk(12_000))};\n`,
     "size-baseline.json": JSON.stringify({ packages: { [CORE]: { gzip: 0 } } }),
   });

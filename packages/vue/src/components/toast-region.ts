@@ -6,7 +6,7 @@ import {
   type ToastStore,
   type SwipeDirection,
   type AnimationSetting,
-} from "@zealakit/notice-core";
+} from "@zealakit/notice";
 import {
   type Component,
   defineComponent,

@@ -7,7 +7,7 @@ import type {
   ToastRecord,
   ToastRegionOptions,
   ToastStore,
-} from "@zealakit/notice-core";
+} from "@zealakit/notice";
 import type { Snippet } from "svelte";
 import type {
   HTMLAttributes,

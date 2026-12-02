@@ -14,11 +14,10 @@ Style mọi part bằng thuộc tính `data-*` và biến `--notice-*` trong [b�
 ## Install
 
 ```bash
-npm install @zealakit/notice-vanilla
-npm install @zealakit/ui-engine   # peer
+pnpm add @zealakit/notice @zealakit/notice-vanilla @zealakit/ui-engine
 ```
 
-Không có peer dependency. `@zealakit/notice-core` được đóng gói trong package này; không cài riêng. Chỉ ESM.
+Peer dependency: `@zealakit/notice` và `@zealakit/ui-engine`. Chỉ ESM.
 
 ## Public API
 

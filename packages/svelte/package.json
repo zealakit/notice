@@ -47,14 +47,14 @@
     },
     "./package.json": "./package.json"
   },
-  "dependencies": {
-    "@zealakit/notice-core": "workspace:^"
-  },
+  "dependencies": {},
   "peerDependencies": {
+    "@zealakit/notice": "workspace:^",
     "svelte": "^5.26.0",
     "@zealakit/ui-engine": "^1.0.0-beta.1"
   },
   "devDependencies": {
+    "@zealakit/notice": "workspace:^",
     "@sveltejs/package": "^3.0.2",
     "axe-core": "^4.14.1",
     "happy-dom": "^21.0.4",

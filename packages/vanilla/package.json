@@ -45,10 +45,13 @@
     },
     "./package.json": "./package.json"
   },
-  "dependencies": {
-    "@zealakit/notice-core": "workspace:^"
+  "dependencies": {},
+  "peerDependencies": {
+    "@zealakit/notice": "workspace:^",
+    "@zealakit/ui-engine": "^1.0.0-beta.1"
   },
   "devDependencies": {
+    "@zealakit/notice": "workspace:^",
     "axe-core": "^4.14.1",
     "happy-dom": "^21.0.4",
     "@zealakit/ui-engine": "^1.0.0-beta.1"
@@ -67,8 +70,5 @@
   "types": "./dist/index.d.ts",
   "publishConfig": {
     "access": "public"
-  },
-  "peerDependencies": {
-    "@zealakit/ui-engine": "^1.0.0-beta.1"
   }
 }

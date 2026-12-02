@@ -5,7 +5,7 @@ import type {
   ToastRecord,
   ToastRegionController,
   ToastRegionState,
-} from "@zealakit/notice-core";
+} from "@zealakit/notice";
 import { getContext, setContext } from "svelte";
 import type { NoticeContent } from "./types.js";
 

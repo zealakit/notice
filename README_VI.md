@@ -6,7 +6,7 @@
 
 Bộ primitive Toast, Alert và Banner headless, có accessibility cho Vanilla TypeScript, React, Vue và Svelte. Notice quản lý state, timer, focus và announcer; bạn quyết định mọi pixel.
 
-- **Core** — kernel nội bộ cho store, timer, announcer và prop getter, được đóng gói vào từng adapter và không bao giờ được publish riêng.
+- **Core (`@zealakit/notice`)** — kernel công khai, độc lập framework cho store, timer, announcer và prop getter dùng chung giữa các adapter.
 - **Adapter** — controller Vanilla, compound component React, component render-function Vue và part Svelte 5.
 - **An toàn cho screen reader** — một announcer cấp trang; warning và error được thông báo assertive.
 - **An toàn SSR** — import package không bao giờ chạm browser global, và server snapshot luôn rỗng.
@@ -18,13 +18,13 @@ Bộ primitive Toast, Alert và Banner headless, có accessibility cho Vanilla T
 
 | Package | Framework/Runtime | Tài liệu |
 | --- | --- | --- |
-| `@zealakit/notice-core` | Kernel nội bộ (đóng gói, không có trên npm) | [README](https://github.com/zealakit/notice/blob/main/packages/core/README.md) |
+| `@zealakit/notice` | Core headless (độc lập framework) | [README](https://github.com/zealakit/notice/blob/main/packages/core/README.md) |
 | `@zealakit/notice-vanilla` | Vanilla JS / TS | [README](https://github.com/zealakit/notice/blob/main/packages/vanilla/README.md) |
 | `@zealakit/notice-react` | React 18 / 19 | [README](https://github.com/zealakit/notice/blob/main/packages/react/README.md) |
 | `@zealakit/notice-vue` | Vue 3.5+ | [README](https://github.com/zealakit/notice/blob/main/packages/vue/README.md) |
 | `@zealakit/notice-svelte` | Svelte 5 | [README](https://github.com/zealakit/notice/blob/main/packages/svelte/README.md) |
 
-Cài một adapter cho framework của bạn. Mỗi adapter đóng gói `@zealakit/notice-core` — package không được publish lên npm — nên bạn không bao giờ cài hay import trực tiếp.
+Cài `@zealakit/notice`, `@zealakit/ui-engine` và một adapter cho framework của bạn (ví dụ `pnpm add @zealakit/notice @zealakit/notice-react @zealakit/ui-engine`), hoặc cài trực tiếp `@zealakit/notice` và `@zealakit/ui-engine` để dùng headless (`pnpm add @zealakit/notice @zealakit/ui-engine`).
 
 ## Features
 
@@ -41,8 +41,7 @@ Cài một adapter cho framework của bạn. Mỗi adapter đóng gói `@zealak
 ### Vanilla
 
 ```bash
-npm install @zealakit/notice-vanilla
-npm install @zealakit/ui-engine   # peer
+pnpm add @zealakit/notice @zealakit/notice-vanilla @zealakit/ui-engine
 ```
 
 ```ts
@@ -59,8 +58,7 @@ region.destroy();
 ### React
 
 ```bash
-npm install @zealakit/notice-react
-npm install @zealakit/ui-engine   # peer
+pnpm add @zealakit/notice @zealakit/notice-react @zealakit/ui-engine
 ```
 
 ```tsx
@@ -81,8 +79,7 @@ export function App() {
 ### Vue
 
 ```bash
-npm install @zealakit/notice-vue
-npm install @zealakit/ui-engine   # peer
+pnpm add @zealakit/notice @zealakit/notice-vue @zealakit/ui-engine
 ```
 
 ```vue
@@ -99,8 +96,7 @@ import { ToastRegion, toast } from "@zealakit/notice-vue";
 ### Svelte
 
 ```bash
-npm install @zealakit/notice-svelte
-npm install @zealakit/ui-engine   # peer
+pnpm add @zealakit/notice @zealakit/notice-svelte @zealakit/ui-engine
 ```
 
 ```svelte

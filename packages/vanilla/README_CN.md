@@ -14,11 +14,10 @@
 ## Install
 
 ```bash
-npm install @zealakit/notice-vanilla
-npm install @zealakit/ui-engine   # peer
+pnpm add @zealakit/notice @zealakit/notice-vanilla @zealakit/ui-engine
 ```
 
-没有 peer 依赖。`@zealakit/notice-core` 已打包在此包内；不要单独安装。仅支持 ESM。
+Peer 依赖：`@zealakit/notice` 和 `@zealakit/ui-engine`。仅支持 ESM。
 
 ## Public API
 

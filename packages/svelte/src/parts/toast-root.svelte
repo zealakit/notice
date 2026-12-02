@@ -1,5 +1,5 @@
 <script lang="ts">
-import type { ToastId, ToastRecord } from "@zealakit/notice-core";
+import type { ToastId, ToastRecord } from "@zealakit/notice";
 import { mergeSvelteProps } from "../normalize-props.js";
 import { getRegionContext, setItemContext } from "./context.js";
 import type { NoticeContent, ToastRootProps } from "./types.js";

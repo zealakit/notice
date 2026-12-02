@@ -8,7 +8,7 @@ import {
 } from "./toast-parts.js";
 import { ToastRoot } from "./toast-root.js";
 import { useToastItem } from "./context.js";
-import type { ToastRecord } from "@zealakit/notice-core";
+import type { ToastRecord } from "@zealakit/notice";
 import type { ReactNode } from "react";
 
 /**

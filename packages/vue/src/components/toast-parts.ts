@@ -1,4 +1,4 @@
-import type { ToastId, ToastRecord } from "@zealakit/notice-core";
+import type { ToastId, ToastRecord } from "@zealakit/notice";
 import {
   type Component,
   defineComponent,

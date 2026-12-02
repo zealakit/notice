@@ -1,4 +1,4 @@
-import type { ElementProps } from "@zealakit/notice-core";
+import type { ElementProps } from "@zealakit/notice";
 import { normalizeClass, normalizeStyle } from "vue";
 
 type VueRef = (element: HTMLElement | null) => void;

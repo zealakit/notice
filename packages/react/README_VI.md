@@ -14,11 +14,10 @@ Style mọi part bằng thuộc tính `data-*` và biến `--notice-*` trong [b�
 ## Install
 
 ```bash
-npm install @zealakit/notice-react
-npm install @zealakit/ui-engine   # peer
+pnpm add @zealakit/notice @zealakit/notice-react @zealakit/ui-engine
 ```
 
-Peer dependency: `react` và `react-dom` `^18.0.0 || ^19.0.0`. `@zealakit/notice-core` được đóng gói trong package này; không cài riêng.
+Peer dependency: `@zealakit/notice`, `@zealakit/ui-engine`, `react` và `react-dom` `^18.0.0 || ^19.0.0`.
 
 ## Import
 

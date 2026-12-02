@@ -3,7 +3,7 @@ import {
   createRegionController,
   type ToastRecord,
   type ToastRegionOptions,
-} from "@zealakit/notice-core";
+} from "@zealakit/notice";
 import { mergeSvelteProps } from "../normalize-props.js";
 import { optionsEqual, reactiveState } from "../state/reactive.js";
 import { setRegionContext } from "./context.js";

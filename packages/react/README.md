@@ -14,11 +14,10 @@ Style every part with the `data-*` attributes and `--notice-*` variables in the 
 ## Install
 
 ```bash
-npm install @zealakit/notice-react
-npm install @zealakit/ui-engine   # peer
+pnpm add @zealakit/notice @zealakit/notice-react @zealakit/ui-engine
 ```
 
-Peer dependencies: `react` and `react-dom` `^18.0.0 || ^19.0.0`. `@zealakit/notice-core` is bundled inside this package; do not install it.
+Peer dependencies: `@zealakit/notice`, `@zealakit/ui-engine`, `react`, and `react-dom` `^18.0.0 || ^19.0.0`.
 
 ## Import
 

@@ -1,4 +1,4 @@
-import { createLazyToast, type ToastFn } from "@zealakit/notice-core";
+import { createLazyToast, type ToastFn } from "@zealakit/notice";
 import type { ToastContent } from "./toast-region.js";
 
 /** The imperative API over the page-wide default store. */
@@ -8,7 +8,7 @@ export {
   announce,
   createToastStore,
   getDefaultToastStore,
-} from "@zealakit/notice-core";
+} from "@zealakit/notice";
 export type {
   AnimationConfig,
   AnimationEasing,
@@ -31,7 +31,7 @@ export type {
   ToastStore,
   ToastStoreOptions,
   ToastUpdate,
-} from "@zealakit/notice-core";
+} from "@zealakit/notice";
 export { applyProps } from "./apply-props.js";
 export { type AlertOptions, createAlert } from "./alert.js";
 export { type BannerOptions, createBanner } from "./banner.js";

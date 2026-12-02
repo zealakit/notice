@@ -2,7 +2,7 @@
 
 Zealakit Notice is a **pnpm monorepo** of headless, accessible notification primitives —
 **Toast**, **Alert**, **Banner** and screen-reader **Announcer** — for Vanilla TypeScript, React,
-Vue, and Svelte. There is one shared runtime kernel (`@zealakit/notice-core`); adapters are thin
+Vue, and Svelte. There is one shared runtime kernel (`@zealakit/notice`); adapters are thin
 and idiomatic to their framework.
 
 This file is the root agent guidance. `.agents/` is the single source of truth for
@@ -23,7 +23,7 @@ adding support for another source tree; keep hard rules here.
 
 | Area | Path | Package |
 | --- | --- | --- |
-| Internal framework-agnostic kernel | `packages/core/` | `@zealakit/notice-core` |
+| Internal framework-agnostic kernel | `packages/core/` | `@zealakit/notice` |
 | Imperative DOM adapter | `packages/vanilla/` | `@zealakit/notice-vanilla` |
 | React adapter | `packages/react/` | `@zealakit/notice-react` |
 | Vue adapter | `packages/vue/` | `@zealakit/notice-vue` |
@@ -114,7 +114,7 @@ pnpm monitor      # dependency dashboard at http://127.0.0.1:4177
   cannot fit, raise it with the maintainer instead of raising the budget.
 - **Public packaging:** only the four adapters are published to npm. Core is `"private": true`
   and never published: `scripts/bundle-core.mjs` copies the built Core into each adapter
-  tarball (`dist/vendor/core/`), rewrites `@zealakit/notice-core` imports to relative paths,
+  tarball (`dist/vendor/core/`), rewrites `@zealakit/notice` imports to relative paths,
   and removes the Core dependency (Core has no runtime dependencies). Never document Core as an
   install or configuration entry point.
 - **Documentation:** there is intentionally no `docs/` folder and no separate docs app. Product

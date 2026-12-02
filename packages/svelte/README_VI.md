@@ -14,11 +14,10 @@ Style mọi part bằng thuộc tính `data-*` và biến `--notice-*` trong [b�
 ## Install
 
 ```bash
-npm install @zealakit/notice-svelte
-npm install @zealakit/ui-engine   # peer
+pnpm add @zealakit/notice @zealakit/notice-svelte @zealakit/ui-engine
 ```
 
-Peer dependency: `svelte` `^5.26.0` (các bản 5.x cũ hơn lỗi khi render `Alert.Root` phía server). Package chỉ dùng Svelte 5 runes và snippet. `@zealakit/notice-core` được đóng gói trong package này; không cài riêng.
+Peer dependency: `@zealakit/notice`, `@zealakit/ui-engine` và `svelte` `^5.26.0` (các bản 5.x cũ hơn lỗi khi render `Alert.Root` phía server). Package chỉ dùng Svelte 5 runes và snippet.
 
 ## Import
 

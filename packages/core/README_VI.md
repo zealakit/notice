@@ -1,15 +1,21 @@
-# @zealakit/notice-core
+# @zealakit/notice
 
 [English](https://github.com/zealakit/notice/blob/main/packages/core/README.md) | [Tiếng Việt](https://github.com/zealakit/notice/blob/main/packages/core/README_VI.md) | [中文](https://github.com/zealakit/notice/blob/main/packages/core/README_CN.md)
 
 ![Zealakit Notice cover](https://github.com/zealakit/notice/blob/main/assets/images/notice-cover.jpg?raw=true)
 
-Riêng tư — được đóng gói vào từng adapter, không bao giờ được cài trực tiếp. Core là kernel độc lập framework đứng sau `@zealakit/notice-vanilla`, `@zealakit/notice-react`, `@zealakit/notice-vue` và `@zealakit/notice-svelte`. Kernel không có runtime dependency, không import framework và không kèm CSS.
+Kernel công khai, độc lập framework đứng sau `@zealakit/notice-vanilla`, `@zealakit/notice-react`, `@zealakit/notice-vue` và `@zealakit/notice-svelte`. Kernel không có runtime dependency, peer-depend vào `@zealakit/ui-engine`, không import framework và không kèm CSS.
 
 Core sở hữu mọi hành vi không thuộc lifecycle của framework: toast store, timer, nguồn pause, imperative API, announcer, controller region và dismissible, bộ từ vựng `data-*` và animation runner. Adapter chuyển các dictionary prop do Core trả về thành idiom render của framework.
 
 > **Note**
 > Notice là bộ primitive thông báo headless, tập trung: Toast, Alert và Banner. Không kèm CSS và không render markup có kiểu dáng; mọi phần đều phơi bày thuộc tính `data-*` và biến CSS để bạn tự style. Snackbar có hàng đợi xuyên tab, thông báo push/OS và notification center chưa được triển khai.
+
+## Install
+
+```bash
+pnpm add @zealakit/notice @zealakit/ui-engine
+```
 
 ## Modules
 

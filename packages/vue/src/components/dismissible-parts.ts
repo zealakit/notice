@@ -7,7 +7,7 @@ import {
   type NoticeIntent,
   type NoticePoliteness,
   warnOnce,
-} from "@zealakit/notice-core";
+} from "@zealakit/notice";
 import {
   type Component,
   defineComponent,

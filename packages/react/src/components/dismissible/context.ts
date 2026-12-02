@@ -1,6 +1,6 @@
 "use client";
 
-import type { DismissibleController } from "@zealakit/notice-core";
+import type { DismissibleController } from "@zealakit/notice";
 import { createContext, useContext } from "react";
 import { useExternalState } from "../../hooks/use-external-state.js";
 

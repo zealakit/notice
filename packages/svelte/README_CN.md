@@ -14,11 +14,10 @@
 ## Install
 
 ```bash
-npm install @zealakit/notice-svelte
-npm install @zealakit/ui-engine   # peer
+pnpm add @zealakit/notice @zealakit/notice-svelte @zealakit/ui-engine
 ```
 
-Peer 依赖：`svelte` `^5.26.0`（更早的 5.x 版本无法在服务端渲染 `Alert.Root`）。包只使用 Svelte 5 runes 和 snippet。`@zealakit/notice-core` 已打包在此包内；不要单独安装。
+Peer 依赖：`@zealakit/notice`、`@zealakit/ui-engine` 和 `svelte` `^5.26.0`（更早的 5.x 版本无法在服务端渲染 `Alert.Root`）。包只使用 Svelte 5 runes 和 snippet。
 
 ## Import
 

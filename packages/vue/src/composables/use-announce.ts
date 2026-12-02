@@ -1,4 +1,4 @@
-import { type AnnounceOptions, announce } from "@zealakit/notice-core";
+import { type AnnounceOptions, announce } from "@zealakit/notice";
 import { getCurrentScope, onScopeDispose } from "vue";
 
 /**

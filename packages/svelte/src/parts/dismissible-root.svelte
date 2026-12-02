@@ -4,7 +4,7 @@ import {
   type DismissibleChangeReason,
   type DismissibleOptions,
   warnOnce,
-} from "@zealakit/notice-core";
+} from "@zealakit/notice";
 import { untrack } from "svelte";
 import { mergeSvelteProps } from "../normalize-props.js";
 import { optionsEqual, reactiveState } from "../state/reactive.js";

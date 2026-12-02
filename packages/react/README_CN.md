@@ -14,11 +14,10 @@
 ## Install
 
 ```bash
-npm install @zealakit/notice-react
-npm install @zealakit/ui-engine   # peer
+pnpm add @zealakit/notice @zealakit/notice-react @zealakit/ui-engine
 ```
 
-Peer 依赖：`react` 和 `react-dom` `^18.0.0 || ^19.0.0`。`@zealakit/notice-core` 已打包在此包内；不要单独安装。
+Peer 依赖：`@zealakit/notice`、`@zealakit/ui-engine`、`react` 和 `react-dom` `^18.0.0 || ^19.0.0`。
 
 ## Import
 

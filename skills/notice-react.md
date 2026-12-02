@@ -5,10 +5,10 @@ Headless, accessible Toast, Alert, Banner, and screen-reader announcements for R
 ## Install
 
 ```bash
-npm install @zealakit/notice-react
+npm install @zealakit/notice @zealakit/notice-react @zealakit/ui-engine
 ```
 
-Peer dependencies: `react` and `react-dom` `^18.0.0 || ^19.0.0`. `@zealakit/notice-core` is bundled inside the adapter; never install or import it.
+Peer dependencies: `react` and `react-dom` `^18.0.0 || ^19.0.0`. `@zealakit/notice` and `@zealakit/ui-engine` are required peer dependencies.
 
 ## Import
 
@@ -35,7 +35,7 @@ import {
 - Give every `Toast.Action` an `altText`; screen readers announce it with the toast.
 - Style with `data-*` attributes and `--notice-*` variables. There are no style props and no classes.
 - Persistent toasts need `duration: Infinity`; keep them `dismissible` unless the alert is blocking.
-- Never import `@zealakit/notice-core`. Adapters re-export everything you need.
+- Import framework primitives from `@zealakit/notice-react` (or headless core APIs directly from `@zealakit/notice`).
 
 ## ToastRegion
 

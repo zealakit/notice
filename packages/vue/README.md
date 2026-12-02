@@ -14,11 +14,10 @@ Style every part with the `data-*` attributes and `--notice-*` variables in the 
 ## Install
 
 ```bash
-npm install @zealakit/notice-vue
-npm install @zealakit/ui-engine   # peer
+pnpm add @zealakit/notice @zealakit/notice-vue @zealakit/ui-engine
 ```
 
-Peer dependency: `vue` `^3.5.2` (3.5.0 and 3.5.1 cannot type-check the published declarations). `@zealakit/notice-core` is bundled inside this package; do not install it.
+Peer dependencies: `@zealakit/notice`, `@zealakit/ui-engine`, and `vue` `^3.5.2` (3.5.0 and 3.5.1 cannot type-check the published declarations).
 
 ## Import
 

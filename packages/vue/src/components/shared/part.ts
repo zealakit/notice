@@ -1,4 +1,4 @@
-import type { ElementProps } from "@zealakit/notice-core";
+import type { ElementProps } from "@zealakit/notice";
 import { type Component, h, type VNodeArrayChildren } from "vue";
 import { useElementRef } from "../../composables/use-element-ref.js";
 import { mergeVueProps } from "../../normalize-props.js";

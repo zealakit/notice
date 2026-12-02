@@ -3,7 +3,7 @@ import {
   type DismissibleController,
   type DismissibleOptions,
   type ElementProps,
-} from "@zealakit/notice-core";
+} from "@zealakit/notice";
 import { applyProps } from "./apply-props.js";
 
 export type DismissibleElements = {

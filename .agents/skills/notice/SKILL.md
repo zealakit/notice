@@ -15,7 +15,7 @@ Read `.agents/AGENTS.md` first. Keep this file compact; add separate skills only
 ```text
 vanilla ─┐
 react ───┤
-vue ─────┼──> @zealakit/notice-core
+vue ─────┼──> @zealakit/notice
 svelte ──┘
 
 examples/* -> adapters
@@ -176,7 +176,7 @@ pnpm check
 - Preflight: `pnpm install --frozen-lockfile`, `pnpm clean`, `pnpm check`, `pnpm readme:check`,
   build every example, then `pnpm pack:packages` (tarballs in `artifacts/`, no publish).
 - Inspect each adapter tarball: only `package.json`, `README*.md`, `LICENSE`, and `dist/**`
-  (including `dist/vendor/core/**`); no `workspace:` and no `@zealakit/notice-core` outside the
+  (including `dist/vendor/core/**`); no `workspace:` and no `@zealakit/notice` outside the
   vendor folder; `main`/`module`/`types`/`exports` point into `dist`; no sources, tests, source
   maps, absolute paths, or credentials.
 - Keep `CHANGELOG.md` current per release; a prerelease version publishes under `--tag beta`

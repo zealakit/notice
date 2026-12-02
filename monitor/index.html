@@ -998,7 +998,7 @@
           return fromState.join(", ");
         }
         return [
-          "@zealakit/notice-core",
+          "@zealakit/notice",
           "@zealakit/notice-vanilla",
           "@zealakit/notice-react",
           "@zealakit/notice-vue",
@@ -1051,7 +1051,7 @@ If proposing a different target than the "Proposed target" column, say why.`;
         const constraintsSection = autoUpgrade
           ? `## Constraints
 - Never modify \`examples/**\` — not source, manifests, or lockfile entries.
-- Never add React/Vue/Svelte imports to \`@zealakit/notice-core\`, and never make an adapter import another adapter.
+- Never add React/Vue/Svelte imports to \`@zealakit/notice\`, and never make an adapter import another adapter.
 - Preserve intentional peerDependency ranges that are broader than pinned devDependencies; upgrade the pinned devDependencies first and widen peers only when a real compatibility change requires it.
 - Do not commit, push, tag, or publish anything.
 - Do not change the \`packageManager\` field unless the user asks.
@@ -1063,7 +1063,7 @@ If proposing a different target than the "Proposed target" column, say why.`;
 - Never modify examples/**
 - Prefer patch/minor over major unless the user explicitly wants a major bump
 - Preserve intentional peerDependency ranges that are broader than pinned devDependencies
-- Keep \`@zealakit/notice-core\` free of React/Vue/Svelte imports and keep the dependency graph acyclic
+- Keep \`@zealakit/notice\` free of React/Vue/Svelte imports and keep the dependency graph acyclic
 - Do not automatically apply upgrades or execute commands unless the user explicitly asks after reviewing your recommendation`;
 
         return `You are a senior monorepo dependency-upgrade engineer working on the Zealakit Notice repository.
@@ -1071,7 +1071,7 @@ If proposing a different target than the "Proposed target" column, say why.`;
 ## Context
 - Repository: zealakit-notice — pnpm monorepo of headless notification primitives (framework-agnostic core plus vanilla, React, Vue, and Svelte adapters).
 - Published packages: ${publishedPackageList()}.
-- Architecture: \`@zealakit/notice-core\` is framework-independent; adapters depend on it with \`workspace:*\`. Core must never gain a framework dependency and adapters must never depend on each other.
+- Architecture: \`@zealakit/notice\` is framework-independent; adapters peer-depend on it with \`workspace:^\`. Core must never gain a framework dependency and adapters must never depend on each other.
 - Tooling stack to consider: TypeScript (tsc builds, ESM only, declaration output), Oxc (oxlint + oxfmt), React/Vue/Svelte peers, Astro and Next.js example workspaces, Vite-based examples, and a Vanilla DOM controller with no framework runtime.
 - Scan time: ${generatedAt}
 - Monitor summary (unique deps): total ${summary.total ?? "—"}, outdated ${summary.outdated ?? "—"}, up to date ${summary.upToDate ?? "—"}, registry errors ${summary.errors ?? "—"}.

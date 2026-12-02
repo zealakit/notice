@@ -11,7 +11,9 @@
     "typecheck": "svelte-check --tsconfig ./tsconfig.json"
   },
   "dependencies": {
+    "@zealakit/notice": "workspace:^",
     "@zealakit/notice-svelte": "workspace:*",
+    "@zealakit/ui-engine": "^1.0.0-beta.1",
     "svelte": "^5.41.0"
   },
   "devDependencies": {

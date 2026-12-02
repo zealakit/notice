@@ -1,6 +1,6 @@
 "use client";
 
-import type { ElementProps } from "@zealakit/notice-core";
+import type { ElementProps } from "@zealakit/notice";
 import { createElement, forwardRef, type ReactNode, useMemo } from "react";
 import { mergeReactProps } from "../../normalize-props.js";
 import { composeRefs, Slot } from "../../slot.js";

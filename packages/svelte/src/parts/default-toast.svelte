@@ -1,5 +1,5 @@
 <script lang="ts">
-import type { ToastRecord } from "@zealakit/notice-core";
+import type { ToastRecord } from "@zealakit/notice";
 import ToastAction from "./toast-action.svelte";
 import ToastClose from "./toast-close.svelte";
 import ToastDescription from "./toast-description.svelte";

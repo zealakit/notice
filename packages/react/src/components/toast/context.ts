@@ -1,7 +1,7 @@
 "use client";
 
-import type { ToastRegionController } from "@zealakit/notice-core";
-import type { ToastId, ToastRecord } from "@zealakit/notice-core";
+import type { ToastRegionController } from "@zealakit/notice";
+import type { ToastId, ToastRecord } from "@zealakit/notice";
 import { createContext, type ReactNode, useContext } from "react";
 import { useExternalState } from "../../hooks/use-external-state.js";
 

@@ -1,4 +1,4 @@
-import type { DismissibleOptions } from "@zealakit/notice-core";
+import type { DismissibleOptions } from "@zealakit/notice";
 import {
   createDismissibleInstance,
   type DismissibleElements,

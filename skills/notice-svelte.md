@@ -5,10 +5,10 @@ Headless, accessible Toast, Alert, Banner, and screen-reader announcements for S
 ## Install
 
 ```bash
-npm install @zealakit/notice-svelte
+npm install @zealakit/notice @zealakit/notice-svelte @zealakit/ui-engine
 ```
 
-Peer dependency: `svelte` `^5.26.0` (earlier 5.x releases fail to server-render `Alert.Root`). The package uses runes and snippets only. `@zealakit/notice-core` is bundled inside the adapter; never install or import it.
+Peer dependency: `svelte` `^5.26.0` (earlier 5.x releases fail to server-render `Alert.Root`). The package uses runes and snippets only. `@zealakit/notice` and `@zealakit/ui-engine` are required peer dependencies.
 
 ## Import
 
@@ -35,7 +35,7 @@ Peer dependency: `svelte` `^5.26.0` (earlier 5.x releases fail to server-render 
 - Give every `Toast.Action` an `altText`; screen readers announce it with the toast.
 - Style with `data-*` attributes and `--notice-*` variables. There are no style props and no classes.
 - Persistent toasts need `duration: Infinity`; keep them dismissible unless the alert is blocking.
-- Never import `@zealakit/notice-core`. The adapter re-exports everything you need.
+- Import framework primitives from `@zealakit/notice-svelte` (or headless core APIs directly from `@zealakit/notice`).
 
 ## ToastRegion
 

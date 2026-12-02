@@ -24,6 +24,7 @@ import { fileURLToPath } from "node:url";
 
 const rootDir = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const PACKAGES = ["core", "vanilla", "react", "vue", "svelte"];
+const CORE = "@zealakit/notice";
 const ENGINE = "@zealakit/ui-engine";
 const PUBLIC_SUBPATHS = new Set([
   ENGINE,
@@ -122,7 +123,7 @@ const SOURCE_BANS = [
   { pattern: /\.style\.cssText\s*=/g, code: "NS3", what: "style.cssText sink" },
 ];
 
-// Core is vendored into each adapter tarball, so its imports are the adapter's.
+// Core is a public peer dependency of each adapter; its /internal usage determines adapter expectations if any.
 const coreImportsInternal = walk(path.join(rootDir, "packages", "core", "src"))
   .filter((file) => file.endsWith(".ts"))
   .some((file) => readFileSync(file, "utf8").includes(`${ENGINE}/internal`));
@@ -139,18 +140,16 @@ for (const name of PACKAGES) {
     /\.(ts|tsx|js|svelte|vue)$/.test(file),
   );
   const srcText = srcFiles.map((file) => readFileSync(file, "utf8")).join("\n");
-  // An adapter bundles Core, so it uses the engine through the built output even
-  // though its own source never imports it (spec §2.2, NP5).
   const distText = walk(path.join(packageDir, "dist"))
     .filter((file) => file.endsWith(".js"))
     .map((file) => readFileSync(file, "utf8"))
     .join("\n");
-  // An adapter vendors Core into its tarball, so depending on Core means using
-  // the engine the Core imports (spec §2.2, NP5).
+  // Decision 4 Option A: adapters peer-depend on @zealakit/notice and pass through @zealakit/ui-engine as a peer.
+  const peerCore = manifest.peerDependencies?.[CORE] !== undefined;
   const importsEngine =
     srcText.includes(ENGINE) ||
     /@zealakit\/ui-engine/.test(distText) ||
-    manifest.dependencies?.["@zealakit/notice-core"] !== undefined;
+    peerCore;
 
   // Manifest rules (NS1, spec §2.2).
   if (published && importsEngine) {
@@ -163,8 +162,7 @@ for (const name of PACKAGES) {
     } else {
       const internal =
         srcText.includes(`${ENGINE}/internal`) ||
-        (coreImportsInternal &&
-          manifest.dependencies?.["@zealakit/notice-core"] !== undefined);
+        (coreImportsInternal && peerCore);
       const expected = internal ? "1.0.0-beta.1" : "^1.0.0-beta.1";
       if (peer !== expected) {
         fail(
@@ -196,10 +194,7 @@ for (const name of PACKAGES) {
         "NS1",
         `${name}: lists ${ENGINE} in dependencies; it must be a peer`,
       );
-    } else if (
-      dependency.startsWith("@zealakit/") &&
-      dependency !== "@zealakit/notice-core"
-    ) {
+    } else if (dependency.startsWith("@zealakit/")) {
       fail(
         "NS1",
         `${name}: lists ${dependency} in dependencies; cross-component deps are peers only`,

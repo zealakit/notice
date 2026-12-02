@@ -1,6 +1,6 @@
 "use client";
 
-import type { ToastId, ToastRecord } from "@zealakit/notice-core";
+import type { ToastId, ToastRecord } from "@zealakit/notice";
 import { forwardRef, type ReactNode, useMemo } from "react";
 import { Part } from "../shared/part.js";
 import type { PartProps } from "../shared/types.js";

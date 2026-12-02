@@ -2,7 +2,7 @@ import {
   getDefaultToastStore,
   type ToastStore,
   type ToastStoreSnapshot,
-} from "@zealakit/notice-core";
+} from "@zealakit/notice";
 import type { NoticeContent } from "../parts/types.js";
 import { reactiveState } from "./reactive.js";
 

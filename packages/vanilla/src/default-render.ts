@@ -1,4 +1,4 @@
-import type { ToastRecord } from "@zealakit/notice-core";
+import type { ToastRecord } from "@zealakit/notice";
 import type { ToastContent, ToastRegionRenderParts } from "./toast-region.js";
 
 /** A string becomes text; a node is appended (cloned if it already lives elsewhere). */

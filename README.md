@@ -6,7 +6,7 @@
 
 Headless, accessible Toast, Alert, and Banner primitives for Vanilla TypeScript, React, Vue, and Svelte. Notice owns the state, timers, focus, and announcement wiring; you own every pixel.
 
-- **Core** — an internal store, timer, announcer, and prop-getter kernel, bundled into each adapter and never published on its own.
+- **Core (`@zealakit/notice`)** — a public, framework-independent store, timer, announcer, and prop-getter kernel shared across adapters.
 - **Adapters** — Vanilla controllers, React compound components, Vue render-function components, and Svelte 5 parts.
 - **Screen-reader safe** — one page-level announcer; warnings and errors are announced assertively.
 - **SSR-safe** — importing a package never touches browser globals, and the server snapshot is always empty.
@@ -18,13 +18,13 @@ Headless, accessible Toast, Alert, and Banner primitives for Vanilla TypeScript,
 
 | Package | Framework/Runtime | Documentation |
 | --- | --- | --- |
-| `@zealakit/notice-core` | Internal kernel (bundled, not on npm) | [README](https://github.com/zealakit/notice/blob/main/packages/core/README.md) |
+| `@zealakit/notice` | Headless core (framework-agnostic) | [README](https://github.com/zealakit/notice/blob/main/packages/core/README.md) |
 | `@zealakit/notice-vanilla` | Vanilla JS / TS | [README](https://github.com/zealakit/notice/blob/main/packages/vanilla/README.md) |
 | `@zealakit/notice-react` | React 18 / 19 | [README](https://github.com/zealakit/notice/blob/main/packages/react/README.md) |
 | `@zealakit/notice-vue` | Vue 3.5+ | [README](https://github.com/zealakit/notice/blob/main/packages/vue/README.md) |
 | `@zealakit/notice-svelte` | Svelte 5 | [README](https://github.com/zealakit/notice/blob/main/packages/svelte/README.md) |
 
-Install one adapter for your framework. Each adapter bundles `@zealakit/notice-core`, which is never published to npm, so you never install or import it directly.
+Install `@zealakit/notice`, `@zealakit/ui-engine`, and one adapter for your framework (for example `pnpm add @zealakit/notice @zealakit/notice-react @zealakit/ui-engine`), or install `@zealakit/notice` and `@zealakit/ui-engine` directly for headless usage (`pnpm add @zealakit/notice @zealakit/ui-engine`).
 
 ## Features
 
@@ -41,8 +41,7 @@ Install one adapter for your framework. Each adapter bundles `@zealakit/notice-c
 ### Vanilla
 
 ```bash
-npm install @zealakit/notice-vanilla
-npm install @zealakit/ui-engine   # peer
+pnpm add @zealakit/notice @zealakit/notice-vanilla @zealakit/ui-engine
 ```
 
 ```ts
@@ -59,8 +58,7 @@ region.destroy();
 ### React
 
 ```bash
-npm install @zealakit/notice-react
-npm install @zealakit/ui-engine   # peer
+pnpm add @zealakit/notice @zealakit/notice-react @zealakit/ui-engine
 ```
 
 ```tsx
@@ -81,8 +79,7 @@ export function App() {
 ### Vue
 
 ```bash
-npm install @zealakit/notice-vue
-npm install @zealakit/ui-engine   # peer
+pnpm add @zealakit/notice @zealakit/notice-vue @zealakit/ui-engine
 ```
 
 ```vue
@@ -99,8 +96,7 @@ import { ToastRegion, toast } from "@zealakit/notice-vue";
 ### Svelte
 
 ```bash
-npm install @zealakit/notice-svelte
-npm install @zealakit/ui-engine   # peer
+pnpm add @zealakit/notice @zealakit/notice-svelte @zealakit/ui-engine
 ```
 
 ```svelte

@@ -1,5 +1,5 @@
 <script lang="ts">
-import type { ElementProps } from "@zealakit/notice-core";
+import type { ElementProps } from "@zealakit/notice";
 import { untrack } from "svelte";
 import { mergeSvelteProps } from "../normalize-props.js";
 import { getItemContext, getRegionContext } from "./context.js";

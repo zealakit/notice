@@ -5,7 +5,7 @@ import type {
   ToastRecord,
   ToastRegionController,
   ToastRegionState,
-} from "@zealakit/notice-core";
+} from "@zealakit/notice";
 import type { InjectionKey, ShallowRef } from "vue";
 import type { NoticeContent } from "./shared/content.js";
 

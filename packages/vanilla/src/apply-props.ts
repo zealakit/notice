@@ -1,4 +1,4 @@
-import type { ElementProps } from "@zealakit/notice-core";
+import type { ElementProps } from "@zealakit/notice";
 
 type Handler = (event: never) => void;
 

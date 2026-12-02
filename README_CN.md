@@ -6,7 +6,7 @@
 
 面向 Vanilla TypeScript、React、Vue 和 Svelte 的无头、可访问的 Toast、Alert 和 Banner 原语。Notice 负责状态、计时器、焦点和播报接线；每个像素由你掌控。
 
-- **Core** — 内部内核，提供 store、计时器、播报器和属性 getter，打包进每个适配器，绝不单独发布。
+- **Core（`@zealakit/notice`）** — 公开的、框架无关的 store、计时器、播报器和属性 getter 内核，由各适配器共享。
 - **适配器** — Vanilla 控制器、React 复合组件、Vue 渲染函数组件和 Svelte 5 部件。
 - **对屏幕阅读器友好** — 全页只有一个播报器；warning 和 error 以 assertive 播报。
 - **SSR 安全** — 导入包时绝不触碰浏览器全局对象，服务端快照始终为空。
@@ -18,13 +18,13 @@
 
 | Package | Framework/Runtime | 文档 |
 | --- | --- | --- |
-| `@zealakit/notice-core` | 内部内核（打包分发，不在 npm 上） | [README](https://github.com/zealakit/notice/blob/main/packages/core/README.md) |
+| `@zealakit/notice` | 无头内核（框架无关） | [README](https://github.com/zealakit/notice/blob/main/packages/core/README.md) |
 | `@zealakit/notice-vanilla` | Vanilla JS / TS | [README](https://github.com/zealakit/notice/blob/main/packages/vanilla/README.md) |
 | `@zealakit/notice-react` | React 18 / 19 | [README](https://github.com/zealakit/notice/blob/main/packages/react/README.md) |
 | `@zealakit/notice-vue` | Vue 3.5+ | [README](https://github.com/zealakit/notice/blob/main/packages/vue/README.md) |
 | `@zealakit/notice-svelte` | Svelte 5 | [README](https://github.com/zealakit/notice/blob/main/packages/svelte/README.md) |
 
-为你的框架安装一个适配器。每个适配器都内置 `@zealakit/notice-core`（不会发布到 npm），因此你无需安装或直接导入它。
+安装 `@zealakit/notice`、`@zealakit/ui-engine` 以及你所用框架的适配器（例如 `pnpm add @zealakit/notice @zealakit/notice-react @zealakit/ui-engine`），或者直接安装 `@zealakit/notice` 和 `@zealakit/ui-engine` 进行无头使用（`pnpm add @zealakit/notice @zealakit/ui-engine`）。
 
 ## Features
 
@@ -41,8 +41,7 @@
 ### Vanilla
 
 ```bash
-npm install @zealakit/notice-vanilla
-npm install @zealakit/ui-engine   # peer
+pnpm add @zealakit/notice @zealakit/notice-vanilla @zealakit/ui-engine
 ```
 
 ```ts
@@ -59,8 +58,7 @@ region.destroy();
 ### React
 
 ```bash
-npm install @zealakit/notice-react
-npm install @zealakit/ui-engine   # peer
+pnpm add @zealakit/notice @zealakit/notice-react @zealakit/ui-engine
 ```
 
 ```tsx
@@ -81,8 +79,7 @@ export function App() {
 ### Vue
 
 ```bash
-npm install @zealakit/notice-vue
-npm install @zealakit/ui-engine   # peer
+pnpm add @zealakit/notice @zealakit/notice-vue @zealakit/ui-engine
 ```
 
 ```vue
@@ -99,8 +96,7 @@ import { ToastRegion, toast } from "@zealakit/notice-vue";
 ### Svelte
 
 ```bash
-npm install @zealakit/notice-svelte
-npm install @zealakit/ui-engine   # peer
+pnpm add @zealakit/notice @zealakit/notice-svelte @zealakit/ui-engine
 ```
 
 ```svelte

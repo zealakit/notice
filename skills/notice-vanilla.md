@@ -5,10 +5,10 @@ Headless, accessible Toast, Alert, Banner, and screen-reader announcements for p
 ## Install
 
 ```bash
-npm install @zealakit/notice-vanilla
+npm install @zealakit/notice @zealakit/notice-vanilla @zealakit/ui-engine
 ```
 
-No peer dependencies. `@zealakit/notice-core` is bundled inside the adapter; never install or import it. ESM only.
+Peer dependencies: `@zealakit/notice` and `@zealakit/ui-engine`. ESM only.
 
 ## Import
 
@@ -34,7 +34,7 @@ import {
 - Style with `data-*` attributes and `--notice-*` variables. There are no style props and no classes.
 - Persistent toasts need `duration: Infinity`; keep them dismissible unless the alert is blocking.
 - Always call `destroy()` and the `applyProps` cleanups when the page or component goes away.
-- Never import `@zealakit/notice-core`. The adapter re-exports everything you need.
+- Import framework primitives from `@zealakit/notice-vanilla` (or headless core APIs directly from `@zealakit/notice`).
 
 ## ToastRegion
 

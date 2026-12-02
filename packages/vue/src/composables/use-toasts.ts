@@ -2,7 +2,7 @@ import {
   getDefaultToastStore,
   type ToastStore,
   type ToastStoreSnapshot,
-} from "@zealakit/notice-core";
+} from "@zealakit/notice";
 import type { ShallowRef } from "vue";
 import type { NoticeContent } from "../components/shared/content.js";
 import { useExternalState } from "./use-external-state.js";

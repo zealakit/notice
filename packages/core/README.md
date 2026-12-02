@@ -1,15 +1,21 @@
-# @zealakit/notice-core
+# @zealakit/notice
 
 [English](https://github.com/zealakit/notice/blob/main/packages/core/README.md) | [Tiếng Việt](https://github.com/zealakit/notice/blob/main/packages/core/README_VI.md) | [中文](https://github.com/zealakit/notice/blob/main/packages/core/README_CN.md)
 
 ![Zealakit Notice cover](https://github.com/zealakit/notice/blob/main/assets/images/notice-cover.jpg?raw=true)
 
-Private — bundled into each adapter, never installed. Core is the framework-independent kernel behind `@zealakit/notice-vanilla`, `@zealakit/notice-react`, `@zealakit/notice-vue`, and `@zealakit/notice-svelte`. It has no runtime dependencies, imports no framework, and ships no CSS.
+Public, framework-independent kernel behind `@zealakit/notice-vanilla`, `@zealakit/notice-react`, `@zealakit/notice-vue`, and `@zealakit/notice-svelte`. It has zero runtime dependencies, peer-depends on `@zealakit/ui-engine`, imports no framework, and ships no CSS.
 
 Core owns every behavior that is not framework lifecycle: the toast store, timers, pause sources, the imperative API, the announcer, the region and dismissible controllers, the `data-*` vocabulary, and the animation runner. Adapters translate the prop dictionaries Core returns into their own rendering idioms.
 
 > **Note**
 > Notice is a focused, headless set of notification primitives: Toast, Alert, and Banner. It ships no CSS and renders no styled markup; every part exposes `data-*` attributes and CSS variables so you style it yourself. Snackbars with queues across tabs, push/OS notifications and notification centers are not implemented.
+
+## Install
+
+```bash
+pnpm add @zealakit/notice @zealakit/ui-engine
+```
 
 ## Modules
 

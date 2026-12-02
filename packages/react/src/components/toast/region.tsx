@@ -5,7 +5,7 @@ import {
   type ToastRecord,
   type ToastRegionOptions,
   type ToastStore,
-} from "@zealakit/notice-core";
+} from "@zealakit/notice";
 import {
   type ComponentPropsWithoutRef,
   forwardRef,

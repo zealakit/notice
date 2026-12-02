@@ -22,18 +22,24 @@ import { fileURLToPath } from "node:url";
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const artifacts = join(root, "artifacts");
 const adapters = ["vanilla", "react", "vue", "svelte"];
+const artifactsList = readdirSync(existsSync(artifacts) ? artifacts : root);
+const coreTarballFile = artifactsList.find(
+  (f) => /^zealakit-notice-\d/.test(f) && f.endsWith(".tgz"),
+);
+const coreTarball = coreTarballFile ? join(artifacts, coreTarballFile) : null;
 const tarballs = adapters.map((name) => {
-  const file = readdirSync(existsSync(artifacts) ? artifacts : root).find(
+  const file = artifactsList.find(
     (f) => f.startsWith(`zealakit-notice-${name}-`) && f.endsWith(".tgz"),
   );
   return file ? join(artifacts, file) : null;
 });
-if (tarballs.some((file) => file === null)) {
+if (!coreTarball || tarballs.some((file) => file === null)) {
   console.error(
     "✗ Packed tarballs not found in artifacts/. Run `pnpm pack:packages` first.",
   );
   process.exit(1);
 }
+const allTarballs = [coreTarball, ...tarballs];
 
 const reactTarball = tarballs[adapters.indexOf("react")];
 
@@ -266,6 +272,8 @@ const runNextConsumer = (dir) => {
       "typescript@5.9",
       "@types/node@22",
       "@types/react@19",
+      "@zealakit/ui-engine@^1.0.0-beta.1",
+      coreTarball,
       reactTarball,
     ],
     dir,
@@ -321,17 +329,37 @@ for (const { name, peers, nextjs } of matrix) {
         "--no-audit",
         "--no-fund",
         "--loglevel=error",
-        ...tarballs,
+        ...allTarballs,
+        "@zealakit/ui-engine@^1.0.0-beta.1",
         ...peers,
         "typescript@5.9",
       ],
       dir,
     );
 
-    if (existsSync(join(dir, "node_modules", "@zealakit", "notice-core"))) {
+    if (!existsSync(join(dir, "node_modules", "@zealakit", "notice"))) {
       fail(
-        "@zealakit/notice-core was installed: Core must be vendored, not a dependency",
+        "@zealakit/notice was not installed in node_modules/@zealakit/notice",
       );
+    }
+    for (const name of adapters) {
+      if (
+        existsSync(
+          join(
+            dir,
+            "node_modules",
+            "@zealakit",
+            `notice-${name}`,
+            "dist",
+            "vendor",
+            "core",
+          ),
+        )
+      ) {
+        fail(
+          `@zealakit/notice-${name} still contains dist/vendor/core; Core must not be vendored`,
+        );
+      }
     }
     writeFileSync(join(dir, "runtime.mjs"), RUNTIME);
     writeFileSync(join(dir, "svelte.mjs"), SVELTE);

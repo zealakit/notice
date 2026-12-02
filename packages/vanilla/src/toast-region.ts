@@ -5,7 +5,7 @@ import {
   type ToastRecord,
   type ToastRegionController,
   type ToastRegionOptions,
-} from "@zealakit/notice-core";
+} from "@zealakit/notice";
 import { applyProps } from "./apply-props.js";
 import { defaultRender } from "./default-render.js";
 

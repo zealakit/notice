@@ -4,7 +4,7 @@ import {
   getDefaultToastStore,
   type ToastStore,
   type ToastStoreSnapshot,
-} from "@zealakit/notice-core";
+} from "@zealakit/notice";
 import type { ReactNode } from "react";
 import { useSyncExternalStore } from "react";
 

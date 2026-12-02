@@ -1,6 +1,6 @@
 {
-  "name": "@zealakit/notice-core",
-  "description": "Internal framework-independent notification kernel: toast store, timers, pause sources, imperative API, announcer, and prop getters. Private: bundled into each adapter package, never published to npm.",
+  "name": "@zealakit/notice",
+  "description": "Framework-independent notification kernel: toast store, timers, pause sources, imperative API, announcer, and prop getters.",
   "keywords": [
     "notice",
     "toast",
@@ -11,7 +11,10 @@
     "zealakit",
     "core"
   ],
-  "private": true,
+  "private": false,
+  "publishConfig": {
+    "access": "public"
+  },
   "version": "1.0.0-beta.1",
   "author": "nqhed - Huy Ed. Nguyen",
   "license": "MIT",
@@ -41,6 +44,10 @@
       "default": "./dist/index.js"
     },
     "./package.json": "./package.json"
+  },
+  "dependencies": {},
+  "peerDependencies": {
+    "@zealakit/ui-engine": "^1.0.0-beta.1"
   },
   "devDependencies": {
     "happy-dom": "^21.0.4",
