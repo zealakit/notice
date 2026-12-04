@@ -126,6 +126,7 @@ await result;
 | `limit` | `number` | `3` | Maximum toasts open at once; an integer ≥ 1. |
 | `overflow` | `"queue" \| "dismiss-oldest"` | `"queue"` | Queue the new toast, or dismiss the oldest open one with reason `limit`. |
 | `duration` | `number` | `5000` | Default auto-dismiss for non-loading toasts; `Infinity` or a finite number > 0. |
+| `maxQueue` | `number` | `100` | Maximum queued toasts when `overflow` is `"queue"`; an integer ≥ 0 or `Infinity`. |
 
 ```ts
 import {

@@ -124,6 +124,7 @@ await result;
 | `limit` | `number` | `3` | 同时打开的最大 toast 数；整数 ≥ 1。 |
 | `overflow` | `"queue" \| "dismiss-oldest"` | `"queue"` | 将新 toast 排队，或以原因 `limit` 关闭最旧的打开 toast。 |
 | `duration` | `number` | `5000` | 非 loading toast 的默认自动关闭时间；`Infinity` 或大于 0 的有限数。 |
+| `maxQueue` | `number` | `100` | `overflow` 为 `"queue"` 时排队的最大 toast 数；整数 ≥ 0 或 `Infinity`。 |
 
 ```ts
 import {

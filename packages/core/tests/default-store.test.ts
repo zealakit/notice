@@ -73,3 +73,25 @@ test("explicit stores work normally without a DOM", () => {
   `);
   assert.deepEqual(JSON.parse(output), { title: "boom", intent: "error" });
 });
+
+test("[TEST-NT-04] direct default-store mutations without a DOM never leak across SSR requests", () => {
+  const output = runWithoutDom(`
+    const s1 = core.getDefaultToastStore();
+    s1.configure({ limit: 99 });
+    s1.add({ id: "req-1", title: "Secret" });
+    const s2 = core.getDefaultToastStore();
+    const globalKey = Symbol.for("@zealakit/notice-core/v1/default-toast-store");
+    console.log(JSON.stringify({
+      sameRef: s1 === s2,
+      toasts: s2.getSnapshot().toasts.length,
+      limit: s2.getOptions().limit,
+      hasGlobal: globalKey in globalThis,
+    }));
+  `);
+  assert.deepEqual(JSON.parse(output), {
+    sameRef: true,
+    toasts: 0,
+    limit: 3,
+    hasGlobal: false,
+  });
+});

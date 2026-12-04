@@ -30,7 +30,7 @@ Cài `@zealakit/notice`, `@zealakit/ui-engine` và một adapter cho framework c
 
 - **`toast()` không cần provider** — gọi `toast.success("Saved")` từ event handler, module hoặc API interceptor. `toast` của mọi adapter ghi vào cùng một store cấp trang.
 - **Một `ToastRegion` cho mỗi store** — landmark có label, hotkey F8, quản lý focus và pause khi hover hoặc focus.
-- **Hàng đợi riêng khi cần** — `createToastStore({ limit, overflow, duration })` cùng region thứ hai cho toast trong widget hoặc modal.
+- **Hàng đợi riêng khi cần** — `createToastStore({ limit, overflow, duration, maxQueue })` cùng region thứ hai cho toast trong widget hoặc modal.
 - **Compound part** — `Toast.*`, `Alert.*` và `Banner.*`, với hiển thị controlled và uncontrolled.
 - **Hợp đồng styling, không phải style** — hook trạng thái `data-*` và biến `--notice-*`; không class, không CSS.
 - **Accessible mặc định** — thông báo polite và assertive, Escape để dismiss, cử chỉ swipe và hỗ trợ reduced motion.

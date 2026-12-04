@@ -164,29 +164,28 @@ pnpm check
 
 ## Release
 
-- All five packages share one version (`1.0.0-beta.1` until plan 10 says otherwise). Vanilla,
-  React, Vue, and Svelte are the only packages on npm. Core is private: adapters keep
-  `workspace:^` in the repository, and `scripts/bundle-core.mjs` (used by
-  `pnpm pack:packages` and the publish script) vendors the built Core into each tarball under
-  `dist/vendor/core/` and rewrites the imports.
+- All five packages share one version and are published to npm (`@zealakit/notice` for Core,
+  plus `@zealakit/notice-{vanilla,react,vue,svelte}`). Adapters keep `workspace:^` for Core in
+  the repository, and `pnpm pack:packages` / `pnpm npm:publish:*` resolve `workspace:` ranges
+  to the published Core version when packing.
 - Shared page state in Core (default store, announcer nodes, id counter) lives on `globalThis`
   via `getGlobalState()`. Add any new page-global state the same way, and bump its version when
   a stored shape changes; `tests/bundled-copies.test.ts` guards this.
 - Peer ranges: React `^18.0.0 || ^19.0.0`, Vue `^3.5.2`, Svelte `^5.26.0` (the first release whose server compiler handles `bind:` with spread props; verified by installing the tarball against 5.20 to 5.57). `pnpm check:consumers` installs the packed tarballs at these floors and at latest (latest also builds a minimal Next.js App Router app against the packed React tarball) and must pass before a release. Needs network.
 - Preflight: `pnpm install --frozen-lockfile`, `pnpm clean`, `pnpm check`, `pnpm readme:check`,
   build every example, then `pnpm pack:packages` (tarballs in `artifacts/`, no publish).
-- Inspect each adapter tarball: only `package.json`, `README*.md`, `LICENSE`, and `dist/**`
-  (including `dist/vendor/core/**`); no `workspace:` and no `@zealakit/notice` outside the
-  vendor folder; `main`/`module`/`types`/`exports` point into `dist`; no sources, tests, source
-  maps, absolute paths, or credentials.
+- Inspect each package tarball: only `package.json`, `README*.md`, `LICENSE`, and `dist/**`;
+  no `workspace:`, `link:`, or `file:` protocols; `main`/`module`/`types`/`exports` point into
+  `dist`; no sources, tests, source maps, absolute paths, or credentials.
 - Keep `CHANGELOG.md` current per release; a prerelease version publishes under `--tag beta`
-  so it never becomes `latest`. Core is never on npm.
-- Validate the adapter tarballs in temporary projects outside the repository. Never validate
+  so it never becomes `latest`.
+- Validate the packed tarballs in temporary projects outside the repository. Never validate
   with `workspace:*` aliases or `packages/*` imports.
 - Publishing is manual and needs explicit authorization: run `pnpm npm:publish:check`, then
-  `pnpm npm:publish:all` (or one adapter command). The script builds and tests Core plus the
-  target adapters, packs and bundles Core into each tarball, inspects it, then publishes only
-  adapters. No CI or automated publishing. Tag `vX.Y.Z` only after preflight and publish.
+  `pnpm npm:publish:all` (or one package command such as `pnpm npm:publish:core`). The script
+  builds and tests Core plus the target packages, packs and inspects each tarball, then
+  publishes Core first followed by the adapters. No CI or automated publishing. Tag `vX.Y.Z`
+  only after preflight and publish.
 
 ## Documentation
 
