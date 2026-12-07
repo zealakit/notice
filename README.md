@@ -30,7 +30,7 @@ Install `@zealakit/notice`, `@zealakit/ui-engine`, and one adapter for your fram
 
 - **Zero-provider `toast()`** — call `toast.success("Saved")` from an event handler, a module, or an API interceptor. Every adapter's `toast` writes to one page-wide store.
 - **One `ToastRegion` per store** — a labelled landmark with an F8 hotkey, focus management, and pause on hover or focus.
-- **Isolated queues when you need them** — `createToastStore({ limit, overflow, duration })` plus a second region for widget- or modal-scoped toasts.
+- **Isolated queues when you need them** — `createToastStore({ limit, overflow, duration, maxQueue })` plus a second region for widget- or modal-scoped toasts.
 - **Compound parts** — `Toast.*`, `Alert.*`, and `Banner.*`, with controlled and uncontrolled visibility.
 - **A styling contract, not styles** — `data-*` state hooks and `--notice-*` variables; no classes and no CSS.
 - **Accessible by default** — polite and assertive announcements, Escape to dismiss, swipe gestures, and reduced-motion support.

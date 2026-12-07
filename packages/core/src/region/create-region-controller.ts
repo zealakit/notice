@@ -436,7 +436,11 @@ export function createRegionController(
       blurred = false;
       update();
     };
-    const detachHotkey = addDocumentHotkey(doc, onKeydown);
+    const detachHotkey = addDocumentHotkey(
+      doc,
+      onKeydown,
+      () => getState().snapshot.toasts.length > 0,
+    );
     // §14: the toast list joins the page's F6 cycle and is visible to
     // `getOwningRegion`, so other packages' shortcuts can see who owns a key.
     engineRegion = engineCreateRegion({ element, label: label() });
@@ -642,6 +646,7 @@ export function createRegionController(
       toastEls.clear();
       idByEl.clear();
       partEls.clear();
+      altTexts.clear();
     },
   };
 

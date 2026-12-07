@@ -105,6 +105,7 @@ test("configure validates and getOptions reflects the result", () => {
     limit: 3,
     overflow: "queue",
     duration: 5000,
+    maxQueue: 100,
   });
   assert.throws(() => store.configure({ limit: 0 }), RangeError);
   assert.throws(() => store.configure({ limit: 1.5 }), RangeError);
@@ -123,4 +124,38 @@ test("a changed default duration only affects later toasts", () => {
   const after = store.add({});
   assert.equal(store.get(before)?.duration, 1000);
   assert.equal(store.get(after)?.duration, 2000);
+});
+
+test("[TEST-NT-02] 1,000-toast synchronous burst is bounded under queue and dismiss-oldest", () => {
+  assert.throws(() => createToastStore({ maxQueue: -1 }), RangeError);
+  assert.throws(() => createToastStore({ maxQueue: 1.5 }), RangeError);
+
+  const queuedStore = createToastStore({
+    limit: 3,
+    overflow: "queue",
+    maxQueue: 20,
+  });
+  queuedStore.connect();
+  for (let i = 0; i < 1000; i += 1) {
+    queuedStore.add({ id: `q-${i}` });
+  }
+  assert.equal(queuedStore.getSnapshot().toasts.length, 3);
+  assert.equal(queuedStore.getSnapshot().queued, 20);
+  queuedStore.destroy();
+
+  const evictStore = createToastStore({
+    limit: 3,
+    overflow: "dismiss-oldest",
+  });
+  evictStore.connect();
+  for (let i = 0; i < 1000; i += 1) {
+    evictStore.add({ id: `d-${i}` });
+  }
+  const snap = evictStore.getSnapshot();
+  assert.ok(
+    snap.toasts.length <= 9,
+    `expected <= 9 toasts (3 open + 6 closing cap), got ${snap.toasts.length}`,
+  );
+  assert.equal(snap.toasts.filter((t) => t.state === "open").length, 3);
+  evictStore.destroy();
 });

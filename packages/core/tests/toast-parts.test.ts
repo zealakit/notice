@@ -1,5 +1,9 @@
 import assert from "node:assert/strict";
 import { afterEach, mock, test } from "node:test";
+import {
+  createToastParts,
+  getToastPartsSizes,
+} from "../dist/toast/toast-parts.js";
 import { resetDom } from "./support/dom.ts";
 import { setup } from "./support/region.ts";
 
@@ -234,4 +238,92 @@ test("Progress reads none for a persistent toast", () => {
   assert.equal(props.attrs["data-timer"], "none");
   assert.deepEqual(props.style, {});
   controller.destroy();
+});
+
+test("[TEST-NT-04] Escape ignores Safari IME keyCode === 229", () => {
+  const { store, controller } = withToast();
+  controller.getToastProps("a").on?.keydown?.({
+    key: "Escape",
+    keyCode: 229,
+    isComposing: false,
+  } as KeyboardEvent);
+  assert.equal(store.get("a")?.state, "open");
+  controller.destroy();
+});
+
+test("[TEST-NT-01] 1,000 sequential toast open/close cycles leave refs and altTexts empty", () => {
+  const memo = new Map<string, unknown>();
+  let currentId = "";
+  const parts = createToastParts({
+    options: () => ({}),
+    paused: () => false,
+    expanded: () => false,
+    record: (id) =>
+      id === currentId
+        ? {
+            id,
+            state: "open",
+            intent: "neutral",
+            title: undefined,
+            description: undefined,
+            action: undefined,
+            meta: undefined,
+            dismissible: true,
+            duration: 5000,
+            politeness: "polite",
+            createdAt: 0,
+            updatedAt: 0,
+            revision: 0,
+            dismissReason: undefined,
+          }
+        : undefined,
+    layout: () => ({ index: 0, count: 1, front: true, height: 40, offset: 0 }),
+    element: () => undefined,
+    timing: () => undefined,
+    hasPart: () => true,
+    registerToast: () => {},
+    registerPart: () => {},
+    setActionAltText: () => {},
+    dismiss: () => {},
+    setSwiping: () => {},
+    refresh: () => memo.clear(),
+    memo: (key, build) => {
+      if (!memo.has(key)) {
+        memo.set(key, build());
+      }
+      return memo.get(key) as never;
+    },
+  });
+
+  const el = document.createElement("li");
+  const titleEl = document.createElement("div");
+  const descEl = document.createElement("div");
+  const actionEl = document.createElement("button");
+
+  for (let i = 0; i < 1000; i += 1) {
+    currentId = `t-${i}`;
+    memo.clear();
+    const toastProps = parts.getToastProps(currentId);
+    const titleProps = parts.getTitleProps(currentId);
+    const descProps = parts.getDescriptionProps(currentId);
+    const actionProps = parts.getActionProps(currentId, { altText: "Undo" });
+
+    toastProps.ref?.(el);
+    titleProps.ref?.(titleEl);
+    descProps.ref?.(descEl);
+    actionProps.ref?.(actionEl);
+
+    // Simulate toast removed from store before DOM unmount
+    currentId = "";
+    titleProps.ref?.(null);
+    descProps.ref?.(null);
+    actionProps.ref?.(null);
+    toastProps.ref?.(null);
+  }
+
+  const sizes = getToastPartsSizes(parts);
+  assert.equal(sizes.refs, 0);
+  assert.equal(sizes.altTexts, 0);
+  assert.equal(sizes.swipes, 0);
+  assert.equal(sizes.trackers, 0);
 });

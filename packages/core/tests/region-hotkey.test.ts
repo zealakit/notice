@@ -75,3 +75,17 @@ test("with no toasts the empty list is still focused", () => {
   assert.equal(document.activeElement, list);
   controller.destroy();
 });
+
+test("[TEST-NT-03] an empty first region does not hijack F8 from an active second region", () => {
+  const first = setup();
+  const second = setup();
+  second.store.add({ id: "active-toast", title: "Hello" });
+  second.toastEl("active-toast");
+
+  const event = dispatchKey(document.body, { key: "F8", code: "F8" });
+  assert.equal(event.defaultPrevented, true);
+  assert.equal(document.activeElement, second.list);
+
+  first.controller.destroy();
+  second.controller.destroy();
+});

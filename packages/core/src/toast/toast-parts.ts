@@ -81,6 +81,25 @@ const rootId = (id: ToastId): string => `notice-toast-${id}`;
 const titleId = (id: ToastId): string => `notice-title-${id}`;
 const descriptionId = (id: ToastId): string => `notice-description-${id}`;
 
+const partSizes = new WeakMap<
+  ToastParts,
+  () => { refs: number; altTexts: number; swipes: number; trackers: number }
+>();
+
+/** Internal inspection helper for leak tests; not part of the public barrel. */
+export function getToastPartsSizes(parts: ToastParts): {
+  refs: number;
+  altTexts: number;
+  swipes: number;
+  trackers: number;
+} {
+  const read = partSizes.get(parts);
+  if (!read) {
+    throw new Error("[notice-core] unknown ToastParts instance");
+  }
+  return read();
+}
+
 export function createToastParts(host: ToastPartsHost): ToastParts {
   const swipes = new Map<ToastId, SwipeState>();
   const trackers = new Map<
@@ -148,7 +167,7 @@ export function createToastParts(host: ToastPartsHost): ToastParts {
     ...extra,
   });
 
-  return {
+  const parts: ToastParts = {
     getToastProps: (id) =>
       host.memo(`toast:${id}`, () => {
         const record = host.record(id);
@@ -195,7 +214,8 @@ export function createToastParts(host: ToastPartsHost): ToastParts {
                 event.key === "Escape" &&
                 record.dismissible &&
                 !event.defaultPrevented &&
-                !event.isComposing
+                !event.isComposing &&
+                event.keyCode !== 229
               ) {
                 host.dismiss(id, "escape");
               }
@@ -208,6 +228,13 @@ export function createToastParts(host: ToastPartsHost): ToastParts {
               swipes.delete(id);
               trackers.delete(id);
               host.setSwiping(swipeActive());
+              if (!host.record(id)) {
+                refs.delete(`toast:${id}`);
+                refs.delete(`title:${id}`);
+                refs.delete(`description:${id}`);
+                refs.delete(`action:${id}`);
+                altTexts.delete(id);
+              }
             }
           }),
         };
@@ -216,19 +243,23 @@ export function createToastParts(host: ToastPartsHost): ToastParts {
     getTitleProps: (id) =>
       host.memo(`title:${id}`, () => ({
         attrs: part(host.record(id), "title", { id: titleId(id) }),
-        ref: ref(
-          `title:${id}`,
-          () => (element) => host.registerPart(id, "title", element),
-        ),
+        ref: ref(`title:${id}`, () => (element) => {
+          host.registerPart(id, "title", element);
+          if (!element && !host.record(id)) {
+            refs.delete(`title:${id}`);
+          }
+        }),
       })),
 
     getDescriptionProps: (id) =>
       host.memo(`description:${id}`, () => ({
         attrs: part(host.record(id), "description", { id: descriptionId(id) }),
-        ref: ref(
-          `description:${id}`,
-          () => (element) => host.registerPart(id, "description", element),
-        ),
+        ref: ref(`description:${id}`, () => (element) => {
+          host.registerPart(id, "description", element);
+          if (!element && !host.record(id)) {
+            refs.delete(`description:${id}`);
+          }
+        }),
       })),
 
     getActionProps(id, { altText }) {
@@ -253,11 +284,13 @@ export function createToastParts(host: ToastPartsHost): ToastParts {
               }
             },
           },
-          ref: ref(
-            `action:${id}`,
-            () => (element) =>
-              host.setActionAltText(id, element ? altTexts.get(id) : undefined),
-          ),
+          ref: ref(`action:${id}`, () => (element) => {
+            host.setActionAltText(id, element ? altTexts.get(id) : undefined);
+            if (!element && !host.record(id)) {
+              altTexts.delete(id);
+              refs.delete(`action:${id}`);
+            }
+          }),
         };
       });
     },
@@ -310,4 +343,13 @@ export function createToastParts(host: ToastPartsHost): ToastParts {
         };
       }),
   };
+
+  partSizes.set(parts, () => ({
+    refs: refs.size,
+    altTexts: altTexts.size,
+    swipes: swipes.size,
+    trackers: trackers.size,
+  }));
+
+  return parts;
 }

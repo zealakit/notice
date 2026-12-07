@@ -22,19 +22,26 @@ export type InternalEntry<T> = {
 /** Insertion order is creation order (promotion moves an entry to the end). */
 export type Entries<T> = Map<ToastId, InternalEntry<T>>;
 
-export function countOpen<T>(entries: Entries<T>): number {
+export function countWithState<T>(
+  entries: Entries<T>,
+  state: "open" | "queued" | "closing",
+): number {
   let count = 0;
   for (const entry of entries.values()) {
-    if (entry.record.state === "open") {
+    if (entry.record.state === state) {
       count += 1;
     }
   }
   return count;
 }
 
+export function countOpen<T>(entries: Entries<T>): number {
+  return countWithState(entries, "open");
+}
+
 export function firstWithState<T>(
   entries: Entries<T>,
-  state: "open" | "queued",
+  state: "open" | "queued" | "closing",
 ): InternalEntry<T> | undefined {
   for (const entry of entries.values()) {
     if (entry.record.state === state) {

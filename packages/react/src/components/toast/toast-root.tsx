@@ -1,7 +1,7 @@
 "use client";
 
 import type { ToastId, ToastRecord } from "@zealakit/notice";
-import { forwardRef, type ReactNode, useMemo } from "react";
+import { forwardRef, memo, type ReactNode, useMemo } from "react";
 import { Part } from "../shared/part.js";
 import type { PartProps } from "../shared/types.js";
 import { ToastItemContext, useRegion } from "./context.js";
@@ -13,8 +13,11 @@ export type ToastRootProps = PartProps<"li"> & {
 };
 
 /** One toast's root (an `<li>`). Provides the toast to its parts. */
-export const ToastRoot = forwardRef<HTMLLIElement, ToastRootProps>(
-  function ToastRoot({ toast, id: idProp, children, ...rest }, ref) {
+export const ToastRoot = memo(
+  forwardRef<HTMLLIElement, ToastRootProps>(function ToastRoot(
+    { toast, id: idProp, children, ...rest },
+    ref,
+  ) {
     const region = useRegion("Toast.Root");
     const id = toast?.id ?? idProp;
     if (id === undefined) {
@@ -40,5 +43,5 @@ export const ToastRoot = forwardRef<HTMLLIElement, ToastRootProps>(
         </Part>
       </ToastItemContext.Provider>
     );
-  },
+  }),
 );

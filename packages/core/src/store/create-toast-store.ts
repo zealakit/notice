@@ -23,6 +23,7 @@ import { createEmitter, rethrow } from "../utils/emitter.js";
 import { warnOnce } from "../utils/warn.js";
 import {
   countOpen,
+  countWithState,
   type Entries,
   firstWithState,
   type InternalEntry,
@@ -32,6 +33,8 @@ import { buildSnapshot, SERVER_SNAPSHOT } from "./snapshot.js";
 
 export const DEFAULT_TOAST_LIMIT = 3;
 export const DEFAULT_TOAST_DURATION = 5000;
+export const DEFAULT_MAX_QUEUE = 100;
+const DEFAULT_MAX_CLOSING = 6;
 
 type ResolvedOptions = Readonly<Required<ToastStoreOptions>>;
 
@@ -65,6 +68,17 @@ function resolveOptions(
     }
     next.overflow = patch.overflow;
   }
+  if (patch.maxQueue !== undefined) {
+    if (
+      patch.maxQueue !== Number.POSITIVE_INFINITY &&
+      (!Number.isInteger(patch.maxQueue) || patch.maxQueue < 0)
+    ) {
+      throw new RangeError(
+        "[notice-core] maxQueue must be an integer ≥ 0 or Infinity.",
+      );
+    }
+    next.maxQueue = patch.maxQueue;
+  }
   return Object.freeze(next);
 }
 
@@ -96,6 +110,7 @@ export function createToastStore<TContent = unknown>(
       limit: DEFAULT_TOAST_LIMIT,
       overflow: "queue",
       duration: DEFAULT_TOAST_DURATION,
+      maxQueue: DEFAULT_MAX_QUEUE,
     },
     initialOptions ?? {},
   );
@@ -209,6 +224,21 @@ export function createToastStore<TContent = unknown>(
     );
   }
 
+  /** Cap concurrent exiting DOM entries so bursts cannot flood the DOM. */
+  function trimClosing(): void {
+    const cap = Math.max(options.limit * 2, DEFAULT_MAX_CLOSING);
+    let closing = countWithState(entries, "closing");
+    while (closing > cap) {
+      const oldest = firstWithState(entries, "closing");
+      if (!oldest) {
+        break;
+      }
+      entries.delete(oldest.record.id);
+      closing -= 1;
+      changed = true;
+    }
+  }
+
   /** Close one entry. Never promotes; callers promote once afterwards. */
   function close(entry: Entry, reason: ToastDismissReason): void {
     const record = closedRecord(entry.record, reason);
@@ -219,6 +249,7 @@ export function createToastStore<TContent = unknown>(
       entries.delete(record.id);
     } else {
       entry.record = record;
+      trimClosing();
     }
     changed = true;
   }
@@ -327,13 +358,28 @@ export function createToastStore<TContent = unknown>(
       }
 
       const id = givenId ?? createId("notice-toast");
+      const open = countOpen(entries) < options.limit;
+      if (!open && options.overflow === "queue") {
+        if (options.maxQueue === 0) {
+          return id;
+        }
+        let queued = countWithState(entries, "queued");
+        while (queued >= options.maxQueue) {
+          const oldest = firstWithState(entries, "queued");
+          if (!oldest) {
+            break;
+          }
+          close(oldest, "limit");
+          queued -= 1;
+        }
+      }
       const intent = input.intent ?? DEFAULT_INTENT;
       const now = Date.now();
       const entry: Entry = {
         timer: createTimer(() => dismiss(id, "timeout")),
         record: {
           id,
-          state: countOpen(entries) < options.limit ? "open" : "queued",
+          state: open ? "open" : "queued",
           intent,
           title: input.title,
           description: input.description,

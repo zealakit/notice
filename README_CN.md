@@ -30,7 +30,7 @@
 
 - **零 Provider 的 `toast()`** — 在事件处理器、模块或 API 拦截器中调用 `toast.success("Saved")`。每个适配器的 `toast` 都写入同一个全页 store。
 - **每个 store 一个 `ToastRegion`** — 带标签的地标，带 F8 热键、焦点管理，以及悬停或聚焦时暂停。
-- **需要时使用独立队列** — `createToastStore({ limit, overflow, duration })` 加第二个 region，用于 widget 或 modal 内的 toast。
+- **需要时使用独立队列** — `createToastStore({ limit, overflow, duration, maxQueue })` 加第二个 region，用于 widget 或 modal 内的 toast。
 - **复合部件** — `Toast.*`、`Alert.*` 和 `Banner.*`，支持受控和非受控可见性。
 - **样式契约而非样式** — `data-*` 状态钩子和 `--notice-*` 变量；没有 class，也没有 CSS。
 - **默认可访问** — polite 和 assertive 播报、Escape 关闭、滑动手势以及 reduced motion 支持。

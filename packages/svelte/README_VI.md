@@ -126,6 +126,7 @@ await result;
 | `limit` | `number` | `3` | Số toast mở tối đa cùng lúc; số nguyên ≥ 1. |
 | `overflow` | `"queue" \| "dismiss-oldest"` | `"queue"` | Xếp hàng toast mới, hoặc dismiss toast mở cũ nhất với lý do `limit`. |
 | `duration` | `number` | `5000` | Tự dismiss mặc định cho toast không phải loading; `Infinity` hoặc số hữu hạn > 0. |
+| `maxQueue` | `number` | `100` | Số toast xếp hàng tối đa khi `overflow` là `"queue"`; số nguyên ≥ 0 hoặc `Infinity`. |
 
 ```ts
 import {

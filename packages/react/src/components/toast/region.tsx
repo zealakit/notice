@@ -9,7 +9,9 @@ import {
 import {
   type ComponentPropsWithoutRef,
   forwardRef,
+  memo,
   type ReactNode,
+  useMemo,
 } from "react";
 import { useController } from "../../hooks/use-controller.js";
 import { useExternalState } from "../../hooks/use-external-state.js";
@@ -24,6 +26,21 @@ export type ToastRegionProps = Omit<ToastRegionOptions, "store"> & {
   /** Props for the inner `<ol>`. */
   listProps?: ComponentPropsWithoutRef<"ol">;
 } & Omit<ComponentPropsWithoutRef<"section">, "children">;
+
+const ToastItemProvider = memo(function ToastItemProvider({
+  toast,
+  children,
+}: {
+  toast: ToastRecord<ReactNode>;
+  children: ReactNode;
+}) {
+  const value = useMemo(() => ({ id: toast.id, toast }), [toast]);
+  return (
+    <ToastItemContext.Provider value={value}>
+      {children}
+    </ToastItemContext.Provider>
+  );
+});
 
 /**
  * The toast landmark: a `<section>` holding an `<ol>`. Mount it once, near the
@@ -78,16 +95,13 @@ export const ToastRegion = forwardRef<HTMLElement, ToastRegionProps>(
           <Part {...listProps} as="ol" core={controller.getListProps()}>
             {(snapshot.toasts as readonly ToastRecord<ReactNode>[]).map(
               (toast, index) => (
-                <ToastItemContext.Provider
-                  key={toast.id}
-                  value={{ id: toast.id, toast }}
-                >
+                <ToastItemProvider key={toast.id} toast={toast}>
                   {children ? (
                     children(toast, index)
                   ) : (
                     <DefaultToast toast={toast} />
                   )}
-                </ToastItemContext.Provider>
+                </ToastItemProvider>
               ),
             )}
           </Part>

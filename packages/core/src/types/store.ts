@@ -13,6 +13,8 @@ export type ToastStoreOptions = {
   overflow?: "queue" | "dismiss-oldest";
   /** Default auto-dismiss in ms for non-loading toasts. Finite > 0 or Infinity. Default 5000. */
   duration?: number;
+  /** Max toasts waiting in state "queued" when `overflow` is "queue". Integer ≥ 0 or Infinity. Default 100. */
+  maxQueue?: number;
 };
 
 /** Every reason the store can be paused. DOM events that raise them belong to the region. */
