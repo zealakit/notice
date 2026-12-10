@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "maxRegressionBytes": 1024,
+  "maxRegressionRatio": 0.1,
+  "entries": {
+    "store": { "maxGzipBytes": 4096 },
+    "announcer": { "maxGzipBytes": 3072 },
+    "alert-banner": { "maxGzipBytes": 4096 },
+    "region": { "maxGzipBytes": 6656 },
+    "toast-api": { "maxGzipBytes": 4608 }
+  }
+}

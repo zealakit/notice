@@ -101,3 +101,28 @@ test("works with no window or document globals", () => {
     ];
   }
 });
+
+test("null in globalThis is replaced without throwing TypeError", () => {
+  const warnings: string[] = [];
+  const original = console.warn;
+  console.warn = (message: string) => warnings.push(String(message));
+  const store = globalThis as unknown as Record<symbol, unknown>;
+  const key = Symbol.for("@zealakit/notice-core/v1/announcer");
+
+  try {
+    store[key] = null;
+    const withoutValidator = getGlobalState("announcer", () => ({ ok: 1 }));
+    assert.deepEqual(withoutValidator, { ok: 1 });
+
+    store[key] = null;
+    const withValidator = getGlobalState(
+      "announcer",
+      () => ({ ok: 2 }),
+      (candidate) => "ok" in candidate,
+    );
+    assert.deepEqual(withValidator, { ok: 2 });
+  } finally {
+    console.warn = original;
+    delete store[key];
+  }
+});

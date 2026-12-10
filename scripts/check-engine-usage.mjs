@@ -244,7 +244,10 @@ for (const name of PACKAGES) {
         `${relative}: reads package-global state through its own getGlobalState`,
       );
     }
-    if (/Symbol\.for\(\s*["']@zealakit\/(?!ui-engine)/.test(source)) {
+    if (
+      /Symbol\.for\(\s*["']@zealakit\/(?!ui-engine)/.test(source) &&
+      !allowed(relative, "get-global-state")
+    ) {
       fail("NQ2", `${relative}: defines its own page-global Symbol.for key`);
     }
     if (

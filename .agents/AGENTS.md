@@ -51,10 +51,10 @@ pnpm format       # Oxfmt (write)
 pnpm format:check # Oxfmt (check only, used in CI)
 pnpm check        # build + typecheck + test + lint + format:check + check:size
 pnpm clean        # remove package/example build output and local tarballs
-pnpm pack:packages # pack the four adapter tarballs, Core bundled in, into artifacts/ (no publish)
+pnpm pack:packages # pack all five package tarballs into artifacts/ (no publish)
 pnpm release:check # full checks + package tarballs (no publish)
-pnpm npm:publish:check # build + test all five, pack/bundle/inspect the four adapters (no publish)
-pnpm npm:publish:all   # same preflight, then publish the four adapters (Core is never published)
+pnpm npm:publish:check # build + test + pack/inspect all five packages (no publish)
+pnpm npm:publish:all   # same preflight, then publish all five packages
 pnpm readme:check # README structure: EN/VI/CN parity, absolute links, H1 = package name
 pnpm check:size   # each Core primitive stays within 3 KB min+gz; no CSS
 pnpm check:consumers # install packed tarballs at peer floors + latest; latest also runs a Next.js App Router build against the React tarball (needs network and pnpm pack:packages)
@@ -112,11 +112,10 @@ pnpm monitor      # dependency dashboard at http://127.0.0.1:4177
   components. Each adapter's `tests/exports.test.ts` records the public barrel.
 - **Core size budget:** each Core primitive (tree-shaken) ≤ 3 KB min+gz (toast-api 3.5 KB, alert-banner 4 KB, region 6.5 KB), 0 KB CSS (`pnpm check:size`). If a feature
   cannot fit, raise it with the maintainer instead of raising the budget.
-- **Public packaging:** only the four adapters are published to npm. Core is `"private": true`
-  and never published: `scripts/bundle-core.mjs` copies the built Core into each adapter
-  tarball (`dist/vendor/core/`), rewrites `@zealakit/notice` imports to relative paths,
-  and removes the Core dependency (Core has no runtime dependencies). Never document Core as an
-  install or configuration entry point.
+- **Public packaging:** `@zealakit/notice` and the four adapters (`@zealakit/notice-vanilla`,
+  `@zealakit/notice-react`, `@zealakit/notice-vue`, `@zealakit/notice-svelte`) are all published
+  to npm (`"private": false`). Each adapter declares `@zealakit/notice` and `@zealakit/ui-engine`
+  as peer dependencies.
 - **Documentation:** there is intentionally no `docs/` folder and no separate docs app. Product
   documentation lives only in the root README and package READMEs, in EN, VI, and CN, following
   the [readme-system skill](skills/readme-system/SKILL.md). Keep runnable integration

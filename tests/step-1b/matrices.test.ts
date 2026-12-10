@@ -13,7 +13,7 @@ import { fileURLToPath } from "node:url";
  */
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const plansRoot = path.resolve(here, "../../../_plans");
+const plansRoot = path.resolve(here, "../../_plans");
 
 const MATRICES = [
   "apg-matrix.json",

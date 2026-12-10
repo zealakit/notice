@@ -117,3 +117,65 @@ test("announce is a no-op on the server", () => {
   );
   assert.equal(out.trim(), "ok");
 });
+
+test("numeric browser setTimeout handles do not clobber global announcer burst queue", () => {
+  const warnings: string[] = [];
+  const origWarn = console.warn;
+  const origSetTimeout = globalThis.setTimeout;
+  const origClearTimeout = globalThis.clearTimeout;
+  const scheduled = new Map<number, { fn: () => void; delay: number }>();
+  let nextTimer = 1;
+
+  console.warn = (msg: string) => warnings.push(String(msg));
+  (globalThis as { setTimeout: unknown }).setTimeout = (
+    fn: () => void,
+    delay = 0,
+  ): number => {
+    const id = nextTimer++;
+    scheduled.set(id, { fn, delay });
+    return id;
+  };
+  (globalThis as { clearTimeout: unknown }).clearTimeout = (id: number) => {
+    scheduled.delete(id);
+  };
+
+  try {
+    announce("alpha");
+    announce("beta");
+    assert.equal(warnings.length, 0);
+    for (const [id, entry] of [...scheduled.entries()]) {
+      if (entry.delay <= 100) {
+        scheduled.delete(id);
+        entry.fn();
+      }
+    }
+    for (const [id, entry] of [...scheduled.entries()]) {
+      if (entry.delay <= 100) {
+        scheduled.delete(id);
+        entry.fn();
+      }
+    }
+    assert.equal(node("polite")?.textContent, "alpha. beta");
+  } finally {
+    console.warn = origWarn;
+    (globalThis as { setTimeout: unknown }).setTimeout = origSetTimeout;
+    (globalThis as { clearTimeout: unknown }).clearTimeout = origClearTimeout;
+  }
+});
+
+test("announce recovers when global announcer state is null", () => {
+  const origWarn = console.warn;
+  console.warn = () => {};
+  const store = globalThis as unknown as Record<symbol, unknown>;
+  const key = Symbol.for("@zealakit/notice-core/v1/announcer");
+
+  try {
+    store[key] = null;
+    assert.doesNotThrow(() => announce("recovered"));
+    flush();
+    assert.equal(node("polite")?.textContent, "recovered");
+  } finally {
+    console.warn = origWarn;
+    delete store[key];
+  }
+});

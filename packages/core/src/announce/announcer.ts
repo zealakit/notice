@@ -29,13 +29,17 @@ const isChannel = (value: unknown): value is Channel => {
     Array.isArray(channel.queue) &&
     (channel.write === undefined ||
       channel.write === null ||
+      typeof channel.write === "number" ||
       typeof channel.write === "object")
   );
 };
 
 /** S3-style guard for the page-global merge queue (X5). */
 const isAnnouncerState = (value: AnnouncerState): boolean =>
-  isChannel(value.polite) && isChannel(value.assertive);
+  typeof value === "object" &&
+  value !== null &&
+  isChannel(value.polite) &&
+  isChannel(value.assertive);
 
 /**
  * Send `message` to screen readers without rendering anything visible.

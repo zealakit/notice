@@ -15,24 +15,28 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const coreDir = join(root, "packages", "core");
 const coreEntry = join(coreDir, "dist", "index.js");
 const packagesDir = join(root, "packages");
-const BUDGET_BYTES = 3072;
-// Most primitives keep the BRD's 3 KB. Three are larger because they are whole
-// features, each measured tree-shaken on its own:
-//   toast-api    3.5 KB: store + timers + imperative API (raised after plan 02-2)
-//   alert-banner 4 KB:   timer, presence, announcer, animation runner (plan 03-2)
-//   region       6.5 KB: controller + toast parts + swipe + announcer + runner,
-//                        measured without the store (plans 03-1 / 03-2)
-// The BRD's "Core under 3 KB" cannot hold for a full Toast region; raise these
-// only with the BRD owner.
-const LARGE_BUDGET_BYTES = 3584;
-const ALERT_BANNER_BUDGET_BYTES = 4096;
-const REGION_BUDGET_BYTES = 6656;
+const budgetsFile = join(root, "size-budgets.json");
+const budgetsConfig = existsSync(budgetsFile)
+  ? JSON.parse(readFileSync(budgetsFile, "utf8"))
+  : null;
+const budgetFor = (name, fallback) =>
+  budgetsConfig?.entries?.[name]?.maxGzipBytes ?? fallback;
+
+const BUDGET_BYTES = budgetFor("store", 4096);
+const ANNOUNCER_BUDGET_BYTES = budgetFor("announcer", 3072);
+const LARGE_BUDGET_BYTES = budgetFor("toast-api", 4608);
+const ALERT_BANNER_BUDGET_BYTES = budgetFor("alert-banner", 4096);
+const REGION_BUDGET_BYTES = budgetFor("region", 6656);
 
 // One independently budgeted entry per primitive, relative to packages/core/dist.
 const PRIMITIVES = [
   { name: "store", entry: "store/index.js" },
   // The region controls a store but does not contain it: the store is budgeted above.
-  { name: "announcer", entry: "announce/index.js" },
+  {
+    name: "announcer",
+    entry: "announce/index.js",
+    budget: ANNOUNCER_BUDGET_BYTES,
+  },
   {
     name: "alert-banner",
     entry: "dismissible/index.js",

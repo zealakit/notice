@@ -43,6 +43,11 @@
       "import": "./dist/index.js",
       "default": "./dist/index.js"
     },
+    "./attach": {
+      "types": "./dist/attach/index.d.ts",
+      "import": "./dist/attach/index.js",
+      "default": "./dist/attach/index.js"
+    },
     "./package.json": "./package.json"
   },
   "dependencies": {},

@@ -13,9 +13,6 @@
     "@zealakit/notice-vue": {
       "gzip": 6281
     },
-    "@zealakit/notice-core": {
-      "gzip": 23132
-    },
     "@zealakit/notice": {
       "gzip": 23064
     }
