@@ -17,7 +17,7 @@
     "@zealakit/notice-react": "workspace:*",
     "@zealakit/notice-svelte": "workspace:*",
     "@zealakit/notice-vue": "workspace:*",
-    "@zealakit/ui-engine": "^1.0.0-beta.2",
+    "@zealakit/ui-engine": "^1.0.0-beta.3",
     "astro": "^7.4.12",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
