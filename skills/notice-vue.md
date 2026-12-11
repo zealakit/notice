@@ -186,7 +186,7 @@ Same props as `Alert.Root` plus `announce` (default `true`) and `label` (fallbac
 }
 ```
 
-Full attribute and variable tables: <https://github.com/zealakit/notice/blob/main/README.md#styling>.
+Full attribute and variable tables: <https://github.com/zealakit/notice/blob/main/docs/overview/overview.en-US.md#styling>.
 
 ## Verify
 
@@ -199,4 +199,4 @@ Full attribute and variable tables: <https://github.com/zealakit/notice/blob/mai
 
 ## Full API
 
-<https://github.com/zealakit/notice/blob/main/packages/vue/README.md>
+<https://github.com/zealakit/notice/blob/main/docs/packages/vue/overview.en-US.md>

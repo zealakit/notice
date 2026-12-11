@@ -1,6 +1,6 @@
 # Zealakit Notice
 
-[English](https://github.com/zealakit/notice/blob/main/README.md) | [Tiếng Việt](https://github.com/zealakit/notice/blob/main/README_VI.md) | [中文](https://github.com/zealakit/notice/blob/main/README_CN.md)
+[English](https://github.com/zealakit/notice/blob/main/docs/overview/overview.en-US.md) | [Tiếng Việt](https://github.com/zealakit/notice/blob/main/docs/overview/overview.vi-VN.md) | [中文](https://github.com/zealakit/notice/blob/main/docs/overview/overview.zh-CN.md) | [Русский](https://github.com/zealakit/notice/blob/main/docs/overview/overview.ru-RU.md) | [Español](https://github.com/zealakit/notice/blob/main/docs/overview/overview.es-ES.md) | [日本語](https://github.com/zealakit/notice/blob/main/docs/overview/overview.ja-JP.md) | [ລາວ](https://github.com/zealakit/notice/blob/main/docs/overview/overview.lo-LA.md) | [Français](https://github.com/zealakit/notice/blob/main/docs/overview/overview.fr-FR.md) | [Deutsch](https://github.com/zealakit/notice/blob/main/docs/overview/overview.de-DE.md)
 
 ![Zealakit Notice cover](https://github.com/zealakit/notice/blob/main/assets/images/notice-cover.jpg?raw=true)
 
@@ -18,11 +18,11 @@ Bộ primitive Toast, Alert và Banner headless, có accessibility cho Vanilla T
 
 | Package | Framework/Runtime | Tài liệu |
 | --- | --- | --- |
-| `@zealakit/notice` | Core headless (độc lập framework) | [README](https://github.com/zealakit/notice/blob/main/packages/core/README.md) |
-| `@zealakit/notice-vanilla` | Vanilla JS / TS | [README](https://github.com/zealakit/notice/blob/main/packages/vanilla/README.md) |
-| `@zealakit/notice-react` | React 18 / 19 | [README](https://github.com/zealakit/notice/blob/main/packages/react/README.md) |
-| `@zealakit/notice-vue` | Vue 3.5+ | [README](https://github.com/zealakit/notice/blob/main/packages/vue/README.md) |
-| `@zealakit/notice-svelte` | Svelte 5 | [README](https://github.com/zealakit/notice/blob/main/packages/svelte/README.md) |
+| `@zealakit/notice` | Core headless (độc lập framework) | [Tổng quan](https://github.com/zealakit/notice/blob/main/docs/packages/core/overview.vi-VN.md) |
+| `@zealakit/notice-vanilla` | Vanilla JS / TS | [Tổng quan](https://github.com/zealakit/notice/blob/main/docs/packages/vanilla/overview.vi-VN.md) |
+| `@zealakit/notice-react` | React 18 / 19 | [Tổng quan](https://github.com/zealakit/notice/blob/main/docs/packages/react/overview.vi-VN.md) |
+| `@zealakit/notice-vue` | Vue 3.5+ | [Tổng quan](https://github.com/zealakit/notice/blob/main/docs/packages/vue/overview.vi-VN.md) |
+| `@zealakit/notice-svelte` | Svelte 5 | [Tổng quan](https://github.com/zealakit/notice/blob/main/docs/packages/svelte/overview.vi-VN.md) |
 
 Cài `@zealakit/notice`, `@zealakit/ui-engine` và một adapter cho framework của bạn (ví dụ `pnpm add @zealakit/notice @zealakit/notice-react @zealakit/ui-engine`), hoặc cài trực tiếp `@zealakit/notice` và `@zealakit/ui-engine` để dùng headless (`pnpm add @zealakit/notice @zealakit/ui-engine`).
 
@@ -170,17 +170,12 @@ Notice không kèm CSS. Style các part bằng thuộc tính và biến bên dư
 
 ### Toasts and modal dialogs
 
-Một dialog modal từ `@zealakit/overlay-*` làm phần còn lại của trang thành inert, và vùng toast nằm
-trong phần đó. Có hai quy tắc, cả hai đều được test với bản overlay release candidate:
+Một dialog modal từ `@zealakit/overlay-*` làm phần còn lại của trang thành inert, và vùng toast nằm trong phần đó. Có hai quy tắc, cả hai đều được test với bản overlay release candidate:
 
-- **Toast xuất hiện khi modal đang mở vẫn được đọc.** Bước inert của overlay cố ý bỏ qua các phần tử
-  `aria-live`, nên live region của engine nằm ngoài cây inert và thông báo vẫn được đọc (X21).
-- **Không thể tới vùng toast khi modal đang mở.** Vùng này inert nên Tab và F8 không đưa focus vào
-  được; sau khi modal đóng, F8 hoạt động lại (X22, engine E17). Toast xuất hiện trong lúc modal mở
-  vẫn còn đó sau khi đóng, theo timer của chính nó.
+- **Toast xuất hiện khi modal đang mở vẫn được đọc.** Bước inert của overlay cố ý bỏ qua các phần tử `aria-live`, nên live region của engine nằm ngoài cây inert và thông báo vẫn được đọc (X21).
+- **Không thể tới vùng toast khi modal đang mở.** Vùng này inert nên Tab và F8 không đưa focus vào được; sau khi modal đóng, F8 hoạt động lại (X22, engine E17). Toast xuất hiện trong lúc modal mở vẫn còn đó sau khi đóng, theo timer của chính nó.
 
-Nếu bạn cần toast vẫn tới được trong lúc modal mở, hãy render vùng đó **bên trong** cây nội dung của
-modal (engine E17) thay vì đặt cạnh nó.
+Nếu bạn cần toast vẫn tới được trong lúc modal mở, hãy render vùng đó **bên trong** cây nội dung của modal (engine E17) thay vì đặt cạnh nó.
 
 ## Agent Skills
 

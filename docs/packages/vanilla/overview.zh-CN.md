@@ -1,12 +1,12 @@
 # @zealakit/notice-vanilla
 
-[English](https://github.com/zealakit/notice/blob/main/packages/vanilla/README.md) | [Tiếng Việt](https://github.com/zealakit/notice/blob/main/packages/vanilla/README_VI.md) | [中文](https://github.com/zealakit/notice/blob/main/packages/vanilla/README_CN.md)
+[English](https://github.com/zealakit/notice/blob/main/docs/packages/vanilla/overview.en-US.md) | [Tiếng Việt](https://github.com/zealakit/notice/blob/main/docs/packages/vanilla/overview.vi-VN.md) | [中文](https://github.com/zealakit/notice/blob/main/docs/packages/vanilla/overview.zh-CN.md) | [Русский](https://github.com/zealakit/notice/blob/main/docs/packages/vanilla/overview.ru-RU.md) | [Español](https://github.com/zealakit/notice/blob/main/docs/packages/vanilla/overview.es-ES.md) | [日本語](https://github.com/zealakit/notice/blob/main/docs/packages/vanilla/overview.ja-JP.md) | [ລາວ](https://github.com/zealakit/notice/blob/main/docs/packages/vanilla/overview.lo-LA.md) | [Français](https://github.com/zealakit/notice/blob/main/docs/packages/vanilla/overview.fr-FR.md) | [Deutsch](https://github.com/zealakit/notice/blob/main/docs/packages/vanilla/overview.de-DE.md)
 
 ![Zealakit Notice cover](https://github.com/zealakit/notice/blob/main/assets/images/notice-cover.jpg?raw=true)
 
 面向原生 TypeScript 和 JavaScript 的无头 Toast、Alert 和 Banner 原语。提供返回属性 getter 的显式控制器、自动构建标记的托管模式，以及与框架适配器相同的命令式 `toast()` API。视觉样式由你掌控。
 
-使用[根样式表](https://github.com/zealakit/notice/blob/main/README.md#styling)中的 `data-*` 属性和 `--notice-*` 变量为每个部件设置样式。Notice 不附带 CSS。内置动画关闭时，退出动画必须由 CSS 完成：控制器会等待它（最多 10 秒）后再移除 toast。
+使用[根概览样式表](https://github.com/zealakit/notice/blob/main/docs/overview/overview.zh-CN.md#styling)中的 `data-*` 属性和 `--notice-*` 变量为每个部件设置样式。Notice 不附带 CSS。内置动画关闭时，退出动画必须由 CSS 完成：控制器会等待它（最多 10 秒）后再移除 toast。
 
 > **Note**
 > Notice 是一组专注的无头通知原语：Toast、Alert 和 Banner。它不附带 CSS，也不渲染带样式的标记；每个部件都暴露 `data-*` 属性和 CSS 变量，样式由你决定。跨标签页队列的 Snackbar、推送/系统通知以及通知中心均未实现。
@@ -143,7 +143,7 @@ if (section) {
 | Alert / Banner root | `data-notice-alert` / `data-notice-banner`, `data-state`, `data-intent`, `data-dismissible`, `data-paused` |
 | Parts | `data-notice-part` (`title`, `description`, `action`, `close`, `progress`), `data-state`, `data-intent` |
 
-完整表格在[根 README](https://github.com/zealakit/notice/blob/main/README.md#styling)中。带计时的 toast 会在 progress 部件上暴露剩余时间；以下 CSS 可绘制它：
+完整表格在[根概览](https://github.com/zealakit/notice/blob/main/docs/overview/overview.zh-CN.md#styling)中。带计时的 toast 会在 progress 部件上暴露剩余时间；以下 CSS 可绘制它：
 
 ```css
 [data-notice-part="progress"] {

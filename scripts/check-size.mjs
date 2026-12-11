@@ -92,6 +92,7 @@ async function measure(contents, external = []) {
   return gzipSync(output.text).length;
 }
 
+console.log("Core primitive sizes (min+gz bytes, budget in bytes):");
 for (const { name, entry, budget = BUDGET_BYTES, external } of PRIMITIVES) {
   const bytes = await measure(`export * from "./${entry}";`, external);
   if (bytes > budget) {
@@ -99,7 +100,7 @@ for (const { name, entry, budget = BUDGET_BYTES, external } of PRIMITIVES) {
       `Core "${name}" is ${bytes} B min+gz, over the ${budget} B budget. Shrink it or raise the budget with the BRD owner.`,
     );
   } else {
-    console.log(`✓ ${name}: ${bytes} B min+gz (budget ${budget} B)`);
+    console.log(`✓ ${name}: ${bytes} B min+gz (budget: ${budget} B)`);
   }
 }
 console.log(

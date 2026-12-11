@@ -1,6 +1,6 @@
 # Zealakit Notice
 
-[English](https://github.com/zealakit/notice/blob/main/README.md) | [Tiếng Việt](https://github.com/zealakit/notice/blob/main/README_VI.md) | [中文](https://github.com/zealakit/notice/blob/main/README_CN.md)
+[English](https://github.com/zealakit/notice/blob/main/docs/overview/overview.en-US.md) | [Tiếng Việt](https://github.com/zealakit/notice/blob/main/docs/overview/overview.vi-VN.md) | [中文](https://github.com/zealakit/notice/blob/main/docs/overview/overview.zh-CN.md) | [Русский](https://github.com/zealakit/notice/blob/main/docs/overview/overview.ru-RU.md) | [Español](https://github.com/zealakit/notice/blob/main/docs/overview/overview.es-ES.md) | [日本語](https://github.com/zealakit/notice/blob/main/docs/overview/overview.ja-JP.md) | [ລາວ](https://github.com/zealakit/notice/blob/main/docs/overview/overview.lo-LA.md) | [Français](https://github.com/zealakit/notice/blob/main/docs/overview/overview.fr-FR.md) | [Deutsch](https://github.com/zealakit/notice/blob/main/docs/overview/overview.de-DE.md)
 
 ![Zealakit Notice cover](https://github.com/zealakit/notice/blob/main/assets/images/notice-cover.jpg?raw=true)
 
@@ -18,11 +18,11 @@
 
 | Package | Framework/Runtime | 文档 |
 | --- | --- | --- |
-| `@zealakit/notice` | 无头内核（框架无关） | [README](https://github.com/zealakit/notice/blob/main/packages/core/README.md) |
-| `@zealakit/notice-vanilla` | Vanilla JS / TS | [README](https://github.com/zealakit/notice/blob/main/packages/vanilla/README.md) |
-| `@zealakit/notice-react` | React 18 / 19 | [README](https://github.com/zealakit/notice/blob/main/packages/react/README.md) |
-| `@zealakit/notice-vue` | Vue 3.5+ | [README](https://github.com/zealakit/notice/blob/main/packages/vue/README.md) |
-| `@zealakit/notice-svelte` | Svelte 5 | [README](https://github.com/zealakit/notice/blob/main/packages/svelte/README.md) |
+| `@zealakit/notice` | 无头内核（框架无关） | [概览](https://github.com/zealakit/notice/blob/main/docs/packages/core/overview.zh-CN.md) |
+| `@zealakit/notice-vanilla` | Vanilla JS / TS | [概览](https://github.com/zealakit/notice/blob/main/docs/packages/vanilla/overview.zh-CN.md) |
+| `@zealakit/notice-react` | React 18 / 19 | [概览](https://github.com/zealakit/notice/blob/main/docs/packages/react/overview.zh-CN.md) |
+| `@zealakit/notice-vue` | Vue 3.5+ | [概览](https://github.com/zealakit/notice/blob/main/docs/packages/vue/overview.zh-CN.md) |
+| `@zealakit/notice-svelte` | Svelte 5 | [概览](https://github.com/zealakit/notice/blob/main/docs/packages/svelte/overview.zh-CN.md) |
 
 安装 `@zealakit/notice`、`@zealakit/ui-engine` 以及你所用框架的适配器（例如 `pnpm add @zealakit/notice @zealakit/notice-react @zealakit/ui-engine`），或者直接安装 `@zealakit/notice` 和 `@zealakit/ui-engine` 进行无头使用（`pnpm add @zealakit/notice @zealakit/ui-engine`）。
 
@@ -170,13 +170,10 @@ Notice 不附带 CSS。使用下面的属性和变量为各个部件设置样式
 
 ### Toasts and modal dialogs
 
-来自 `@zealakit/overlay-*` 的模态对话框会让页面其余部分变为 inert，而 toast 区域属于页面。由此有两条
-规则，二者都已针对 overlay 的 release candidate 测试：
+来自 `@zealakit/overlay-*` 的模态对话框会让页面其余部分变为 inert，而 toast 区域属于页面。由此有两条规则，二者都已针对 overlay 的 release candidate 测试：
 
-- **模态打开期间产生的 toast 仍会被朗读。** overlay 的 inert 处理会有意跳过 `aria-live` 元素，因此
-  engine 的 live region 位于 inert 子树之外，消息仍会被读出（X21）。
-- **模态打开期间无法到达 toast 区域。** 该区域处于 inert 状态，Tab 与 F8 都无法把焦点移入；模态关闭后
-  F8 恢复正常（X22，engine E17）。模态期间出现的 toast 在关闭后仍然存在，按其自身计时器处理。
+- **模态打开期间产生的 toast 仍会被朗读。** overlay 的 inert 处理会有意跳过 `aria-live` 元素，因此 engine 的 live region 位于 inert 子树之外，消息仍会被读出（X21）。
+- **模态打开期间无法到达 toast 区域。** 该区域处于 inert 状态，Tab 与 F8 都无法把焦点移入；模态关闭后 F8 恢复正常（X22，engine E17）。模态期间出现的 toast 在关闭后仍然存在，按其自身计时器处理。
 
 如果需要在模态打开期间仍能访问 toast，请把该区域渲染在模态内容树**内部**（engine E17），而不是旁边。
 
