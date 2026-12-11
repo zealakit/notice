@@ -163,6 +163,21 @@ function checkTranslatedGroup(files, sourceFile, h1Name) {
   }
 }
 
+function checkSingleLineSwitcher(file, text, targets) {
+  const line = text
+    .split("\n")
+    .find((candidate) => targets.every((target) => candidate.includes(`](${base}/${target})`)));
+  if (!line) {
+    fail(`${file}: language links must be on a single line`);
+    return;
+  }
+  const expectedSeparatorCount = targets.length - 1;
+  const actualSeparatorCount = (line.match(/ · /g) ?? []).length;
+  if (actualSeparatorCount < expectedSeparatorCount) {
+    fail(`${file}: language links on switcher line must be separated by " · "`);
+  }
+}
+
 // 1. Legacy README_VI.md / README_CN.md must not exist
 for (const dir of ["", ...subpackages.map((pkg) => `packages/${pkg}`)]) {
   for (const legacy of ["README_VI.md", "README_CN.md"]) {
@@ -196,9 +211,16 @@ if (!existsSync(rootReadme)) {
   checkCommon("README.md", readmeText, "Zealakit Notice", {
     requireNote: true,
   });
-  for (const file of [...overviewFiles, ...pkgOverviewFiles]) {
+  for (const file of overviewFiles) {
     if (!readmeText.includes(`](${base}/${file})`)) {
       fail(`README.md: missing link to ${file}`);
+    }
+  }
+  checkSingleLineSwitcher("README.md", readmeText, overviewFiles);
+  for (const pkg of subpackages) {
+    const pkgEnOverview = `docs/packages/${pkg}/overview.en-US.md`;
+    if (!readmeText.includes(`](${base}/${pkgEnOverview})`)) {
+      fail(`README.md: missing link to ${pkgEnOverview}`);
     }
   }
 }
@@ -239,6 +261,7 @@ for (const pkg of subpackages) {
         fail(`${cardRel}: missing link to ${target}`);
       }
     }
+    checkSingleLineSwitcher(cardRel, cardText, files);
   }
 }
 
