@@ -47,4 +47,4 @@ minimumReleaseAgeExclude:
   - "@oxlint/binding-freebsd-x64@1.94.0"
   - "@oxlint/binding-linux-x64-gnu@1.94.0"
   - "@oxlint/binding-linux-x64-musl@1.94.0"
-  - "@zealakit/ui-engine@1.0.0-beta.2"
+  - "@zealakit/ui-engine@1.0.0-beta.3"

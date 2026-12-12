@@ -6,7 +6,7 @@
 
 Headless, accessible Toast, Alert, and Banner primitives for Vanilla TypeScript, React, Vue, and Svelte. Notice owns the state, timers, focus, and announcement wiring; you own every pixel.
 
-Status: **`1.0.0-beta.3` — beta pre-release; APIs may change until `1.0.0`.**
+Status: **`1.0.0-beta.4` — beta pre-release; APIs may change until `1.0.0`.**
 
 > **Note**
 > Notice is a focused, headless set of notification primitives: Toast, Alert, and Banner. It ships no CSS and renders no styled markup; every part exposes `data-*` attributes and CSS variables so you style it yourself. Snackbars with queues across tabs, push/OS notifications and notification centers are not implemented.

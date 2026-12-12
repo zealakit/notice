@@ -7,5 +7,12 @@ export type {
 export {
   createHeightObserver,
   type HeightObserver,
+  type ToastLayout,
 } from "../region/measure.js";
-export { createSwipeTracker, type SwipeTracker } from "../gesture/swipe.js";
+export {
+  createSwipeTracker,
+  type SwipeDelta,
+  type SwipeHandlers,
+  type SwipePhase,
+  type SwipeTracker,
+} from "../gesture/swipe.js";

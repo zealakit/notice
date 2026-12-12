@@ -161,7 +161,9 @@ for (const name of PACKAGES) {
       );
     } else {
       const internal =
-        srcText.includes(`${ENGINE}/internal`) ||
+        /(?:from\s+|import\s*\(|import\s+)["']@zealakit\/ui-engine\/internal["']/.test(
+          srcText,
+        ) ||
         (coreImportsInternal && peerCore);
       const expected = internal ? "1.0.0-beta.3" : "^1.0.0-beta.3";
       if (peer !== expected) {
@@ -214,7 +216,7 @@ for (const name of PACKAGES) {
 
     // Import rules (NQ7, NS5).
     for (const match of source.matchAll(
-      /(?:from\s+|import\s*\()\s*["']([^"']*@zealakit\/ui-engine[^"']*)["']/g,
+      /(?:from\s+|import\s*\(|import\s+)["']([^"']*@zealakit\/ui-engine[^"']*)["']/g,
     )) {
       const specifier = match[1];
       if (!PUBLIC_SUBPATHS.has(specifier)) {
@@ -245,7 +247,7 @@ for (const name of PACKAGES) {
       );
     }
     if (
-      /Symbol\.for\(\s*["']@zealakit\/(?!ui-engine)/.test(source) &&
+      /Symbol\.for\(\s*["'`]@zealakit\/(?!ui-engine)/.test(source) &&
       !allowed(relative, "get-global-state")
     ) {
       fail("NQ2", `${relative}: defines its own page-global Symbol.for key`);

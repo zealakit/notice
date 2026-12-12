@@ -28,9 +28,8 @@ const isChannel = (value: unknown): value is Channel => {
   return (
     Array.isArray(channel.queue) &&
     (channel.write === undefined ||
-      channel.write === null ||
       typeof channel.write === "number" ||
-      typeof channel.write === "object")
+      (typeof channel.write === "object" && channel.write !== null))
   );
 };
 
@@ -56,7 +55,8 @@ export function announce(message: string, options: AnnounceOptions = {}): void {
     return;
   }
 
-  const politeness = options.politeness ?? "polite";
+  const politeness: NoticePoliteness =
+    options.politeness === "assertive" ? "assertive" : "polite";
   const channel = getGlobalState<AnnouncerState>(
     "announcer",
     () => ({ polite: newChannel(), assertive: newChannel() }),

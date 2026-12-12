@@ -189,10 +189,10 @@ importers:
         version: 7.1.9(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.3.8(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1))
       '@astrojs/svelte':
         specifier: ^9.1.6
-        version: 9.1.6(@types/node@24.19.2)(astro@7.4.13(@types/node@24.19.2)(esbuild@0.28.2)(yaml@2.9.1))(esbuild@0.28.2)(svelte@5.58.0)(typescript@5.9.3)(yaml@2.9.1)
+        version: 9.1.6(@types/node@26.6.11)(astro@7.4.13(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1))(esbuild@0.28.2)(svelte@5.58.0)(typescript@5.9.3)(yaml@2.9.1)
       '@astrojs/vue':
         specifier: ^7.1.6
-        version: 7.1.6(@types/node@24.19.2)(astro@7.4.13(@types/node@24.19.2)(esbuild@0.28.2)(yaml@2.9.1))(esbuild@0.28.2)(vue@3.5.45(typescript@5.9.3))(yaml@2.9.1)
+        version: 7.1.6(@types/node@26.6.11)(astro@7.4.13(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1))(esbuild@0.28.2)(vue@3.5.45(typescript@5.9.3))(yaml@2.9.1)
       '@zealakit/notice':
         specifier: workspace:^
         version: link:../../packages/core
@@ -206,11 +206,11 @@ importers:
         specifier: workspace:*
         version: link:../../packages/vue
       '@zealakit/ui-engine':
-        specifier: ^1.0.0-beta.2
-        version: 1.0.0-beta.2
+        specifier: ^1.0.0-beta.3
+        version: 1.0.0-beta.3
       astro:
         specifier: ^7.4.12
-        version: 7.4.13(@types/node@24.19.2)(esbuild@0.28.2)(yaml@2.9.1)
+        version: 7.4.13(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1)
       react:
         specifier: ^19.2.0
         version: 19.3.1
@@ -243,8 +243,8 @@ importers:
         specifier: workspace:*
         version: link:../../packages/react
       '@zealakit/ui-engine':
-        specifier: ^1.0.0-beta.2
-        version: 1.0.0-beta.2
+        specifier: ^1.0.0-beta.3
+        version: 1.0.0-beta.3
       next:
         specifier: ^16.4.6
         version: 16.4.6(@babel/core@7.29.13)(@types/node@24.19.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -277,8 +277,8 @@ importers:
         specifier: workspace:*
         version: link:../../packages/react
       '@zealakit/ui-engine':
-        specifier: ^1.0.0-beta.2
-        version: 1.0.0-beta.2
+        specifier: ^1.0.0-beta.3
+        version: 1.0.0-beta.3
       react:
         specifier: ^19.2.0
         version: 19.3.1
@@ -294,13 +294,13 @@ importers:
         version: 19.3.0(@types/react@19.3.0)
       '@vitejs/plugin-react':
         specifier: ^5.0.4
-        version: 5.2.0(vite@7.3.8(@types/node@24.19.2)(lightningcss@1.33.0)(yaml@2.9.1))
+        version: 5.2.0(vite@7.3.8(@types/node@26.6.11)(lightningcss@1.33.0)(yaml@2.9.1))
       typescript:
         specifier: ^5.9.3
         version: 5.9.3
       vite:
         specifier: ^7.1.12
-        version: 7.3.8(@types/node@24.19.2)(lightningcss@1.33.0)(yaml@2.9.1)
+        version: 7.3.8(@types/node@26.6.11)(lightningcss@1.33.0)(yaml@2.9.1)
 
   examples/svelte:
     dependencies:
@@ -311,15 +311,15 @@ importers:
         specifier: workspace:*
         version: link:../../packages/svelte
       '@zealakit/ui-engine':
-        specifier: ^1.0.0-beta.2
-        version: 1.0.0-beta.2
+        specifier: ^1.0.0-beta.3
+        version: 1.0.0-beta.3
       svelte:
         specifier: ^5.41.0
         version: 5.58.0
     devDependencies:
       '@sveltejs/vite-plugin-svelte':
         specifier: ^6.2.1
-        version: 6.2.4(svelte@5.58.0)(vite@7.3.8(@types/node@24.19.2)(lightningcss@1.33.0)(yaml@2.9.1))
+        version: 6.2.4(svelte@5.58.0)(vite@7.3.8(@types/node@26.6.11)(lightningcss@1.33.0)(yaml@2.9.1))
       svelte-check:
         specifier: ^4.3.3
         version: 4.7.8(picomatch@4.0.7)(svelte@5.58.0)(typescript@5.9.3)
@@ -328,7 +328,7 @@ importers:
         version: 5.9.3
       vite:
         specifier: ^7.1.12
-        version: 7.3.8(@types/node@24.19.2)(lightningcss@1.33.0)(yaml@2.9.1)
+        version: 7.3.8(@types/node@26.6.11)(lightningcss@1.33.0)(yaml@2.9.1)
 
   examples/vanilla:
     dependencies:
@@ -339,15 +339,15 @@ importers:
         specifier: workspace:*
         version: link:../../packages/vanilla
       '@zealakit/ui-engine':
-        specifier: ^1.0.0-beta.2
-        version: 1.0.0-beta.2
+        specifier: ^1.0.0-beta.3
+        version: 1.0.0-beta.3
     devDependencies:
       typescript:
         specifier: ^5.9.3
         version: 5.9.3
       vite:
         specifier: ^7.1.12
-        version: 7.3.8(@types/node@24.19.2)(lightningcss@1.33.0)(yaml@2.9.1)
+        version: 7.3.8(@types/node@26.6.11)(lightningcss@1.33.0)(yaml@2.9.1)
 
   examples/vue:
     dependencies:
@@ -358,21 +358,21 @@ importers:
         specifier: workspace:*
         version: link:../../packages/vue
       '@zealakit/ui-engine':
-        specifier: ^1.0.0-beta.2
-        version: 1.0.0-beta.2
+        specifier: ^1.0.0-beta.3
+        version: 1.0.0-beta.3
       vue:
         specifier: ^3.5.22
         version: 3.5.45(typescript@5.9.3)
     devDependencies:
       '@vitejs/plugin-vue':
         specifier: ^6.0.1
-        version: 6.0.11(vite@7.3.8(@types/node@24.19.2)(lightningcss@1.33.0)(yaml@2.9.1))(vue@3.5.45(typescript@5.9.3))
+        version: 6.0.11(vite@7.3.8(@types/node@26.6.11)(lightningcss@1.33.0)(yaml@2.9.1))(vue@3.5.45(typescript@5.9.3))
       typescript:
         specifier: ^5.9.3
         version: 5.9.3
       vite:
         specifier: ^7.1.12
-        version: 7.3.8(@types/node@24.19.2)(lightningcss@1.33.0)(yaml@2.9.1)
+        version: 7.3.8(@types/node@26.6.11)(lightningcss@1.33.0)(yaml@2.9.1)
       vue-tsc:
         specifier: ^3.1.1
         version: 3.3.14(typescript@5.9.3)
@@ -380,8 +380,8 @@ importers:
   packages/core:
     devDependencies:
       '@zealakit/ui-engine':
-        specifier: ^1.0.0-beta.2
-        version: 1.0.0-beta.2
+        specifier: ^1.0.0-beta.3
+        version: 1.0.0-beta.3
       happy-dom:
         specifier: ^21.0.4
         version: 21.0.4
@@ -401,8 +401,8 @@ importers:
         specifier: workspace:^
         version: link:../core
       '@zealakit/ui-engine':
-        specifier: ^1.0.0-beta.2
-        version: 1.0.0-beta.2
+        specifier: ^1.0.0-beta.3
+        version: 1.0.0-beta.3
       axe-core:
         specifier: ^4.14.1
         version: 4.14.1
@@ -425,8 +425,8 @@ importers:
         specifier: workspace:^
         version: link:../core
       '@zealakit/ui-engine':
-        specifier: ^1.0.0-beta.2
-        version: 1.0.0-beta.2
+        specifier: ^1.0.0-beta.3
+        version: 1.0.0-beta.3
       axe-core:
         specifier: ^4.14.1
         version: 4.14.1
@@ -446,8 +446,8 @@ importers:
         specifier: workspace:^
         version: link:../core
       '@zealakit/ui-engine':
-        specifier: ^1.0.0-beta.2
-        version: 1.0.0-beta.2
+        specifier: ^1.0.0-beta.3
+        version: 1.0.0-beta.3
       axe-core:
         specifier: ^4.14.1
         version: 4.14.1
@@ -459,13 +459,13 @@ importers:
     devDependencies:
       '@vue/test-utils':
         specifier: ^2.6.0
-        version: 2.6.0(@vue/compiler-dom@3.5.45)(@vue/server-renderer@3.5.45)(vue@3.5.47(typescript@6.0.3))
+        version: 2.6.0(@vue/compiler-dom@3.5.47)(@vue/server-renderer@3.5.45)(vue@3.5.47(typescript@6.0.3))
       '@zealakit/notice':
         specifier: workspace:^
         version: link:../core
       '@zealakit/ui-engine':
-        specifier: ^1.0.0-beta.2
-        version: 1.0.0-beta.2
+        specifier: ^1.0.0-beta.3
+        version: 1.0.0-beta.3
       axe-core:
         specifier: ^4.14.1
         version: 4.14.1
@@ -2209,8 +2209,8 @@ packages:
       '@vue/server-renderer':
         optional: true
 
-  '@zealakit/ui-engine@1.0.0-beta.2':
-    resolution: {integrity: sha512-wzl4rPb+FB+JDR4VoF9Eijx1HvpQZyqNjeenj20HSd6aU0rYS1KzQajKsHwAw4GLq6LdVRDBGV+x4a7+LUdAIQ==}
+  '@zealakit/ui-engine@1.0.0-beta.3':
+    resolution: {integrity: sha512-oUddUSKRVmP64rNQQ6pGmBGdjLueUgclgoBtBhx9Txqkzyf2Fs3eiVkJHrwdza114oLLf8r+w7oQ/9xRQbEqww==}
     engines: {node: '>=20'}
 
   abbrev@5.0.0:
@@ -3356,6 +3356,7 @@ packages:
     engines: {node: '>=v14.21.3'}
     peerDependencies:
       vite: ^6.0.0 || ^7.0.0 || ^8.0.0
+      vue: '*'
 
   vite-plugin-vue-inspector@6.0.0:
     resolution: {integrity: sha512-OpyITJLgZNibxlrik1EmRtvXHDjLRxNPsWkGFTERZs2LgMEdG4W0WoFt5GIgp3a3jRou+eJR8U1zOBk/XQgEbw==}
@@ -3656,16 +3657,16 @@ snapshots:
     transitivePeerDependencies:
       - vite
 
-  '@astrojs/svelte@9.1.6(@types/node@24.19.2)(astro@7.4.13(@types/node@24.19.2)(esbuild@0.28.2)(yaml@2.9.1))(esbuild@0.28.2)(svelte@5.58.0)(typescript@5.9.3)(yaml@2.9.1)':
+  '@astrojs/svelte@9.1.6(@types/node@26.6.11)(astro@7.4.13(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1))(esbuild@0.28.2)(svelte@5.58.0)(typescript@5.9.3)(yaml@2.9.1)':
     dependencies:
       '@astrojs/internal-helpers': 0.13.2
       '@astrojs/svelte-renderer': 0.1.2(svelte@5.58.0)(vite@8.3.8(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1))
       '@sveltejs/vite-plugin-svelte': 7.3.1(svelte@5.58.0)(vite@8.3.8(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1))
-      astro: 7.4.13(@types/node@24.19.2)(esbuild@0.28.2)(yaml@2.9.1)
+      astro: 7.4.13(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1)
       svelte: 5.58.0
       svelte2tsx: 0.7.63(svelte@5.58.0)(typescript@5.9.3)
       typescript: 5.9.3
-      vite: 8.3.8(@types/node@24.19.2)(esbuild@0.28.2)(yaml@2.9.1)
+      vite: 8.3.8(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1)
     transitivePeerDependencies:
       - '@types/node'
       - '@vitejs/devtools'
@@ -3705,15 +3706,15 @@ snapshots:
       '@astrojs/runtime': 0.1.2
       vue: 3.5.45(typescript@5.9.3)
 
-  '@astrojs/vue@7.1.6(@types/node@24.19.2)(astro@7.4.13(@types/node@24.19.2)(esbuild@0.28.2)(yaml@2.9.1))(esbuild@0.28.2)(vue@3.5.45(typescript@5.9.3))(yaml@2.9.1)':
+  '@astrojs/vue@7.1.6(@types/node@26.6.11)(astro@7.4.13(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1))(esbuild@0.28.2)(vue@3.5.45(typescript@5.9.3))(yaml@2.9.1)':
     dependencies:
       '@astrojs/internal-helpers': 0.13.2
       '@astrojs/vue-renderer': 0.1.2(vue@3.5.45(typescript@5.9.3))
       '@vitejs/plugin-vue': 6.0.11(vite@8.3.8(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1))(vue@3.5.45(typescript@5.9.3))
       '@vitejs/plugin-vue-jsx': 5.1.6(vite@8.3.8(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1))(vue@3.5.45(typescript@5.9.3))
       '@vue/compiler-sfc': 3.5.45
-      astro: 7.4.13(@types/node@24.19.2)(esbuild@0.28.2)(yaml@2.9.1)
-      vite: 8.3.8(@types/node@24.19.2)(esbuild@0.28.2)(yaml@2.9.1)
+      astro: 7.4.13(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1)
+      vite: 8.3.8(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1)
       vite-plugin-vue-devtools: 8.2.1(vite@8.3.8(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1))(vue@3.5.45(typescript@5.9.3))
       vue: 3.5.45(typescript@5.9.3)
     transitivePeerDependencies:
@@ -4654,22 +4655,22 @@ snapshots:
     optionalDependencies:
       typescript: 6.0.3
 
-  '@sveltejs/vite-plugin-svelte-inspector@5.0.2(@sveltejs/vite-plugin-svelte@6.2.4(svelte@5.58.0)(vite@7.3.8(@types/node@24.19.2)(lightningcss@1.33.0)(yaml@2.9.1)))(svelte@5.58.0)(vite@7.3.8(@types/node@24.19.2)(lightningcss@1.33.0)(yaml@2.9.1))':
+  '@sveltejs/vite-plugin-svelte-inspector@5.0.2(@sveltejs/vite-plugin-svelte@6.2.4(svelte@5.58.0)(vite@7.3.8(@types/node@26.6.11)(lightningcss@1.33.0)(yaml@2.9.1)))(svelte@5.58.0)(vite@7.3.8(@types/node@26.6.11)(lightningcss@1.33.0)(yaml@2.9.1))':
     dependencies:
-      '@sveltejs/vite-plugin-svelte': 6.2.4(svelte@5.58.0)(vite@7.3.8(@types/node@24.19.2)(lightningcss@1.33.0)(yaml@2.9.1))
+      '@sveltejs/vite-plugin-svelte': 6.2.4(svelte@5.58.0)(vite@7.3.8(@types/node@26.6.11)(lightningcss@1.33.0)(yaml@2.9.1))
       obug: 2.2.1
       svelte: 5.58.0
-      vite: 7.3.8(@types/node@24.19.2)(lightningcss@1.33.0)(yaml@2.9.1)
+      vite: 7.3.8(@types/node@26.6.11)(lightningcss@1.33.0)(yaml@2.9.1)
 
-  '@sveltejs/vite-plugin-svelte@6.2.4(svelte@5.58.0)(vite@7.3.8(@types/node@24.19.2)(lightningcss@1.33.0)(yaml@2.9.1))':
+  '@sveltejs/vite-plugin-svelte@6.2.4(svelte@5.58.0)(vite@7.3.8(@types/node@26.6.11)(lightningcss@1.33.0)(yaml@2.9.1))':
     dependencies:
-      '@sveltejs/vite-plugin-svelte-inspector': 5.0.2(@sveltejs/vite-plugin-svelte@6.2.4(svelte@5.58.0)(vite@7.3.8(@types/node@24.19.2)(lightningcss@1.33.0)(yaml@2.9.1)))(svelte@5.58.0)(vite@7.3.8(@types/node@24.19.2)(lightningcss@1.33.0)(yaml@2.9.1))
+      '@sveltejs/vite-plugin-svelte-inspector': 5.0.2(@sveltejs/vite-plugin-svelte@6.2.4(svelte@5.58.0)(vite@7.3.8(@types/node@26.6.11)(lightningcss@1.33.0)(yaml@2.9.1)))(svelte@5.58.0)(vite@7.3.8(@types/node@26.6.11)(lightningcss@1.33.0)(yaml@2.9.1))
       deepmerge: 4.3.1
       magic-string: 0.30.21
       obug: 2.2.1
       svelte: 5.58.0
-      vite: 7.3.8(@types/node@24.19.2)(lightningcss@1.33.0)(yaml@2.9.1)
-      vitefu: 1.1.4(vite@7.3.8(@types/node@24.19.2)(lightningcss@1.33.0)(yaml@2.9.1))
+      vite: 7.3.8(@types/node@26.6.11)(lightningcss@1.33.0)(yaml@2.9.1)
+      vitefu: 1.1.4(vite@7.3.8(@types/node@26.6.11)(lightningcss@1.33.0)(yaml@2.9.1))
 
   '@sveltejs/vite-plugin-svelte@7.3.1(svelte@5.58.0)(vite@8.3.8(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1))':
     dependencies:
@@ -4785,7 +4786,7 @@ snapshots:
 
   '@ungap/structured-clone@1.4.0': {}
 
-  '@vitejs/plugin-react@5.2.0(vite@7.3.8(@types/node@24.19.2)(lightningcss@1.33.0)(yaml@2.9.1))':
+  '@vitejs/plugin-react@5.2.0(vite@7.3.8(@types/node@26.6.11)(lightningcss@1.33.0)(yaml@2.9.1))':
     dependencies:
       '@babel/core': 7.29.13
       '@babel/plugin-transform-react-jsx-self': 7.29.7(@babel/core@7.29.13)
@@ -4793,7 +4794,7 @@ snapshots:
       '@rolldown/pluginutils': 1.0.0-rc.3
       '@types/babel__core': 7.20.5
       react-refresh: 0.18.0
-      vite: 7.3.8(@types/node@24.19.2)(lightningcss@1.33.0)(yaml@2.9.1)
+      vite: 7.3.8(@types/node@26.6.11)(lightningcss@1.33.0)(yaml@2.9.1)
     transitivePeerDependencies:
       - supports-color
 
@@ -4814,10 +4815,10 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@vitejs/plugin-vue@6.0.11(vite@7.3.8(@types/node@24.19.2)(lightningcss@1.33.0)(yaml@2.9.1))(vue@3.5.45(typescript@5.9.3))':
+  '@vitejs/plugin-vue@6.0.11(vite@7.3.8(@types/node@26.6.11)(lightningcss@1.33.0)(yaml@2.9.1))(vue@3.5.45(typescript@5.9.3))':
     dependencies:
       '@rolldown/pluginutils': 1.1.1
-      vite: 7.3.8(@types/node@24.19.2)(lightningcss@1.33.0)(yaml@2.9.1)
+      vite: 7.3.8(@types/node@26.6.11)(lightningcss@1.33.0)(yaml@2.9.1)
       vue: 3.5.45(typescript@5.9.3)
 
   '@vitejs/plugin-vue@6.0.11(vite@8.3.8(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1))(vue@3.5.45(typescript@5.9.3))':
@@ -5041,16 +5042,16 @@ snapshots:
 
   '@vue/shared@3.5.47': {}
 
-  '@vue/test-utils@2.6.0(@vue/compiler-dom@3.5.45)(@vue/server-renderer@3.5.45)(vue@3.5.47(typescript@6.0.3))':
+  '@vue/test-utils@2.6.0(@vue/compiler-dom@3.5.47)(@vue/server-renderer@3.5.45)(vue@3.5.47(typescript@6.0.3))':
     dependencies:
-      '@vue/compiler-dom': 3.5.45
+      '@vue/compiler-dom': 3.5.47
       js-beautify: 2.0.3
       vue: 3.5.47(typescript@6.0.3)
       vue-component-type-helpers: 3.3.14
     optionalDependencies:
       '@vue/server-renderer': 3.5.45
 
-  '@zealakit/ui-engine@1.0.0-beta.2': {}
+  '@zealakit/ui-engine@1.0.0-beta.3': {}
 
   abbrev@5.0.0: {}
 
@@ -5081,7 +5082,7 @@ snapshots:
 
   aria-query@5.3.2: {}
 
-  astro@7.4.13(@types/node@24.19.2)(esbuild@0.28.2)(yaml@2.9.1):
+  astro@7.4.13(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1):
     dependencies:
       '@astrojs/compiler-rs': 0.5.3
       '@astrojs/internal-helpers': 0.13.2
@@ -5131,12 +5132,12 @@ snapshots:
       unifont: 1.0.3
       unstorage: 1.17.6
       verkit: 0.5.0
-      vite: 8.3.8(@types/node@24.19.2)(esbuild@0.28.2)(yaml@2.9.1)
+      vite: 8.3.8(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1)
       vitefu: 1.1.4(vite@8.3.8(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1))
       xxhash-wasm: 1.1.0
       zod: 4.6.7
     optionalDependencies:
-      sharp: 0.35.5(@types/node@24.19.2)
+      sharp: 0.35.5(@types/node@26.6.11)
     transitivePeerDependencies:
       - '@azure/app-configuration'
       - '@azure/cosmos'
@@ -6017,6 +6018,40 @@ snapshots:
       '@types/node': 24.19.2
     optional: true
 
+  sharp@0.35.5(@types/node@26.6.11):
+    dependencies:
+      '@img/colour': 1.1.0
+      detect-libc: 2.1.2
+      semver: 7.8.6
+    optionalDependencies:
+      '@img/sharp-darwin-arm64': 0.35.5
+      '@img/sharp-darwin-x64': 0.35.5
+      '@img/sharp-freebsd-wasm32': 0.35.5
+      '@img/sharp-libvips-darwin-arm64': 1.3.4
+      '@img/sharp-libvips-darwin-x64': 1.3.4
+      '@img/sharp-libvips-linux-arm': 1.3.4
+      '@img/sharp-libvips-linux-arm64': 1.3.4
+      '@img/sharp-libvips-linux-ppc64': 1.3.4
+      '@img/sharp-libvips-linux-riscv64': 1.3.4
+      '@img/sharp-libvips-linux-s390x': 1.3.4
+      '@img/sharp-libvips-linux-x64': 1.3.4
+      '@img/sharp-libvips-linuxmusl-arm64': 1.3.4
+      '@img/sharp-libvips-linuxmusl-x64': 1.3.4
+      '@img/sharp-linux-arm': 0.35.5
+      '@img/sharp-linux-arm64': 0.35.5
+      '@img/sharp-linux-ppc64': 0.35.5
+      '@img/sharp-linux-riscv64': 0.35.5
+      '@img/sharp-linux-s390x': 0.35.5
+      '@img/sharp-linux-x64': 0.35.5
+      '@img/sharp-linuxmusl-arm64': 0.35.5
+      '@img/sharp-linuxmusl-x64': 0.35.5
+      '@img/sharp-webcontainers-wasm32': 0.35.5
+      '@img/sharp-win32-arm64': 0.35.5
+      '@img/sharp-win32-ia32': 0.35.5
+      '@img/sharp-win32-x64': 0.35.5
+      '@types/node': 26.6.11
+    optional: true
+
   shiki@4.6.0:
     dependencies:
       '@shikijs/core': 4.6.0
@@ -6293,10 +6328,10 @@ snapshots:
       vite: 8.3.8(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1)
       vite-plugin-inspect: 11.4.1(vite@8.3.8(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1))
       vite-plugin-vue-inspector: 6.0.0(vite@8.3.8(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1))
+      vue: 3.5.45(typescript@5.9.3)
     transitivePeerDependencies:
       - '@nuxt/kit'
       - supports-color
-      - vue
 
   vite-plugin-vue-inspector@6.0.0(vite@8.3.8(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1)):
     dependencies:
@@ -6313,7 +6348,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  vite@7.3.8(@types/node@24.19.2)(lightningcss@1.33.0)(yaml@2.9.1):
+  vite@7.3.8(@types/node@26.6.11)(lightningcss@1.33.0)(yaml@2.9.1):
     dependencies:
       esbuild: 0.28.2
       fdir: 6.5.0(picomatch@4.0.7)
@@ -6322,22 +6357,9 @@ snapshots:
       rollup: 4.68.7
       tinyglobby: 0.2.17
     optionalDependencies:
-      '@types/node': 24.19.2
+      '@types/node': 26.6.11
       fsevents: 2.3.3
       lightningcss: 1.33.0
-      yaml: 2.9.1
-
-  vite@8.3.8(@types/node@24.19.2)(esbuild@0.28.2)(yaml@2.9.1):
-    dependencies:
-      lightningcss: 1.33.0
-      picomatch: 4.0.7
-      postcss: 8.5.33
-      rolldown: 1.2.19
-      tinyglobby: 0.2.17
-    optionalDependencies:
-      '@types/node': 24.19.2
-      esbuild: 0.28.2
-      fsevents: 2.3.3
       yaml: 2.9.1
 
   vite@8.3.8(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1):
@@ -6353,9 +6375,9 @@ snapshots:
       fsevents: 2.3.3
       yaml: 2.9.1
 
-  vitefu@1.1.4(vite@7.3.8(@types/node@24.19.2)(lightningcss@1.33.0)(yaml@2.9.1)):
+  vitefu@1.1.4(vite@7.3.8(@types/node@26.6.11)(lightningcss@1.33.0)(yaml@2.9.1)):
     optionalDependencies:
-      vite: 7.3.8(@types/node@24.19.2)(lightningcss@1.33.0)(yaml@2.9.1)
+      vite: 7.3.8(@types/node@26.6.11)(lightningcss@1.33.0)(yaml@2.9.1)
 
   vitefu@1.1.4(vite@8.3.8(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1)):
     optionalDependencies:

@@ -179,3 +179,29 @@ test("announce recovers when global announcer state is null", () => {
     delete store[key];
   }
 });
+
+test("announce recovers when channel.write is corrupted to null and normalizes invalid politeness", () => {
+  const origWarn = console.warn;
+  console.warn = () => {};
+  const store = globalThis as unknown as Record<symbol, unknown>;
+  const key = Symbol.for("@zealakit/notice-core/v1/announcer");
+
+  try {
+    store[key] = {
+      polite: { queue: [], write: null },
+      assertive: { queue: [], write: undefined },
+    };
+    announce("after-null-write");
+    flush();
+    assert.equal(node("polite")?.textContent, "after-null-write");
+
+    announce("bad-politeness", {
+      politeness: "invalid" as unknown as "polite",
+    });
+    flush();
+    assert.equal(node("polite")?.textContent, "bad-politeness");
+  } finally {
+    console.warn = origWarn;
+    delete store[key];
+  }
+});

@@ -18,7 +18,11 @@ import { SERVER_SNAPSHOT } from "./snapshot.js";
  * SSR requests can never mutate or leak state across `globalThis`.
  */
 const REQUIRED_STORE_METHODS = [
+  "get",
+  "getTiming",
   "getSnapshot",
+  "getServerSnapshot",
+  "getOptions",
   "subscribe",
   "add",
   "update",
@@ -29,6 +33,7 @@ const REQUIRED_STORE_METHODS = [
   "connect",
   "pause",
   "resume",
+  "destroy",
 ] as const;
 
 const isToastStore = (value: unknown): boolean => {
@@ -52,7 +57,7 @@ const SSR_OPTIONS = Object.freeze({
 const SSR_SNAPSHOT = SERVER_SNAPSHOT as unknown as ToastStoreSnapshot<unknown>;
 
 const SSR_NOOP_STORE: ToastStore<unknown> = Object.freeze<ToastStore<unknown>>({
-  add: (options) => options.id ?? "notice-ssr-noop",
+  add: (options) => options?.id ?? "notice-ssr-noop",
   update: () => false,
   dismiss: noop,
   remove: noop,

@@ -108,6 +108,7 @@ console.log(
 );
 
 // 2. No package ships CSS.
+let cssFailed = false;
 for (const pkg of readdirSync(packagesDir)) {
   const dist = join(packagesDir, pkg, "dist");
   if (!existsSync(dist)) {
@@ -115,10 +116,11 @@ for (const pkg of readdirSync(packagesDir)) {
   }
   const css = walk(dist).filter((file) => file.endsWith(".css"));
   for (const file of css) {
+    cssFailed = true;
     fail(`${relative(root, file)}: packages must not ship CSS.`);
   }
 }
-if (!failed) {
+if (!cssFailed) {
   console.log("✓ No package ships CSS.");
 }
 

@@ -12,7 +12,10 @@ export function toReactProps<T extends Record<string, unknown>>(
 ): Record<string, unknown> {
   const out: Record<string, unknown> = {};
   for (const [key, value] of Object.entries(props)) {
-    out[REACT_PROP_NAMES[key] ?? key] = value;
+    const mapped = Object.hasOwn(REACT_PROP_NAMES, key)
+      ? REACT_PROP_NAMES[key]
+      : key;
+    out[mapped ?? key] = value;
   }
   return out;
 }

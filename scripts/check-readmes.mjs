@@ -31,7 +31,7 @@ const headings = (text) =>
   );
 
 const codeBlocks = (text) =>
-  [...text.matchAll(/```(\w*)\n([\s\S]*?)```/g)].map((m) => m[0]);
+  [...text.matchAll(/```([^\n]*)\n([\s\S]*?)```/g)].map((m) => m[0]);
 
 const tableShapes = (text) =>
   strip(text)
@@ -83,18 +83,19 @@ function checkNoWrappedParagraphs(file, text) {
 
 function checkCommon(file, text, h1Name, { requireNote = false } = {}) {
   const prose = strip(text);
+  const proseNoInlineCode = prose.replace(/`[^`]*`/g, "");
   if (!text.startsWith(`# ${h1Name}\n`)) {
     fail(`${file}: H1 must be "# ${h1Name}"`);
   }
-  if (/\]\((?!https?:\/\/|#|mailto:)/.test(prose)) {
+  if (/\]\((?!https?:\/\/|#|mailto:)/.test(proseNoInlineCode)) {
     fail(`${file}: relative link found`);
   }
-  if (/!\[[^\]]*\]\((?!https?:\/\/)/.test(prose)) {
+  if (/!\[[^\]]*\]\((?!https?:\/\/)/.test(proseNoInlineCode)) {
     fail(`${file}: image must use an absolute URL`);
   }
   if (
     /\]\(https:\/\/github\.com\/zealakit\/notice\/blob\/main[^)]*\.(png|jpe?g|gif|svg)(?!\?raw=true)/.test(
-      prose,
+      proseNoInlineCode,
     )
   ) {
     fail(`${file}: image URL must end with ?raw=true`);
@@ -102,7 +103,7 @@ function checkCommon(file, text, h1Name, { requireNote = false } = {}) {
   if (requireNote && !prose.includes("> **Note**")) {
     fail(`${file}: missing > **Note**`);
   }
-  if (/\bTODO\b/.test(prose)) {
+  if (/\bTODO\b/.test(proseNoInlineCode)) {
     fail(`${file}: contains TODO`);
   }
   checkNoWrappedParagraphs(file, text);
@@ -166,7 +167,9 @@ function checkTranslatedGroup(files, sourceFile, h1Name) {
 function checkSingleLineSwitcher(file, text, targets) {
   const line = text
     .split("\n")
-    .find((candidate) => targets.every((target) => candidate.includes(`](${base}/${target})`)));
+    .find((candidate) =>
+      targets.every((target) => candidate.includes(`](${base}/${target})`)),
+    );
   if (!line) {
     fail(`${file}: language links must be on a single line`);
     return;

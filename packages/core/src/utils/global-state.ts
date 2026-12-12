@@ -18,9 +18,8 @@
  * state is created lazily on first use.
  */
 const STATE_VERSION = 1;
-const PACKAGE_VERSION = "1.0.0-beta.3";
+const PACKAGE_VERSION = "1.0.0-beta.4";
 const STATE_META_KEY = Symbol.for("@zealakit/notice/state-meta");
-const WARNED_VERSIONS_KEY = Symbol.for("@zealakit/notice/warned-versions");
 
 type StateMeta = {
   readonly protocol: number;
@@ -32,9 +31,10 @@ export type StateName = "default-toast-store" | "announcer";
 
 type StateValidator<T extends object> = (value: T) => boolean;
 
-declare const process: { env: Record<string, string | undefined> } | undefined;
+declare const process: { env?: Record<string, string | undefined> } | undefined;
 
 const warned = new Set<StateName>();
+const warnedVersions = new Set<string>();
 
 /**
  * Read page-global state, creating it on first use.
@@ -56,9 +56,7 @@ export function getGlobalState<T extends object>(
   const store = globalThis as unknown as Record<symbol, unknown>;
   const existing = store[key] as T | undefined;
   const isDev =
-    typeof process === "undefined"
-      ? false
-      : process.env.NODE_ENV !== "production";
+    typeof process !== "undefined" && process?.env?.NODE_ENV !== "production";
 
   if (existing !== undefined) {
     if (
@@ -66,22 +64,20 @@ export function getGlobalState<T extends object>(
       existing !== null &&
       (validate === undefined || validate(existing))
     ) {
-      const meta = (existing as Record<symbol, StateMeta | undefined>)[
-        STATE_META_KEY
-      ];
-      if (isDev && meta !== undefined && meta.version !== PACKAGE_VERSION) {
-        let warnedVersions = store[WARNED_VERSIONS_KEY] as
-          | Set<string>
-          | undefined;
-        if (!(warnedVersions instanceof Set)) {
-          warnedVersions = new Set<string>();
-          store[WARNED_VERSIONS_KEY] = warnedVersions;
-        }
-        const pairKey = `${name}:${meta.version}->${PACKAGE_VERSION}`;
+      const meta = (existing as Record<symbol, unknown>)[STATE_META_KEY];
+      if (
+        isDev &&
+        typeof meta === "object" &&
+        meta !== null &&
+        typeof (meta as Partial<StateMeta>).version === "string" &&
+        (meta as StateMeta).version !== PACKAGE_VERSION
+      ) {
+        const metaVersion = (meta as StateMeta).version;
+        const pairKey = `${name}:${metaVersion}->${PACKAGE_VERSION}`;
         if (!warnedVersions.has(pairKey)) {
           warnedVersions.add(pairKey);
           console.warn(
-            `[@zealakit/notice] Multiple versions detected for "${name}" (${meta.version} vs ${PACKAGE_VERSION}).`,
+            `[@zealakit/notice] Multiple versions detected for "${name}" (${metaVersion} vs ${PACKAGE_VERSION}).`,
           );
         }
       }
@@ -91,7 +87,7 @@ export function getGlobalState<T extends object>(
       if (!warned.has(name)) {
         warned.add(name);
         console.warn(
-          `[@zealakit/notice-core] Replaced malformed page-global state "${name}". ` +
+          `[@zealakit/notice] Replaced malformed page-global state "${name}". ` +
             "Another script wrote a value notice cannot use.",
         );
       }
