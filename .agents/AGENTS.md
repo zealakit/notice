@@ -29,7 +29,7 @@ adding support for another source tree; keep hard rules here.
 | Vue adapter | `packages/vue/` | `@zealakit/notice-vue` |
 | Svelte adapter | `packages/svelte/` | `@zealakit/notice-svelte` |
 | Integration examples | `examples/{vanilla,react,vue,svelte,nextjs,astro}/` | private |
-| Product documentation | root `README*.md` + `packages/*/README*.md` (EN, VI, CN) | — |
+| Product documentation | `README.md` (`README.md` symlink) + `docs/overview/overview.<locale>.md` + `docs/packages/<pkg>/overview.<locale>.md` (9 locales) + `packages/*/README.md` (npm cards) | — |
 | User-facing integration skills | `skills/notice-*.md` | — |
 | Dependency monitor | `monitor/` | local dashboard |
 | Release packaging helper | `scripts/pack-packages.mjs` | — |
@@ -51,11 +51,11 @@ pnpm format       # Oxfmt (write)
 pnpm format:check # Oxfmt (check only, used in CI)
 pnpm check        # build + typecheck + test + lint + format:check + check:size
 pnpm clean        # remove package/example build output and local tarballs
-pnpm pack:packages # pack the four adapter tarballs, Core bundled in, into artifacts/ (no publish)
+pnpm pack:packages # pack all five package tarballs into artifacts/ (no publish)
 pnpm release:check # full checks + package tarballs (no publish)
-pnpm npm:publish:check # build + test all five, pack/bundle/inspect the four adapters (no publish)
-pnpm npm:publish:all   # same preflight, then publish the four adapters (Core is never published)
-pnpm readme:check # README structure: EN/VI/CN parity, absolute links, H1 = package name
+pnpm npm:publish:check # build + test + pack/inspect all five packages (no publish)
+pnpm npm:publish:all   # same preflight, then publish all five packages
+pnpm readme:check # README structure: 9-locale parity, root symlink, npm cards, absolute links, no wrapped paragraphs
 pnpm check:size   # each Core primitive stays within 3 KB min+gz; no CSS
 pnpm check:consumers # install packed tarballs at peer floors + latest; latest also runs a Next.js App Router build against the React tarball (needs network and pnpm pack:packages)
 pnpm check:browser-axe # real-browser axe-core on every example preview (contrast + landmark ON; needs Playwright + Chrome + previews)
@@ -98,8 +98,8 @@ pnpm monitor      # dependency dashboard at http://127.0.0.1:4177
 - **No CSS:** the Announcer's visually-hidden inline style is the only structural style. Every
   part is styled by consumers through `data-*` attributes and `--notice-*` variables.
 - **One styling vocabulary:** attribute and CSS-variable names come from
-  `packages/core/src/attributes/names.ts` only. A new name requires a row in the root README
-  tables in all three languages and a consumer in the example CSS.
+  `packages/core/src/attributes/names.ts` only. A new name requires a row in the
+  `docs/overview/overview.<locale>.md` tables in all 9 locales and a consumer in the example CSS.
 - **Examples use public surfaces:** `examples/*` import only `@zealakit/notice-<framework>`.
   They never import another adapter, Core, or `packages/*/src`.
 - **TypeScript:** `type` aliases, not `interface` (except ambient declaration merging);
@@ -112,15 +112,16 @@ pnpm monitor      # dependency dashboard at http://127.0.0.1:4177
   components. Each adapter's `tests/exports.test.ts` records the public barrel.
 - **Core size budget:** each Core primitive (tree-shaken) ≤ 3 KB min+gz (toast-api 3.5 KB, alert-banner 4 KB, region 6.5 KB), 0 KB CSS (`pnpm check:size`). If a feature
   cannot fit, raise it with the maintainer instead of raising the budget.
-- **Public packaging:** only the four adapters are published to npm. Core is `"private": true`
-  and never published: `scripts/bundle-core.mjs` copies the built Core into each adapter
-  tarball (`dist/vendor/core/`), rewrites `@zealakit/notice` imports to relative paths,
-  and removes the Core dependency (Core has no runtime dependencies). Never document Core as an
-  install or configuration entry point.
-- **Documentation:** there is intentionally no `docs/` folder and no separate docs app. Product
-  documentation lives only in the root README and package READMEs, in EN, VI, and CN, following
-  the [readme-system skill](skills/readme-system/SKILL.md). Keep runnable integration
-  references in `examples/`. `plans/` holds implementation proposals, not user docs.
+- **Public packaging:** `@zealakit/notice` and the four adapters (`@zealakit/notice-vanilla`,
+  `@zealakit/notice-react`, `@zealakit/notice-vue`, `@zealakit/notice-svelte`) are all published
+  to npm (`"private": false`). Each adapter declares `@zealakit/notice` and `@zealakit/ui-engine`
+  as peer dependencies.
+- **Documentation:** product documentation lives in `README.md` (symlinked from root
+  `README.md`), `docs/overview/overview.<locale>.md`, and `docs/packages/<pkg>/overview.<locale>.md`
+  across 9 locales (`en-US`, `vi-VN`, `zh-CN`, `ru-RU`, `es-ES`, `ja-JP`, `lo-LA`, `fr-FR`, `de-DE`),
+  with concise real `packages/<pkg>/README.md` npm cards, following the
+  [readme-system skill](skills/readme-system/SKILL.md). Keep runnable integration references in
+  `examples/`. `plans/` holds implementation proposals, not user docs.
 - **Two skill layers:** `skills/notice-*.md` teach an agent to *use* the packages in an app;
   `.agents/` teaches an agent to *work on* this repository. Link the former from READMEs, never
   the latter.

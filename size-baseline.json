@@ -2,22 +2,19 @@
   "note": "gzip bytes of each published entry (X31). Regenerate with --write.",
   "packages": {
     "@zealakit/notice-react": {
-      "gzip": 6162
+      "gzip": 6238
     },
     "@zealakit/notice-svelte": {
-      "gzip": 2496
+      "gzip": 2509
     },
     "@zealakit/notice-vanilla": {
-      "gzip": 3706
+      "gzip": 3717
     },
     "@zealakit/notice-vue": {
-      "gzip": 6281
-    },
-    "@zealakit/notice-core": {
-      "gzip": 23132
+      "gzip": 6311
     },
     "@zealakit/notice": {
-      "gzip": 23064
+      "gzip": 24775
     }
   }
 }

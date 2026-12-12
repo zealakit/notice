@@ -1,6 +1,6 @@
 {
   "name": "@zealakit/notice-svelte-example",
-  "version": "1.0.0-beta.3",
+  "version": "1.0.0-beta.4",
   "private": true,
   "description": "Minimal Vite integration smoke test for @zealakit/notice-svelte.",
   "type": "module",
@@ -13,7 +13,7 @@
   "dependencies": {
     "@zealakit/notice": "workspace:^",
     "@zealakit/notice-svelte": "workspace:*",
-    "@zealakit/ui-engine": "^1.0.0-beta.2",
+    "@zealakit/ui-engine": "^1.0.0-beta.3",
     "svelte": "^5.41.0"
   },
   "devDependencies": {

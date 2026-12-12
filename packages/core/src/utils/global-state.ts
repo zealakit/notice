@@ -18,15 +18,23 @@
  * state is created lazily on first use.
  */
 const STATE_VERSION = 1;
+const PACKAGE_VERSION = "1.0.0-beta.4";
+const STATE_META_KEY = Symbol.for("@zealakit/notice/state-meta");
+
+type StateMeta = {
+  readonly protocol: number;
+  readonly version: string;
+};
 
 /** The closed set of notice state names (X5). */
 export type StateName = "default-toast-store" | "announcer";
 
 type StateValidator<T extends object> = (value: T) => boolean;
 
-declare const process: { env: Record<string, string | undefined> } | undefined;
+declare const process: { env?: Record<string, string | undefined> } | undefined;
 
 const warned = new Set<StateName>();
+const warnedVersions = new Set<string>();
 
 /**
  * Read page-global state, creating it on first use.
@@ -45,27 +53,55 @@ export function getGlobalState<T extends object>(
   validate?: StateValidator<T>,
 ): T {
   const key = Symbol.for(`@zealakit/notice-core/v${STATE_VERSION}/${name}`);
-  const store = globalThis as unknown as Record<symbol, T | undefined>;
-  const existing = store[key];
+  const store = globalThis as unknown as Record<symbol, unknown>;
+  const existing = store[key] as T | undefined;
+  const isDev =
+    typeof process !== "undefined" && process?.env?.NODE_ENV !== "production";
+
   if (existing !== undefined) {
-    if (validate === undefined || validate(existing)) {
+    if (
+      typeof existing === "object" &&
+      existing !== null &&
+      (validate === undefined || validate(existing))
+    ) {
+      const meta = (existing as Record<symbol, unknown>)[STATE_META_KEY];
+      if (
+        isDev &&
+        typeof meta === "object" &&
+        meta !== null &&
+        typeof (meta as Partial<StateMeta>).version === "string" &&
+        (meta as StateMeta).version !== PACKAGE_VERSION
+      ) {
+        const metaVersion = (meta as StateMeta).version;
+        const pairKey = `${name}:${metaVersion}->${PACKAGE_VERSION}`;
+        if (!warnedVersions.has(pairKey)) {
+          warnedVersions.add(pairKey);
+          console.warn(
+            `[@zealakit/notice] Multiple versions detected for "${name}" (${metaVersion} vs ${PACKAGE_VERSION}).`,
+          );
+        }
+      }
       return existing;
     }
-    if (
-      typeof process === "undefined"
-        ? false
-        : process.env.NODE_ENV !== "production"
-    ) {
+    if (isDev) {
       if (!warned.has(name)) {
         warned.add(name);
         console.warn(
-          `[@zealakit/notice-core] Replaced malformed page-global state "${name}". ` +
+          `[@zealakit/notice] Replaced malformed page-global state "${name}". ` +
             "Another script wrote a value notice cannot use.",
         );
       }
     }
   }
   const value = create();
+  if (Object.isExtensible(value)) {
+    Object.defineProperty(value, STATE_META_KEY, {
+      value: Object.freeze({
+        protocol: STATE_VERSION,
+        version: PACKAGE_VERSION,
+      }),
+    });
+  }
   store[key] = value;
   return value;
 }

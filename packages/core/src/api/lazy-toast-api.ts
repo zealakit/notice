@@ -17,9 +17,14 @@ import { getDefaultToastStore } from "../store/default-store.js";
  * @returns A toast function that resolves its store lazily.
  */
 export function createLazyToast<T = unknown>(): ToastFn<T> {
+  let cachedStore: ReturnType<typeof getDefaultToastStore<T>> | undefined;
   let api: ToastFn<T> | undefined;
   const resolve = (): ToastFn<T> => {
-    api ??= createToastApi<T>(getDefaultToastStore<T>());
+    const store = getDefaultToastStore<T>();
+    if (api === undefined || cachedStore !== store) {
+      cachedStore = store;
+      api = createToastApi<T>(store);
+    }
     return api;
   };
 

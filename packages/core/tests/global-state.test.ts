@@ -1,6 +1,10 @@
 import assert from "node:assert/strict";
 import { mock, test } from "node:test";
-import { getGlobalState } from "../dist/index.js";
+import {
+  getDefaultToastStore,
+  getGlobalState,
+  toReactProps,
+} from "../dist/index.js";
 
 /**
  * X5: notice keeps exactly two page-global keys, and both are validated.
@@ -99,5 +103,115 @@ test("works with no window or document globals", () => {
     delete (globalThis as unknown as Record<symbol, unknown>)[
       Symbol.for("@zealakit/notice-core/v1/announcer")
     ];
+  }
+});
+
+test("null in globalThis is replaced without throwing TypeError", () => {
+  const warnings: string[] = [];
+  const original = console.warn;
+  console.warn = (message: string) => warnings.push(String(message));
+  const store = globalThis as unknown as Record<symbol, unknown>;
+  const key = Symbol.for("@zealakit/notice-core/v1/announcer");
+
+  try {
+    store[key] = null;
+    const withoutValidator = getGlobalState("announcer", () => ({ ok: 1 }));
+    assert.deepEqual(withoutValidator, { ok: 1 });
+
+    store[key] = null;
+    const withValidator = getGlobalState(
+      "announcer",
+      () => ({ ok: 2 }),
+      (candidate) => "ok" in candidate,
+    );
+    assert.deepEqual(withValidator, { ok: 2 });
+  } finally {
+    console.warn = original;
+    delete store[key];
+  }
+});
+
+test("getGlobalState warns once on version mismatch and tolerates null STATE_META_KEY", () => {
+  const warnings: string[] = [];
+  const original = console.warn;
+  console.warn = (message: string) => warnings.push(String(message));
+  const store = globalThis as unknown as Record<symbol, unknown>;
+  const key = Symbol.for("@zealakit/notice-core/v1/announcer");
+  const metaKey = Symbol.for("@zealakit/notice/state-meta");
+
+  try {
+    const foreign: Record<symbol, unknown> = {};
+    foreign[metaKey] = { protocol: 1, version: "0.0.0-old" };
+    store[key] = foreign;
+
+    assert.equal(
+      getGlobalState("announcer", () => ({})),
+      foreign,
+    );
+    assert.equal(
+      getGlobalState("announcer", () => ({})),
+      foreign,
+    );
+    assert.equal(warnings.length, 1);
+    assert.match(warnings[0] ?? "", /Multiple versions detected/);
+
+    foreign[metaKey] = null;
+    assert.doesNotThrow(() => getGlobalState("announcer", () => ({})));
+  } finally {
+    console.warn = original;
+    delete store[key];
+  }
+});
+
+test("toReactProps does not collide with Object.prototype keys", () => {
+  const result = toReactProps({
+    tabindex: 0,
+    readonly: true,
+    toString: "safe",
+    constructor: "also-safe",
+  });
+  assert.equal(result.tabIndex, 0);
+  assert.equal(result.readOnly, true);
+  assert.equal(result.toString, "safe");
+  assert.equal(result.constructor, "also-safe");
+});
+
+test("getDefaultToastStore rejects partial global stores missing getServerSnapshot", () => {
+  const globals = globalThis as unknown as {
+    window?: unknown;
+    document?: unknown;
+  };
+  const savedWindow = globals.window;
+  const savedDocument = globals.document;
+  const origWarn = console.warn;
+  console.warn = () => {};
+  const store = globalThis as unknown as Record<symbol, unknown>;
+  const key = Symbol.for("@zealakit/notice-core/v1/default-toast-store");
+
+  try {
+    globals.window = {};
+    globals.document = {};
+    const noop = () => {};
+    store[key] = {
+      getSnapshot: noop,
+      subscribe: noop,
+      add: noop,
+      update: noop,
+      dismiss: noop,
+      remove: noop,
+      clear: noop,
+      configure: noop,
+      connect: noop,
+      pause: noop,
+      resume: noop,
+    };
+    const resolved = getDefaultToastStore();
+    assert.equal(typeof resolved.getServerSnapshot, "function");
+    assert.equal(typeof resolved.get, "function");
+  } finally {
+    console.warn = origWarn;
+    delete store[key];
+    globals.window = savedWindow;
+    globals.document = savedDocument;
   }
 });

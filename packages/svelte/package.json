@@ -14,7 +14,7 @@
     "svelte5",
     "a11y"
   ],
-  "version": "1.0.0-beta.3",
+  "version": "1.0.0-beta.4",
   "author": "nqhed - Huy Ed. Nguyen",
   "license": "MIT",
   "type": "module",
@@ -51,7 +51,7 @@
   "peerDependencies": {
     "@zealakit/notice": "workspace:^",
     "svelte": "^5.26.0",
-    "@zealakit/ui-engine": "^1.0.0-beta.2"
+    "@zealakit/ui-engine": "^1.0.0-beta.3"
   },
   "devDependencies": {
     "@zealakit/notice": "workspace:^",
@@ -60,7 +60,7 @@
     "happy-dom": "^21.0.4",
     "svelte": "^5.60.2",
     "svelte-check": "^4.7.9",
-    "@zealakit/ui-engine": "^1.0.0-beta.2"
+    "@zealakit/ui-engine": "^1.0.0-beta.3"
   },
   "scripts": {
     "build": "rm -rf dist && svelte-package -i src -o dist",

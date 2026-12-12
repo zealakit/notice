@@ -63,7 +63,8 @@ notice/
 ├── plans/                        # implementation proposals, not user docs
 ├── scripts/                      # packaging, README, animation-parity, size checks
 ├── skills/                       # user-facing notice-*.md
-├── README.md, README_VI.md, README_CN.md
+├── docs/                         # README.md + 9-locale overview/ and packages/<pkg>/overview.<locale>.md
+├── README.md -> README.md
 ├── package.json
 ├── pnpm-workspace.yaml
 ├── tsconfig.base.json
@@ -107,10 +108,10 @@ out of agent guidance.
 5. Clean up listeners, observers, timers, animations, and focus state.
 6. Export only implemented public APIs and their types from `src/index.ts`.
 7. Add focused tests in the owning package; run `pnpm check`.
-8. Update the READMEs (all three languages) when public behavior changes; load the
+8. Update `docs/overview/overview.<locale>.md` and `docs/packages/<pkg>/overview.<locale>.md` (all 9 locales) when public behavior changes; load the
    [readme-system skill](../readme-system/SKILL.md) and run `pnpm readme:check`.
-9. If you add a `data-*` attribute or CSS variable, add it to `attributes/names.ts`, the root
-   README tables (EN/VI/CN) and the example CSS.
+9. If you add a `data-*` attribute or CSS variable, add it to `attributes/names.ts`, the
+   `docs/overview/overview.<locale>.md` tables (all 9 locales) and the example CSS.
 
 ### Framework notes
 

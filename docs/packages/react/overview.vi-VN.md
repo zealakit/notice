@@ -1,12 +1,12 @@
 # @zealakit/notice-react
 
-[English](https://github.com/zealakit/notice/blob/main/packages/react/README.md) | [Tiếng Việt](https://github.com/zealakit/notice/blob/main/packages/react/README_VI.md) | [中文](https://github.com/zealakit/notice/blob/main/packages/react/README_CN.md)
+[English](https://github.com/zealakit/notice/blob/main/docs/packages/react/overview.en-US.md) | [Tiếng Việt](https://github.com/zealakit/notice/blob/main/docs/packages/react/overview.vi-VN.md) | [中文](https://github.com/zealakit/notice/blob/main/docs/packages/react/overview.zh-CN.md) | [Русский](https://github.com/zealakit/notice/blob/main/docs/packages/react/overview.ru-RU.md) | [Español](https://github.com/zealakit/notice/blob/main/docs/packages/react/overview.es-ES.md) | [日本語](https://github.com/zealakit/notice/blob/main/docs/packages/react/overview.ja-JP.md) | [ລາວ](https://github.com/zealakit/notice/blob/main/docs/packages/react/overview.lo-LA.md) | [Français](https://github.com/zealakit/notice/blob/main/docs/packages/react/overview.fr-FR.md) | [Deutsch](https://github.com/zealakit/notice/blob/main/docs/packages/react/overview.de-DE.md)
 
 ![Zealakit Notice cover](https://github.com/zealakit/notice/blob/main/assets/images/notice-cover.jpg?raw=true)
 
 Bộ primitive Toast, Alert và Banner headless cho React. Cung cấp compound component, API `toast()` mệnh lệnh trên một store cấp trang và announcer cấp trang. Bạn tự quyết định visual styling.
 
-Style mọi part bằng thuộc tính `data-*` và biến `--notice-*` trong [bảng styling ở root](https://github.com/zealakit/notice/blob/main/README.md#styling). Notice không kèm CSS. Khi animation tích hợp bị tắt, animation thoát của bạn phải là CSS: adapter chờ nó (tối đa 10 giây) trước khi gỡ phần tử.
+Style mọi part bằng thuộc tính `data-*` và biến `--notice-*` trong [bảng styling tổng quan](https://github.com/zealakit/notice/blob/main/docs/overview/overview.vi-VN.md#styling). Notice không kèm CSS. Khi animation tích hợp bị tắt, animation thoát của bạn phải là CSS: adapter chờ nó (tối đa 10 giây) trước khi gỡ phần tử.
 
 > **Note**
 > Notice là bộ primitive thông báo headless, tập trung: Toast, Alert và Banner. Không kèm CSS và không render markup có kiểu dáng; mọi phần đều phơi bày thuộc tính `data-*` và biến CSS để bạn tự style. Snackbar có hàng đợi xuyên tab, thông báo push/OS và notification center chưa được triển khai.
@@ -265,7 +265,7 @@ Gọi `toast()` trong server rendering bị bỏ qua với store cấp trang, k�
 | Toast root | `data-notice-toast`, `data-state`, `data-intent`, `data-index`, `data-front`, `data-dismissible`, `data-paused`, `data-expanded`, `data-swipe`, `--notice-index`, `--notice-height`, `--notice-offset`, `--notice-swipe-x`, `--notice-swipe-y` |
 | Parts | `data-notice-part` (`title`, `description`, `action`, `close`, `progress`), `data-state`, `data-intent` |
 
-Bảng đầy đủ nằm trong [README root](https://github.com/zealakit/notice/blob/main/README.md#styling). Toast có timer phơi bày thời gian còn lại trên progress part; CSS này vẽ nó:
+Bảng đầy đủ nằm trong [tổng quan root](https://github.com/zealakit/notice/blob/main/docs/overview/overview.vi-VN.md#styling). Toast có timer phơi bày thời gian còn lại trên progress part; CSS này vẽ nó:
 
 ```css
 [data-notice-part="progress"] {

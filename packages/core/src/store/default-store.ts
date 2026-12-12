@@ -1,7 +1,6 @@
 import type { ToastStore, ToastStoreSnapshot } from "../types/store.js";
 import { isBrowser } from "../utils/dom.js";
 import { getGlobalState } from "../utils/global-state.js";
-import { createId } from "../utils/id.js";
 import {
   createToastStore,
   DEFAULT_MAX_QUEUE,
@@ -18,11 +17,34 @@ import { SERVER_SNAPSHOT } from "./snapshot.js";
  * On the server (`!isBrowser()`), returns a stateless no-op store so concurrent
  * SSR requests can never mutate or leak state across `globalThis`.
  */
-const isToastStore = (value: unknown): boolean =>
-  typeof value === "object" &&
-  value !== null &&
-  typeof (value as { getSnapshot?: unknown }).getSnapshot === "function" &&
-  typeof (value as { subscribe?: unknown }).subscribe === "function";
+const REQUIRED_STORE_METHODS = [
+  "get",
+  "getTiming",
+  "getSnapshot",
+  "getServerSnapshot",
+  "getOptions",
+  "subscribe",
+  "add",
+  "update",
+  "dismiss",
+  "remove",
+  "clear",
+  "configure",
+  "connect",
+  "pause",
+  "resume",
+  "destroy",
+] as const;
+
+const isToastStore = (value: unknown): boolean => {
+  if (typeof value !== "object" || value === null) {
+    return false;
+  }
+  const candidate = value as Record<string, unknown>;
+  return REQUIRED_STORE_METHODS.every(
+    (method) => typeof candidate[method] === "function",
+  );
+};
 
 const noop = (): void => {};
 const SSR_OPTIONS = Object.freeze({
@@ -35,7 +57,7 @@ const SSR_OPTIONS = Object.freeze({
 const SSR_SNAPSHOT = SERVER_SNAPSHOT as unknown as ToastStoreSnapshot<unknown>;
 
 const SSR_NOOP_STORE: ToastStore<unknown> = Object.freeze<ToastStore<unknown>>({
-  add: (options) => options.id ?? createId("notice-toast"),
+  add: (options) => options?.id ?? "notice-ssr-noop",
   update: () => false,
   dismiss: noop,
   remove: noop,
