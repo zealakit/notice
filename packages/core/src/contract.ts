@@ -7,6 +7,8 @@ export const REACT_PROP_NAMES: ReactPropAliasMap = Object.freeze({
   readonly: "readOnly",
 });
 
+const FORBIDDEN_KEYS = new Set(["__proto__", "constructor", "prototype"]);
+
 export function toReactProps<T extends Record<string, unknown>>(
   props: T,
 ): Record<string, unknown> {
@@ -15,7 +17,19 @@ export function toReactProps<T extends Record<string, unknown>>(
     const mapped = Object.hasOwn(REACT_PROP_NAMES, key)
       ? REACT_PROP_NAMES[key]
       : key;
-    out[mapped ?? key] = value;
+    const targetKey = mapped ?? key;
+    if (FORBIDDEN_KEYS.has(targetKey)) {
+      continue;
+    }
+    if (targetKey !== key && Object.hasOwn(props, targetKey)) {
+      continue;
+    }
+    Object.defineProperty(out, targetKey, {
+      value,
+      enumerable: true,
+      writable: true,
+      configurable: true,
+    });
   }
   return out;
 }

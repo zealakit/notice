@@ -86,6 +86,12 @@ const partSizes = new WeakMap<
   () => { refs: number; altTexts: number; swipes: number; trackers: number }
 >();
 
+const partDisposers = new WeakMap<ToastParts, () => void>();
+
+export function disposeToastParts(parts: ToastParts): void {
+  partDisposers.get(parts)?.();
+}
+
 /** Internal inspection helper for leak tests; not part of the public barrel. */
 export function getToastPartsSizes(parts: ToastParts): {
   refs: number;
@@ -350,6 +356,13 @@ export function createToastParts(host: ToastPartsHost): ToastParts {
     swipes: swipes.size,
     trackers: trackers.size,
   }));
+
+  partDisposers.set(parts, () => {
+    refs.clear();
+    altTexts.clear();
+    swipes.clear();
+    trackers.clear();
+  });
 
   return parts;
 }

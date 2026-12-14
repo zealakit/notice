@@ -1,4 +1,3 @@
-import { createId } from "../utils/id.js";
 import { getDefaultToastStore } from "../store/default-store.js";
 import type { NoticeIntent } from "../types/intent.js";
 import type { ToastStore } from "../types/store.js";
@@ -63,7 +62,7 @@ export function createToastApi<T = unknown>(store: ToastStore<T>): ToastFn<T> {
       );
     }
     if (ignored()) {
-      return options?.id ?? createId("notice-toast");
+      return options?.id ?? "notice-ssr-noop";
     }
     return store.add(
       intent
@@ -101,7 +100,7 @@ export function createToastApi<T = unknown>(store: ToastStore<T>): ToastFn<T> {
         if (ignored()) {
           source.catch(() => {});
           return {
-            id: options?.id ?? createId("notice-toast"),
+            id: options?.id ?? "notice-ssr-noop",
             result: source,
           };
         }

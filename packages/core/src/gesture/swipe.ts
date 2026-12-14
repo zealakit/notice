@@ -96,7 +96,11 @@ export function createSwipeTracker(options: {
             return;
           }
           swiping = true;
-          options.element()?.setPointerCapture?.(event.pointerId);
+          try {
+            options.element()?.setPointerCapture?.(event.pointerId);
+          } catch {
+            // Synthetic or detached pointers may throw on capture.
+          }
           options.onPhase("start", delta);
         }
         const applied = (moved < 0 ? moved / DAMPING : moved) * sign;
@@ -113,15 +117,23 @@ export function createSwipeTracker(options: {
         const commit =
           moved > 0 && (moved >= threshold || moved / elapsed > VELOCITY);
         const final = delta;
-        options.element()?.releasePointerCapture?.(event.pointerId);
-        reset();
-        options.onPhase(commit ? "end" : "cancel", commit ? final : delta);
-        if (commit) {
-          const element = options.element();
-          if (element) {
-            swallowNextClick(element);
+        try {
+          options.element()?.releasePointerCapture?.(event.pointerId);
+        } catch {
+          // Synthetic or already-released pointers may throw on release.
+        }
+        try {
+          reset();
+          options.onPhase(commit ? "end" : "cancel", commit ? final : delta);
+          if (commit) {
+            const element = options.element();
+            if (element) {
+              swallowNextClick(element);
+            }
+            options.onCommit();
           }
-          options.onCommit();
+        } finally {
+          reset();
         }
       },
       pointercancel() {

@@ -164,16 +164,16 @@ test("getGlobalState warns once on version mismatch and tolerates null STATE_MET
 });
 
 test("toReactProps does not collide with Object.prototype keys", () => {
-  const result = toReactProps({
-    tabindex: 0,
-    readonly: true,
-    toString: "safe",
-    constructor: "also-safe",
-  });
+  const protoPayload = JSON.parse(
+    '{"tabindex":0,"readonly":true,"toString":"safe","constructor":"filtered","prototype":"filtered","__proto__":{"polluted":true}}',
+  ) as Record<string, unknown>;
+  const result = toReactProps(protoPayload);
   assert.equal(result.tabIndex, 0);
   assert.equal(result.readOnly, true);
   assert.equal(result.toString, "safe");
-  assert.equal(result.constructor, "also-safe");
+  assert.equal(Object.hasOwn(result, "constructor"), false);
+  assert.equal(Object.hasOwn(result, "prototype"), false);
+  assert.equal(Object.hasOwn(result, "__proto__"), false);
 });
 
 test("getDefaultToastStore rejects partial global stores missing getServerSnapshot", () => {

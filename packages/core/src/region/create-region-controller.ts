@@ -37,7 +37,11 @@ import type {
 import type { ToastDismissReason, ToastId } from "../types/toast.js";
 import { nextFrame, ownerDocument, ownerWindow } from "../utils/dom.js";
 import { createEmitter } from "../utils/emitter.js";
-import { createToastParts, type ToastParts } from "../toast/toast-parts.js";
+import {
+  createToastParts,
+  disposeToastParts,
+  type ToastParts,
+} from "../toast/toast-parts.js";
 import { pickFocusTarget } from "./focus.js";
 import {
   hasModifier,
@@ -100,7 +104,7 @@ export function createRegionController(
   const partEls = new Map<string, HTMLElement>();
   const altTexts = new Map<ToastId, string>();
   const heights = new Map<ToastId, number>();
-  const exiting = new Map<ToastId, () => void>();
+  const exiting = new Map<ToastId, (removeImmediately?: boolean) => void>();
   const announced = new Map<ToastId, number>();
   const held = new Set<PauseSource>();
 
@@ -298,15 +302,22 @@ export function createRegionController(
   }
 
   function startExit(id: ToastId, owner: ToastStore<unknown>): void {
-    let abort: () => void = () => {};
+    exiting.get(id)?.(false);
+    let cancelled = false;
+    let abort: (removeImmediately?: boolean) => void = () => {};
     const aborted = new Promise<void>((resolve) => {
-      abort = resolve;
+      abort = (removeImmediately = true) => {
+        if (!removeImmediately) {
+          cancelled = true;
+        }
+        resolve();
+      };
     });
     exiting.set(id, abort);
     void (async () => {
       await nextFrame(win());
       const element = toastEls.get(id);
-      if (element && !destroyed) {
+      if (element && !destroyed && !cancelled) {
         await Promise.race([
           waitForExit(
             element,
@@ -317,8 +328,10 @@ export function createRegionController(
           aborted,
         ]);
       }
-      exiting.delete(id);
-      if (!destroyed && owner.get(id)?.state === "closing") {
+      if (exiting.get(id) === abort) {
+        exiting.delete(id);
+      }
+      if (!cancelled && !destroyed && owner.get(id)?.state === "closing") {
         owner.remove(id);
       }
     })();
@@ -381,9 +394,16 @@ export function createRegionController(
     }
     refresh();
     for (const toast of snapshot.toasts) {
-      if (toast.state === "closing" && !exiting.has(toast.id)) {
-        startExit(toast.id, owner);
+      if (toast.state === "closing") {
+        if (!exiting.has(toast.id)) {
+          startExit(toast.id, owner);
+        }
       } else {
+        const abortExit = exiting.get(toast.id);
+        if (abortExit) {
+          abortExit(false);
+          exiting.delete(toast.id);
+        }
         maybeAnnounce(toast.id);
       }
     }
@@ -643,6 +663,11 @@ export function createRegionController(
       destroyed = true;
       heightObserver.disconnect();
       emitter.clear();
+      for (const abortExit of exiting.values()) {
+        abortExit(false);
+      }
+      exiting.clear();
+      disposeToastParts(parts);
       toastEls.clear();
       idByEl.clear();
       partEls.clear();
