@@ -425,7 +425,7 @@ function versionExists(name: string, version: string): boolean {
   );
 
   if (result.status === 0) {
-    return true;
+    return result.stdout.trim().length > 0;
   }
 
   if (isNpmNotFound(result.stderr, result.stdout)) {

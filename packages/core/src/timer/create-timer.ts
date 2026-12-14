@@ -12,7 +12,7 @@ export type Timer = {
   readonly running: boolean;
 };
 
-type TimerState = "idle" | "running" | "paused";
+const MAX_TIMEOUT_MS = 2_147_483_647;
 
 /**
  * A pausable countdown built on `setTimeout` and `Date.now()` deltas.
@@ -31,6 +31,8 @@ export function createTimer(onElapsed: () => void): Timer {
     handle = undefined;
   }
 
+  type TimerState = "idle" | "running" | "paused";
+
   function schedule(): void {
     if (left === Number.POSITIVE_INFINITY) {
       state = "idle";
@@ -38,12 +40,21 @@ export function createTimer(onElapsed: () => void): Timer {
     }
     state = "running";
     startedAt = Date.now();
+    const delay = Math.min(left, MAX_TIMEOUT_MS);
     handle = setTimeout(() => {
       handle = undefined;
+      if (delay < left) {
+        const elapsed = Math.max(delay, Math.max(0, Date.now() - startedAt));
+        left = Math.max(0, left - elapsed);
+        if (left > 0) {
+          schedule();
+          return;
+        }
+      }
       state = "idle";
       left = 0;
       onElapsed();
-    }, left);
+    }, delay);
   }
 
   return {

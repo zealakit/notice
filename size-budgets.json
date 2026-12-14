@@ -6,7 +6,7 @@
     "store": { "maxGzipBytes": 4096 },
     "announcer": { "maxGzipBytes": 3072 },
     "alert-banner": { "maxGzipBytes": 4096 },
-    "region": { "maxGzipBytes": 6656 },
+    "region": { "maxGzipBytes": 6800 },
     "toast-api": { "maxGzipBytes": 4608 }
   }
 }

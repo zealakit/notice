@@ -117,8 +117,14 @@ export function createDismissibleController(
   const timed = (): boolean =>
     options.duration !== undefined && Number.isFinite(options.duration);
   const idOf = (): string => {
+    if (options.id !== undefined) {
+      return options.id;
+    }
+    if (typeof document === "undefined") {
+      return "notice-ssr-noop";
+    }
     generatedId ??= createId(`notice-${options.kind}`);
-    return options.id ?? generatedId;
+    return generatedId;
   };
   const politeness = (): NoticePoliteness =>
     resolvePoliteness(options.intent ?? DEFAULT_INTENT, options.politeness);
@@ -197,10 +203,10 @@ export function createDismissibleController(
   }
 
   /** React to a logical open/closed change, however it arrived. */
-  function applyTransition(wasOpen: boolean): void {
+  function applyTransition(wasOpen: boolean): boolean {
     const nowOpen = isOpen();
     if (wasOpen === nowOpen) {
-      return;
+      return false;
     }
     exitToken += 1;
     exiting = false;
@@ -213,6 +219,7 @@ export function createDismissibleController(
       startExit();
     }
     refresh();
+    return true;
   }
 
   function request(next: boolean, reason: DismissibleChangeReason): void {
@@ -279,21 +286,27 @@ export function createDismissibleController(
   const onPointerEnter = (event: PointerEvent): void => {
     if (event.pointerType !== "touch") {
       hovered = true;
-      syncTimer(false);
-      refresh();
+      if (timed()) {
+        syncTimer(false);
+        refresh();
+      }
     }
   };
   const onPointerLeave = (event: PointerEvent): void => {
     if (event.pointerType !== "touch") {
       hovered = false;
-      syncTimer(false);
-      refresh();
+      if (timed()) {
+        syncTimer(false);
+        refresh();
+      }
     }
   };
   const onFocusIn = (): void => {
     focused = true;
-    syncTimer(false);
-    refresh();
+    if (timed()) {
+      syncTimer(false);
+      refresh();
+    }
   };
   const onFocusOut = (event: FocusEvent): void => {
     if (
@@ -301,8 +314,10 @@ export function createDismissibleController(
       !rootEl?.contains(event.relatedTarget as Node)
     ) {
       focused = false;
-      syncTimer(false);
-      refresh();
+      if (timed()) {
+        syncTimer(false);
+        refresh();
+      }
     }
   };
   const rootRef = (element: HTMLElement | null): void => {
@@ -387,8 +402,9 @@ export function createDismissibleController(
         syncListeners();
         syncTimer(true);
       }
-      applyTransition(wasOpen);
-      refresh();
+      if (!applyTransition(wasOpen)) {
+        refresh();
+      }
     },
     open: () => request(true, "programmatic"),
     close,
