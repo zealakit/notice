@@ -7,7 +7,7 @@
  *    (NS1, spec §2.2), or a package that never imports the engine declares it;
  *  - imports the engine while missing the peer, or with the wrong peer range
  *    (X23: `/internal` importers, bundled Core included, pin exactly
- *    `1.0.0-beta.3` during the beta; others use `^1.0.0-beta.3`);
+ *    `1.0.0-beta.4` during the beta; others use `^1.0.0-beta.4`);
  *  - still duplicates engine-owned behaviour: its own `getGlobalState` or
  *    `Symbol.for("@zealakit/` key, an announcement live region it creates, or a
  *    document-level dismissal listener (NQ2);
@@ -165,7 +165,7 @@ for (const name of PACKAGES) {
           srcText,
         ) ||
         (coreImportsInternal && peerCore);
-      const expected = internal ? "1.0.0-beta.3" : "^1.0.0-beta.3";
+      const expected = internal ? "1.0.0-beta.4" : "^1.0.0-beta.4";
       if (peer !== expected) {
         fail(
           "X23",
