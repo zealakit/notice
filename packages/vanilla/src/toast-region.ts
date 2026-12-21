@@ -5,6 +5,7 @@ import {
   type ToastRecord,
   type ToastRegionController,
   type ToastRegionOptions,
+  type ToastStore,
 } from "@zealakit/notice";
 import { applyProps } from "./apply-props.js";
 import { defaultRender } from "./default-render.js";
@@ -20,7 +21,9 @@ export type ToastRegionRenderParts = {
   progress(element: HTMLElement): void;
 };
 
-export type ToastRegionVanillaOptions = ToastRegionOptions & {
+export type ToastRegionVanillaOptions = Omit<ToastRegionOptions, "store"> & {
+  /** Custom store to bind; defaults to the page-wide default store. */
+  store?: ToastStore<ToastContent>;
   /** Managed mode: the controller creates the region and list inside this container. */
   container?: HTMLElement;
   /** Managed mode: build one toast. Default: `<li>` with title, description, action, close. */
@@ -73,7 +76,9 @@ export function createToastRegion(
     update,
     ...regionOptions
   } = options;
-  const controller = createRegionController(regionOptions);
+  const controller = createRegionController(
+    regionOptions as ToastRegionOptions,
+  );
   const getToasts = (): readonly ToastRecord<ToastContent>[] =>
     controller.getState().snapshot
       .toasts as readonly ToastRecord<ToastContent>[];

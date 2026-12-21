@@ -73,6 +73,10 @@ export function createDismissibleParts(kind: "alert" | "banner") {
     setup(props, { attrs, slots, emit }) {
       const generated = useId();
       const wasControlled = props.open !== undefined;
+      const onOpenChange = (open: boolean, reason: DismissibleChangeReason) => {
+        emit("update:open", open);
+        emit("openChange", open, reason);
+      };
       const controller: DismissibleController = useController(
         (options: DismissibleOptions) => createDismissibleController(options),
         () =>
@@ -80,10 +84,7 @@ export function createDismissibleParts(kind: "alert" | "banner") {
             kind,
             open: props.open,
             defaultOpen: props.defaultOpen,
-            onOpenChange(open: boolean, reason: DismissibleChangeReason) {
-              emit("update:open", open);
-              emit("openChange", open, reason);
-            },
+            onOpenChange,
             intent: props.intent,
             politeness: props.politeness,
             duration: props.duration,

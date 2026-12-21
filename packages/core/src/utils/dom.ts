@@ -28,12 +28,10 @@ export function contains(
 
 /** Resolve on the next animation frame (a 16 ms timeout where there is none). */
 export function nextFrame(win?: Window): Promise<void> {
-  const target = win ?? window;
-  return new Promise((resolve) => {
-    if (typeof target.requestAnimationFrame === "function") {
-      target.requestAnimationFrame(() => resolve());
-    } else {
-      setTimeout(resolve, 16);
-    }
-  });
+  const target = win ?? (isBrowser() ? window : undefined);
+  return new Promise((resolve) =>
+    target?.requestAnimationFrame
+      ? target.requestAnimationFrame(() => resolve())
+      : setTimeout(resolve, 16),
+  );
 }

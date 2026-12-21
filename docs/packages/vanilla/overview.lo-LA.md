@@ -81,7 +81,7 @@ Peer dependencies: `@zealakit/notice` ແລະ `@zealakit/ui-engine`. ຮອງ
 Renderer ໃນຕົວສ້າງ markup ນີ້, ໂດຍບໍ່ມີ class ແລະ ບໍ່ມີ style:
 
 ```html
-<section data-notice-region data-position="bottom-right" data-state="open">
+<section data-notice-region data-position="bottom-right">
   <ol data-notice-list>
     <li data-notice-toast data-state="open" data-intent="success" tabindex="0">
       <div data-notice-part="title">Saved</div>

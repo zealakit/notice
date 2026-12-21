@@ -28,6 +28,7 @@ export const Part = forwardRef<HTMLElement, PartInternalProps>(
     } & Record<string, unknown>;
     const [merged, coreRef] = mergeReactProps(core, rest);
     // Stable across renders: a new ref identity would be detached and re-attached.
+    // oxlint-disable-next-line react/refs, react/preserve-manual-memoization
     merged.ref = useMemo(() => composeRefs(coreRef, ref), [coreRef, ref]);
     return asChild
       ? createElement(Slot, merged, children)

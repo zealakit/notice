@@ -34,6 +34,8 @@ export function toVueProps(
   return [out, props.ref];
 }
 
+const FORBIDDEN_STYLE_KEYS = new Set(["__proto__", "constructor", "prototype"]);
+
 /** `normalizeStyle` leaves a CSS string as a string; turn every form into an object. */
 function styleObject(value: unknown): Record<string, unknown> {
   const normalized = normalizeStyle(value as never);
@@ -44,7 +46,10 @@ function styleObject(value: unknown): Record<string, unknown> {
   for (const declaration of normalized.split(";")) {
     const at = declaration.indexOf(":");
     if (at > 0) {
-      out[declaration.slice(0, at).trim()] = declaration.slice(at + 1).trim();
+      const key = declaration.slice(0, at).trim();
+      if (key && !FORBIDDEN_STYLE_KEYS.has(key)) {
+        out[key] = declaration.slice(at + 1).trim();
+      }
     }
   }
   return out;

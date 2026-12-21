@@ -15,5 +15,9 @@ export function useToasts<T = NoticeContent>(
   store?: ToastStore<T>,
 ): { readonly current: ToastStoreSnapshot<T> } {
   const source = store ?? getDefaultToastStore<T>();
-  return reactiveState(source.subscribe, source.getSnapshot);
+  return reactiveState(
+    source.subscribe,
+    source.getSnapshot,
+    source.getServerSnapshot,
+  );
 }

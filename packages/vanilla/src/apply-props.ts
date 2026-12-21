@@ -9,8 +9,6 @@ type Applied = {
   styles: Map<string, string>;
   listeners: Map<string, Handler>;
   ref: ElementProps["ref"];
-  /** Names set by the latest application (the rest were applied earlier). */
-  current: { attrs: Set<string>; styles: Set<string> };
 };
 
 const applied = new WeakMap<Element, Applied>();
@@ -47,7 +45,6 @@ export function applyProps(
       styles: new Map(),
       listeners: new Map(),
       ref: undefined,
-      current: { attrs: new Set(), styles: new Set() },
     };
     applied.set(element, state);
   }
@@ -79,10 +76,10 @@ export function applyProps(
     if (!current.styles.has(name)) {
       current.styles.set(name, element.style.getPropertyValue(name));
     }
-    element.style.setProperty(
-      name,
-      (props.style as Record<string, string>)[name] as string,
-    );
+    const nextValue = (props.style as Record<string, string>)[name] as string;
+    if (element.style.getPropertyValue(name) !== nextValue) {
+      element.style.setProperty(name, nextValue);
+    }
   }
   for (const [name, original] of current.styles) {
     if (!styleNames.has(name)) {

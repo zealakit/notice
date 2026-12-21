@@ -679,7 +679,10 @@ export function createRegionController(
     options: () => options,
     paused: () => getState().snapshot.paused,
     expanded: () => getState().expanded,
-    record: (id) => getState().snapshot.toasts.find((toast) => toast.id === id),
+    record: (id) => {
+      const r = store?.get(id);
+      return r?.state === "queued" ? undefined : r;
+    },
     layout: (id) => getLayouts().get(id),
     element: (id) => toastEls.get(id),
     timing: (id) => store?.getTiming(id),
@@ -689,8 +692,10 @@ export function createRegionController(
     setActionAltText: controller.setActionAltText,
     dismiss: controller.dismiss,
     setSwiping(active) {
-      swiping = active;
-      update();
+      if (swiping !== active) {
+        swiping = active;
+        update();
+      }
     },
     refresh,
     memo<T>(key: string, build: () => T): T {

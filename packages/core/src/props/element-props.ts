@@ -2,6 +2,8 @@ import type { ElementProps } from "../types/props.js";
 
 /** Ids that accumulate instead of being replaced. */
 const JOINED = new Set(["aria-describedby", "aria-labelledby"]);
+const isForbidden = (key: string): boolean =>
+  key === "__proto__" || key === "constructor" || key === "prototype";
 
 type Handler = (event: never) => void;
 
@@ -17,7 +19,7 @@ export function mergeProps(
 ): ElementProps {
   const attrs: Record<string, string | undefined> = {};
   const style: Record<`--${string}`, string> = {};
-  const handlers: Record<string, Handler[]> = {};
+  const handlers: Record<string, Handler[]> = Object.create(null);
   const refs: NonNullable<ElementProps["ref"]>[] = [];
 
   for (const props of list) {
@@ -25,14 +27,24 @@ export function mergeProps(
       continue;
     }
     for (const [name, value] of Object.entries(props.attrs)) {
+      if (isForbidden(name)) {
+        continue;
+      }
       const previous = attrs[name];
       attrs[name] =
         JOINED.has(name) && previous && value
           ? [...new Set(`${previous} ${value}`.split(/\s+/))].join(" ")
           : value;
     }
-    Object.assign(style, props.style);
+    for (const [name, value] of Object.entries(props.style ?? {})) {
+      if (!isForbidden(name)) {
+        style[name as `--${string}`] = value;
+      }
+    }
     for (const [type, handler] of Object.entries(props.on ?? {})) {
+      if (isForbidden(type)) {
+        continue;
+      }
       handlers[type] = [...(handlers[type] ?? []), handler as Handler];
     }
     if (props.ref) {

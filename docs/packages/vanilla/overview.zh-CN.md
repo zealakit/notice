@@ -81,7 +81,7 @@ Peer 依赖：`@zealakit/notice` 和 `@zealakit/ui-engine`。仅支持 ESM。
 内置渲染器生成以下标记，没有 class，也没有样式：
 
 ```html
-<section data-notice-region data-position="bottom-right" data-state="open">
+<section data-notice-region data-position="bottom-right">
   <ol data-notice-list>
     <li data-notice-toast data-state="open" data-intent="success" tabindex="0">
       <div data-notice-part="title">Saved</div>

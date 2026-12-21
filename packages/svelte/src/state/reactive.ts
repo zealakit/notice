@@ -1,3 +1,4 @@
+import { isBrowser } from "@zealakit/notice";
 import { createSubscriber } from "svelte/reactivity";
 
 /**
@@ -8,6 +9,7 @@ import { createSubscriber } from "svelte/reactivity";
 export function reactiveState<S>(
   subscribe: (listener: () => void) => () => void,
   getState: () => S,
+  getServerState?: () => S,
 ): { readonly current: S } {
   const track = createSubscriber((update) => {
     const unsubscribe = subscribe(update);
@@ -19,7 +21,7 @@ export function reactiveState<S>(
   return {
     get current() {
       track();
-      return getState();
+      return !isBrowser() && getServerState ? getServerState() : getState();
     },
   };
 }
@@ -46,6 +48,19 @@ export function optionsEqual(
   a: Record<string, unknown>,
   b: Record<string, unknown>,
 ): boolean {
-  const keys = new Set([...Object.keys(a), ...Object.keys(b)]);
-  return [...keys].every((key) => same(a[key], b[key]));
+  for (const key in a) {
+    if (Object.hasOwn(a, key) && !same(a[key], b[key])) {
+      return false;
+    }
+  }
+  for (const key in b) {
+    if (
+      Object.hasOwn(b, key) &&
+      !Object.hasOwn(a, key) &&
+      b[key] !== undefined
+    ) {
+      return false;
+    }
+  }
+  return true;
 }

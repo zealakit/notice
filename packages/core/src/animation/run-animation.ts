@@ -37,18 +37,20 @@ export function runNoticeAnimation(
   const offset = OFFSETS[context.slideFrom];
   const away = { opacity: 0, ...(offset && { translate: offset }) };
   const home = { opacity: 1, ...(offset && { translate: "0 0" }) };
-  const animation = element.animate(
-    phase === "enter" ? [away, home] : [home, away],
-    {
-      duration: config.duration,
-      delay: config.delay,
-      easing: config.easing,
-      // Enter must not keep overriding the consumer's styles once it is done.
-      fill: phase === "enter" ? "backwards" : "both",
-    },
-  );
-  return animation.finished.then(
-    () => undefined,
-    () => undefined,
-  );
+  try {
+    return element
+      .animate(phase === "enter" ? [away, home] : [home, away], {
+        duration: config.duration,
+        delay: config.delay,
+        easing: config.easing,
+        // Enter must not keep overriding the consumer's styles once it is done.
+        fill: phase === "enter" ? "backwards" : "both",
+      })
+      .finished.then(
+        () => undefined,
+        () => undefined,
+      );
+  } catch {
+    return Promise.resolve();
+  }
 }

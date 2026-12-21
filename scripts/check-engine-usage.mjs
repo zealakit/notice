@@ -165,7 +165,7 @@ for (const name of PACKAGES) {
           srcText,
         ) ||
         (coreImportsInternal && peerCore);
-      const expected = internal ? "1.0.0-beta.4" : "^1.0.0-beta.4";
+      const expected = internal ? "1.0.0" : "^1.0.0";
       if (peer !== expected) {
         fail(
           "X23",

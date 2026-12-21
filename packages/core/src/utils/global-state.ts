@@ -18,7 +18,7 @@
  * state is created lazily on first use.
  */
 const STATE_VERSION = 1;
-const PACKAGE_VERSION = "1.0.0-beta.4";
+const PACKAGE_VERSION = "1.0.0";
 const STATE_META_KEY = Symbol.for("@zealakit/notice/state-meta");
 
 type StateMeta = {

@@ -81,7 +81,7 @@ Les deux contrôleurs renvoient le contrôleur Core plus `isOpen()` et `destroy(
 Le moteur de rendu intégré produit ce balisage, sans classes et sans styles :
 
 ```html
-<section data-notice-region data-position="bottom-right" data-state="open">
+<section data-notice-region data-position="bottom-right">
   <ol data-notice-list>
     <li data-notice-toast data-state="open" data-intent="success" tabindex="0">
       <div data-notice-part="title">Saved</div>

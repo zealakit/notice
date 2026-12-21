@@ -81,7 +81,7 @@ Cả hai controller trả về Core controller cộng `isOpen()` và `destroy()`
 Renderer tích hợp tạo markup sau, không class và không style:
 
 ```html
-<section data-notice-region data-position="bottom-right" data-state="open">
+<section data-notice-region data-position="bottom-right">
   <ol data-notice-list>
     <li data-notice-toast data-state="open" data-intent="success" tabindex="0">
       <div data-notice-part="title">Saved</div>

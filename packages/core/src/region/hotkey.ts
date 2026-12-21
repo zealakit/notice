@@ -7,7 +7,8 @@ const MODIFIERS = {
 
 type ModifierKey = keyof typeof MODIFIERS;
 
-const isModifier = (key: string): key is ModifierKey => key in MODIFIERS;
+const isModifier = (key: string): key is ModifierKey =>
+  Object.hasOwn(MODIFIERS, key);
 
 /** Every listed code is the pressed key and every listed modifier is down. */
 export function matchesHotkey(

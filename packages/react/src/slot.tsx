@@ -75,6 +75,7 @@ export const Slot = forwardRef<HTMLElement, Props & { children?: ReactNode }>(
     const childRef = child ? refOf(child) : undefined;
     // Stable across renders: a new ref identity would be detached and re-attached.
     const ref = useMemo(
+      // oxlint-disable-next-line react/refs
       () => composeRefs(forwarded, childRef),
       [forwarded, childRef],
     );

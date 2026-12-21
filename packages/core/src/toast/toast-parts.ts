@@ -129,7 +129,12 @@ export function createToastParts(host: ToastPartsHost): ToastParts {
   }
 
   function swipeActive(): boolean {
-    return [...swipes.values()].some((swipe) => swipe.phase === "move");
+    for (const swipe of swipes.values()) {
+      if (swipe.phase === "move") {
+        return true;
+      }
+    }
+    return false;
   }
 
   function trackerFor(id: ToastId): SwipeTracker | undefined {

@@ -35,10 +35,7 @@ const isChannel = (value: unknown): value is Channel => {
 
 /** S3-style guard for the page-global merge queue (X5). */
 const isAnnouncerState = (value: AnnouncerState): boolean =>
-  typeof value === "object" &&
-  value !== null &&
-  isChannel(value.polite) &&
-  isChannel(value.assertive);
+  isChannel(value.polite) && isChannel(value.assertive);
 
 /**
  * Send `message` to screen readers without rendering anything visible.
@@ -51,7 +48,7 @@ const isAnnouncerState = (value: AnnouncerState): boolean =>
  * A no-op on the server.
  */
 export function announce(message: string, options: AnnounceOptions = {}): void {
-  if (!isBrowser()) {
+  if (!isBrowser() || !message) {
     return;
   }
 
@@ -63,14 +60,16 @@ export function announce(message: string, options: AnnounceOptions = {}): void {
     isAnnouncerState,
   )[politeness];
 
-  channel.queue.push(message);
+  if (channel.queue.push(message) > 50) {
+    channel.queue.shift();
+  }
   if (channel.write !== undefined) {
     return;
   }
 
   channel.write = setTimeout(() => {
     channel.write = undefined;
-    const text = channel.queue.join(". ");
+    const text = channel.queue.join(". ").slice(0, 4096);
     channel.queue = [];
     engineAnnounce(text, { politeness });
   }, WRITE_DELAY);

@@ -13,6 +13,7 @@ export type {
   AnimationConfig,
   AnimationEasing,
   AnimationSetting,
+  AnnounceOptions,
   DismissibleChangeReason,
   DismissibleOptions,
   ElementProps,
@@ -30,6 +31,7 @@ export type {
   ToastRegionOptions,
   ToastStore,
   ToastStoreOptions,
+  ToastStoreSnapshot,
   ToastUpdate,
 } from "@zealakit/notice";
 export { applyProps } from "./apply-props.js";
